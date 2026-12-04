@@ -67,6 +67,7 @@ Legend:
 | Kissy Ferry Terminal | 8.485162, -13.202841 | OSM infrastructure (ferry terminal) "Kissi Ferry Terminal" | Waiting hall, ramp/pier, car ferry | [Politico SL](https://politicosl.com/node/9478) (waiting halls), [Logistics Cluster](https://dlca.logcluster.org/node/4387) |
 | Aberdeen water-taxi jetty | 8.493154, -13.274061 | OSM infrastructure (pier) "Sea Coach Jetty" | Small terminal, timber jetty, two fast boats. ⚠ Building form not verified | OSM only |
 | Banana Islands | 8.1373, -13.1924 | OSM land "Dublin Island" (point on the island, at Dublin village) | Whitewashed St Luke's church (2011), ruined walls of the 1881 church, jetty with the "Welcome to Dublin" banner frame (no text), boats, palms | [Wikipedia – Banana Islands](https://en.wikipedia.org/wiki/Banana_Islands), [Silver Travel Advisor](https://silvertraveladvisor.com/reviews/a-tour-of-dublin-but-not-in-ireland) |
+| Freetown International Airport (Lungi) | 8.617809, -13.186813 | OSM building "Freetown International Airport" (Overture 7da921f4-07b6-47f4-a055-c705e6c17ade) | Terminal on its OSM outline, glass walls and white roof, on an apron and grass airfield. ⚠ Control tower, runway strip and parked airliner are illustrative, not placed from data. The map has no terrain north of the estuary, so the model sits on its own base over open water | OSM only |
 
 ### Not confirmed in OSM (17): models sit on the unchanged markers
 
