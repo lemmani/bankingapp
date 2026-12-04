@@ -1,0 +1,752 @@
+{
+"lumley": {
+"id": "lumley",
+"confirmed": true,
+"src": "OSM land \"Lumbley Beach\" (Overture ae27e2c1-61a2-34ff-90a2-1d43994349d8)",
+"x": -5255.1,
+"z": 1480.6,
+"lat": 8.47386,
+"lon": -13.2834,
+"rot": -1.1722,
+"fp": [
+4715.1,
+372.1
+]
+},
+"golf": {
+"id": "golf",
+"confirmed": true,
+"src": "OSM land use \"Freetown Golf Club\" (Overture 8e5017dc-b358-3bf5-869e-40a97f3273bf)",
+"x": -4568.9,
+"z": 2685.1,
+"lat": 8.462967,
+"lon": -13.277167,
+"rot": 2.4609,
+"fp": [
+1064.3,
+505.6
+]
+},
+"stadium": {
+"id": "stadium",
+"confirmed": true,
+"src": "OSM land use \"Siaka Stevens Stadium\" (Overture 2b9d1742-ad6c-311c-b413-b692e2f0a114)",
+"x": -1468.0,
+"z": 845.7,
+"lat": 8.479601,
+"lon": -13.249003,
+"rot": -1.4449,
+"fp": [
+238.4,
+168.2
+]
+},
+"amuse": {
+"id": "amuse",
+"confirmed": true,
+"src": "OSM land use \"Freetown Amusement Park\" (Overture bff6284f-f9bf-3964-9d75-b2962a890d90)",
+"x": 352.2,
+"z": 35.8,
+"lat": 8.486927,
+"lon": -13.232471,
+"rot": 2.0866,
+"fp": [
+183.8,
+151.4
+]
+},
+"market": {
+"id": "market",
+"confirmed": true,
+"src": "OSM building \"Big Market\" (Overture 8dae6abb-bb84-4829-9a64-3bdf529e17fd)",
+"x": -94.7,
+"z": -284.4,
+"lat": 8.489822,
+"lon": -13.23653,
+"rot": -2.516,
+"fp": [
+73.2,
+16.6
+],
+"poly": [
+[
+-0.5032,
+0.1095
+],
+[
+0.4822,
+0.1096
+],
+[
+0.4967,
+-0.1172
+],
+[
+-0.5004,
+-0.1009
+]
+]
+},
+"attouga": {
+"id": "attouga",
+"confirmed": true,
+"src": "OSM land use \"Attouga Stadium\" (Overture 87b8ed5c-3d4b-33fc-b471-479cb35185d7)",
+"x": 2709.7,
+"z": 165.8,
+"lat": 8.48575,
+"lon": -13.211059,
+"rot": 1.0375,
+"fp": [
+113.3,
+91.1
+]
+},
+"leicester": {
+"id": "leicester",
+"confirmed": true,
+"src": "OSM building \"SLBC Leicester Peak Transmitting Station\" (Overture ec7cff9f-68b6-4556-973f-1551a5a7535e)",
+"x": 1280.8,
+"z": 4157.9,
+"lat": 8.449647,
+"lon": -13.224037,
+"rot": 2.2139,
+"fp": [
+34.7,
+16.8
+],
+"poly": [
+[
+-0.5742,
+-0.0452
+],
+[
+-0.5755,
+0.2064
+],
+[
+0.4208,
+0.2064
+],
+[
+0.4238,
+-0.2775
+],
+[
+-0.1156,
+-0.2772
+],
+[
+-0.117,
+-0.0452
+]
+]
+},
+"tacugama": {
+"id": "tacugama",
+"confirmed": true,
+"src": "OSM infrastructure \"Tacugama Chimpanzee Sanctuary\" (Overture ecd4a667-4dc2-3cbc-b34f-af6505f25ab8)",
+"x": 3235.5,
+"z": 7438.5,
+"lat": 8.419978,
+"lon": -13.206283
+},
+"radisson": {
+"id": "radisson",
+"confirmed": true,
+"src": "OSM building \"Radisson Blu Mammy Yoko Hotel\" (Overture 0ece5ac5-994d-4463-9c47-f1a16ce93499)",
+"x": -5990.2,
+"z": -552.8,
+"lat": 8.492249,
+"lon": -13.290077,
+"rot": -0.0114,
+"fp": [
+47.6,
+20.2
+],
+"poly": [
+[
+-0.4465,
+-0.1892
+],
+[
+-0.4465,
+0.1964
+],
+[
+0.318,
+0.1742
+],
+[
+0.3808,
+0.2
+],
+[
+0.5539,
+0.0054
+],
+[
+0.5151,
+0.0091
+],
+[
+0.3835,
+-0.1097
+],
+[
+0.3814,
+-0.1527
+],
+[
+0.3999,
+-0.1685
+],
+[
+0.3387,
+-0.2247
+],
+[
+0.2995,
+-0.1894
+]
+]
+},
+"bintumani": {
+"id": "bintumani",
+"confirmed": true,
+"src": "OSM building \"Bintumani Hotel\" (Overture 8342a5cf-a85b-49f7-9a83-de41ba8a29f0)",
+"x": -5834.5,
+"z": -1088.6,
+"lat": 8.497095,
+"lon": -13.288662,
+"rot": -2.3506,
+"fp": [
+78.8,
+43.9
+],
+"poly": [
+[
+0.2477,
+0.1716
+],
+[
+0.4446,
+0.1716
+],
+[
+0.442,
+-0.2155
+],
+[
+0.0595,
+-0.2155
+],
+[
+0.0593,
+-0.2542
+],
+[
+-0.1735,
+-0.2544
+],
+[
+-0.1725,
+-0.1009
+],
+[
+-0.5559,
+-0.1009
+],
+[
+-0.5546,
+0.1064
+],
+[
+-0.1794,
+0.1064
+],
+[
+-0.1781,
+0.3026
+],
+[
+0.0832,
+0.3026
+],
+[
+0.0821,
+0.129
+],
+[
+0.2474,
+0.129
+]
+]
+},
+"lead": {
+"id": "lead",
+"confirmed": true,
+"src": "OSM building \"The Lead Hotel\" (Overture b713e9d4-1709-4020-af84-7881ed0637fd)",
+"x": -6559.0,
+"z": -823.3,
+"lat": 8.494695,
+"lon": -13.295243,
+"rot": -1.6164,
+"fp": [
+44.1,
+18.4
+],
+"poly": [
+[
+-0.3443,
+0.198
+],
+[
+0.4824,
+0.198
+],
+[
+0.4823,
+-0.1076
+],
+[
+0.3121,
+-0.1076
+],
+[
+0.3121,
+-0.2188
+],
+[
+-0.3907,
+-0.219
+],
+[
+-0.3906,
+-0.0403
+],
+[
+-0.5169,
+-0.0403
+],
+[
+-0.5168,
+0.1749
+],
+[
+-0.4187,
+0.1749
+],
+[
+-0.4186,
+0.0769
+],
+[
+-0.3446,
+0.0768
+]
+]
+},
+"cotton": {
+"id": "cotton",
+"confirmed": true,
+"src": "OSM land \"The Cotton Tree\" (Overture b8fdaa0a-0e21-35ad-8ea2-ff668b2888ce)",
+"x": 5.1,
+"z": 11.3,
+"lat": 8.487148,
+"lon": -13.235624
+},
+"state": {
+"id": "state",
+"confirmed": true,
+"src": "OSM building \"State House\" (Overture 80faf106-ebe6-4060-bc99-fd49fc54b8bc)",
+"x": 167.9,
+"z": 80.5,
+"lat": 8.486522,
+"lon": -13.234145,
+"rot": 2.6918,
+"fp": [
+89.9,
+40.4
+],
+"poly": [
+[
+-0.3014,
+-0.0732
+],
+[
+-0.5485,
+0.1595
+],
+[
+-0.478,
+0.2353
+],
+[
+-0.2443,
+0.0101
+],
+[
+-0.0614,
+0.0342
+],
+[
+-0.066,
+0.0752
+],
+[
+0.034,
+0.0889
+],
+[
+0.0426,
+0.0453
+],
+[
+0.1379,
+0.1688
+],
+[
+0.1161,
+0.1938
+],
+[
+0.1412,
+0.2353
+],
+[
+0.3131,
+0.1116
+],
+[
+0.2614,
+0.0441
+],
+[
+0.4514,
+-0.0838
+],
+[
+0.3742,
+-0.1972
+],
+[
+0.185,
+-0.0564
+],
+[
+0.0868,
+-0.2137
+],
+[
+0.016,
+-0.1724
+],
+[
+0.0369,
+-0.1186
+],
+[
+0.0029,
+-0.1004
+],
+[
+-0.2938,
+-0.1304
+]
+]
+},
+"parliament": {
+"id": "parliament",
+"confirmed": true,
+"src": "OSM building \"Parliament\" (Overture 884ee6f4-7971-4d3c-bcde-62090c095cf5)",
+"x": 292.8,
+"z": 738.0,
+"lat": 8.480576,
+"lon": -13.233011,
+"rot": -0.6588,
+"fp": [
+42.9,
+42.2
+],
+"poly": [
+[
+-0.4932,
+-0.492
+],
+[
+-0.4996,
+0.4921
+],
+[
+0.4933,
+0.4921
+],
+[
+0.4995,
+-0.4922
+]
+]
+},
+"cathedral": {
+"id": "cathedral",
+"confirmed": true,
+"src": "OSM building \"St. George's Cathedral\" (Overture eb4a3a76-e570-4d54-97b8-d0b4b858886e)",
+"x": -2.8,
+"z": -304.6,
+"lat": 8.490005,
+"lon": -13.235696,
+"rot": 0.6149,
+"fp": [
+38.6,
+23.6
+],
+"poly": [
+[
+0.4264,
+-0.1746
+],
+[
+0.4253,
+-0.3293
+],
+[
+0.1276,
+-0.3295
+],
+[
+0.1281,
+-0.2625
+],
+[
+-0.4956,
+-0.2625
+],
+[
+-0.4953,
+-0.2332
+],
+[
+-0.5215,
+-0.2331
+],
+[
+-0.5211,
+-0.1725
+],
+[
+-0.495,
+-0.1723
+],
+[
+-0.4939,
+-0.0004
+],
+[
+-0.4453,
+-0.0004
+],
+[
+-0.445,
+0.0738
+],
+[
+-0.4935,
+0.0739
+],
+[
+-0.492,
+0.2829
+],
+[
+0.4787,
+0.2829
+],
+[
+0.476,
+-0.1746
+]
+]
+},
+"mosque": {
+"id": "mosque",
+"confirmed": true,
+"src": "OSM land use \"Free Town Central Mosque\" (Overture 47fad63f-5a4e-3f66-8e97-d6856e46c18d)",
+"x": 299.5,
+"z": -513.6,
+"lat": 8.491895,
+"lon": -13.23295,
+"rot": 0.5832,
+"fp": [
+88.3,
+74.3
+]
+},
+"fbc": {
+"id": "fbc",
+"confirmed": true,
+"src": "OSM building \"Fourah Bay College\" (Overture d70ea1cd-b67f-4e5b-a128-b084bda6fb89)",
+"x": 1745.1,
+"z": 1057.4,
+"lat": 8.477687,
+"lon": -13.21982,
+"rot": -0.8321,
+"fp": [
+37.1,
+11.6
+],
+"poly": [
+[
+-0.4974,
+-0.156
+],
+[
+-0.4994,
+0.1561
+],
+[
+0.4971,
+0.1561
+],
+[
+0.4994,
+-0.1562
+]
+]
+},
+"quay": {
+"id": "quay",
+"confirmed": true,
+"src": "OSM land use \"Queen Elizabeth II Quay\" (Overture 98e5341b-0c04-3021-a49f-f474e41fdf70)",
+"x": 2536.5,
+"z": -580.5,
+"lat": 8.492499,
+"lon": -13.212632,
+"rot": -0.0734,
+"fp": [
+1619.4,
+407.0
+]
+},
+"kissyferry": {
+"id": "kissyferry",
+"confirmed": true,
+"src": "OSM infrastructure \"Kissi Ferry Terminal\" (Overture 430760e6-0821-3170-9d92-7b39f88fd060)",
+"x": 3614.5,
+"z": 230.9,
+"lat": 8.485162,
+"lon": -13.202841
+},
+"seacoach": {
+"id": "seacoach",
+"confirmed": true,
+"src": "OSM infrastructure \"Sea Coach Jetty\" (Overture 14b23df7-9684-3614-aa51-c79ede8aca10)",
+"x": -4226.9,
+"z": -652.8,
+"lat": 8.493154,
+"lon": -13.274061,
+"rot": 1.5986,
+"fp": [
+58.3,
+30.0
+]
+},
+"banana": {
+"id": "banana",
+"confirmed": true,
+"src": "OSM land \"Dublin Island\" (Overture 0f9d5a7a-df25-3f40-90c0-9942d4cc8607)",
+"x": 4764.1,
+"z": 38695.4,
+"lat": 8.1373,
+"lon": -13.1924,
+"rot": -2.3929,
+"fp": [
+4554.2,
+1489.6
+]
+},
+"hq": {
+"id": "hq",
+"confirmed": false,
+"candidate": "Overture place \"HQ Clubhouse Freetown\" 8.47311,-13.28275"
+},
+"chapter": {
+"id": "chapter",
+"confirmed": false,
+"candidate": "Overture place \"Chapter One SL\" 8.47463,-13.28325"
+},
+"kabbana": {
+"id": "kabbana",
+"confirmed": false,
+"candidate": "Overture place \"Kabbana SL\" 8.47463,-13.28325 (same point as Chapter One)"
+},
+"aqua": {
+"id": "aqua",
+"confirmed": false,
+"candidate": "none found; nearest OSM feature is \"Hoverport\" ferry terminal 8.49404,-13.29297"
+},
+"kona": {
+"id": "kona",
+"confirmed": false,
+"candidate": "Overture place \"The Kona\" 8.48765,-13.28558"
+},
+"sugarland": {
+"id": "sugarland",
+"confirmed": false,
+"candidate": "Overture place \"Sugarland Beach\" 8.42718,-13.28442"
+},
+"countrylodge": {
+"id": "countrylodge",
+"confirmed": false,
+"candidate": "Overture place \"The Country Lodge Hotel\" 8.45681,-13.25624"
+},
+"swiss": {
+"id": "swiss",
+"confirmed": false,
+"candidate": "Overture place \"The Swiss Hotel Freetown\" 8.46184,-13.26926"
+},
+"view": {
+"id": "view",
+"confirmed": false,
+"candidate": "Overture place \"The View Hotel, Restaurant and Sky Lounge\" 8.49041,-13.23532"
+},
+"hello": {
+"id": "hello",
+"confirmed": false,
+"candidate": "Overture place \"Hello Sierra Leone\" 8.47999,-13.23619 (shares its point with \"Cotton Tree Pharmacy\")"
+},
+"youyi": {
+"id": "youyi",
+"confirmed": false,
+"candidate": "Overture place \"Youyi Building\" 8.47606,-13.24806; unnamed OSM commercial land use 32 m away"
+},
+"theplace": {
+"id": "theplace",
+"confirmed": false,
+"candidate": "Overture place \"The Place at Tokeh Beach\" 8.30990,-13.19381"
+},
+"island": {
+"id": "island",
+"confirmed": false,
+"candidate": "Overture place \"Lakka Beach Island Resort\" 8.39747,-13.26805"
+},
+"oceanview": {
+"id": "oceanview",
+"confirmed": false,
+"candidate": "none at Sussex; Overture \"OCEAN VIEW Resort HOTEL\" 8.44912,-13.27906 is at Lumley, not Sussex"
+},
+"francos": {
+"id": "francos",
+"confirmed": false,
+"candidate": "Overture place \"Franco's Beach\" 8.34734,-13.23197"
+},
+"kent": {
+"id": "kent",
+"confirmed": false,
+"candidate": "OSM \"Kent Beach Parking\" 8.17531,-13.16278 (a car park, not a jetty)"
+},
+"cape": {
+"id": "cape",
+"confirmed": false,
+"candidate": "no OSM lighthouse; OSM radar tower 8.49799,-13.29630 and \"Cape Light House Jetty\" 8.49821,-13.29563"
+}
+}

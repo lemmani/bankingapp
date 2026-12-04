@@ -1,0 +1,403 @@
+/* Landmarks: one custom low-poly model per place in the app.
+ *
+ * Every model is authored in "icon units": 1 unit across = the long side of the standard generic
+ * building on this map, 1 unit up = its height (both medians of the OSM building layer, passed in
+ * as `icon`). The whole model is then multiplied by LANDMARK_SCALE, so a model 1 unit long is
+ * LANDMARK_SCALE times the generic building. The National Stadium is the exception: it is built at
+ * its real OSM size, which is already larger than that.
+ *
+ * Parts are merged into one mesh per model (plus a simpler LOD mesh without the small details),
+ * all sharing a single vertex-coloured material and one set of primitive templates.
+ */
+(function () {
+'use strict';
+const LANDMARK_SCALE = 5;          // change this to make every model bigger or smaller
+const LOD_ZOOM = 2.5;              // below this camera zoom the simpler version is shown
+
+const C = {
+  white: 0xf4f1ea, cream: 0xeee3cc, pale: 0xe6e0d2, concrete: 0xb5b1a8, dark: 0x3a3f47, glass: 0x5d88a8,
+  grey: 0x8f9398, steel: 0x9aa3ad, red: 0xd62828, sand: 0xf0dca3, grass: 0x58a84a, lawn: 0x6cbf56,
+  wood: 0x8a6a4a, thatch: 0xb08a4a, water: 0x4fc3f7, pave: 0xcfc9bc, asphalt: 0x5a5f66, rock: 0x8b8680,
+  leaf: 0x2f8f3a, trunk: 0x7a5534, stone: 0xc9b99a, roofgrey: 0x7d8288, line: 0xffffff,
+  boat: [0xd62828, 0x1eb53a, 0xffd23f, 0x0072c6], cont: [0xd62828, 0x0072c6, 0x1eb53a, 0xf2a900, 0x6b4f9e, 0xe0e0e0],
+};
+
+// ---------- shared templates (made once) ----------
+let T = null;
+function templates() {
+  if (T) return T;
+  const ni = g => g.toNonIndexed();
+  T = {
+    box: ni(new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0)),
+    cyl: ni(new THREE.CylinderGeometry(.5, .5, 1, 12).translate(0, .5, 0)),
+    cyl6: ni(new THREE.CylinderGeometry(.5, .5, 1, 6).translate(0, .5, 0)),
+    cone: ni(new THREE.ConeGeometry(.5, 1, 12).translate(0, .5, 0)),
+    pyr: ni(new THREE.ConeGeometry(Math.SQRT1_2, 1, 4).rotateY(Math.PI / 4).translate(0, .5, 0)),
+    dome: ni(new THREE.SphereGeometry(.5, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 2, 1)),
+    disc: ni(new THREE.CylinderGeometry(.5, .5, 1, 24).translate(0, .5, 0)),
+  };
+  // gable prism: 1 x 1 base, ridge along x at height 1
+  const g = new THREE.BufferGeometry(), v = [];
+  const A = [-.5, 0, -.5], B = [.5, 0, -.5], Cc = [.5, 0, .5], D = [-.5, 0, .5], E = [-.5, 1, 0], F = [.5, 1, 0];
+  [[A, E, B], [B, E, F], [D, Cc, E], [Cc, F, E], [A, D, E], [B, F, Cc]].forEach(t => t.forEach(p => v.push(...p)));
+  g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); T.gable = g;
+  return T;
+}
+
+// ---------- builder ----------
+function Builder() { this.parts = []; this.det = false; this.bb = [1e9, -1e9, 1e9, -1e9, 0]; }
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
+Builder.prototype.add = function (t, x, y, z, w, h, d, col, ry = 0, rx = 0, rz = 0) {
+  _e.set(rx, ry, rz); _q.setFromEuler(_e); _p.set(x, y, z); _s.set(w, h, d);
+  const m = new THREE.Matrix4().compose(_p, _q, _s);
+  this.parts.push({ g: T[t], m, col, det: this.det });
+  const r = Math.hypot(w, d) / 2;   // loose footprint bound
+  if (!this.det || h > .3) { const b = this.bb; b[0] = Math.min(b[0], x - r); b[1] = Math.max(b[1], x + r); b[2] = Math.min(b[2], z - r); b[3] = Math.max(b[3], z + r); b[4] = Math.max(b[4], y + h); }
+  return this;
+};
+Builder.prototype.geo = function (g, col) { this.parts.push({ g, m: new THREE.Matrix4(), col, det: this.det }); return this; };
+// extrude an outline [[x,z],...] from y0 to y1
+Builder.prototype.prism = function (poly, y0, y1, wall, roof) {
+  const v = [], cv = [];
+  const cx = poly.reduce((s, p) => s + p[0], 0) / poly.length, cz = poly.reduce((s, p) => s + p[1], 0) / poly.length;
+  const tri = THREE.ShapeUtils.triangulateShape(poly.map(p => new THREE.Vector2(p[0], p[1])), []);
+  const wc = new THREE.Color(wall), rc = new THREE.Color(roof);
+  for (const [i, j, k] of tri) {
+    let a = poly[i], b = poly[j], c = poly[k];
+    if ((b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) < 0) [b, c] = [c, b];
+    for (const p of [a, b, c]) { v.push(p[0], y1, p[1]); cv.push(rc.r, rc.g, rc.b); }
+  }
+  for (let k = 0; k < poly.length; k++) {
+    let a = poly[k], b = poly[(k + 1) % poly.length];
+    const nx = b[1] - a[1], nz = -(b[0] - a[0]), mxp = (a[0] + b[0]) / 2 - cx, mzp = (a[1] + b[1]) / 2 - cz;
+    if (nx * mxp + nz * mzp < 0) [a, b] = [b, a];
+    v.push(a[0], y0, a[1], b[0], y0, b[1], b[0], y1, b[1], a[0], y0, a[1], b[0], y1, b[1], a[0], y1, a[1]);
+    for (let q = 0; q < 6; q++) cv.push(wc.r, wc.g, wc.b);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals();
+  g.setAttribute('color', new THREE.Float32BufferAttribute(cv, 3));
+  this.parts.push({ g, m: new THREE.Matrix4(), col: null, det: this.det });
+  const b = this.bb; for (const p of poly) { b[0] = Math.min(b[0], p[0]); b[1] = Math.max(b[1], p[0]); b[2] = Math.min(b[2], p[1]); b[3] = Math.max(b[3], p[1]); } b[4] = Math.max(b[4], y1);
+  return this;
+};
+Builder.prototype.merge = function (lod) {
+  const ps = this.parts.filter(p => !(lod && p.det));
+  let n = 0; for (const p of ps) n += p.g.attributes.position.count;
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
+  const v = new THREE.Vector3(), nm = new THREE.Matrix3(), c = new THREE.Color(); let o = 0;
+  for (const p of ps) {
+    const P = p.g.attributes.position, N = p.g.attributes.normal, K = p.g.attributes.color; nm.getNormalMatrix(p.m);
+    if (p.col !== null) c.setHex(p.col);
+    for (let i = 0; i < P.count; i++, o++) {
+      v.fromBufferAttribute(P, i).applyMatrix4(p.m); pos.set([v.x, v.y, v.z], o * 3);
+      v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.set([v.x, v.y, v.z], o * 3);
+      if (p.col === null) col.set([K.getX(i), K.getY(i), K.getZ(i)], o * 3); else col.set([c.r, c.g, c.b], o * 3);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.computeBoundingSphere(); return g;
+};
+
+// ---------- reusable details ----------
+function palm(b, x, z, s = 1) {
+  const d = b.det; b.det = true;
+  b.add('cyl6', x, 0, z, .025 * s, .9 * s, .025 * s, C.trunk, 0, .08);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; b.add('box', x + Math.cos(a) * .07 * s, .86 * s, z + Math.sin(a) * .07 * s, .16 * s, .025, .04 * s, C.leaf, -a, 0, -.35); }
+  b.det = d;
+}
+function tree(b, x, z, s = 1) { const d = b.det; b.det = true; b.add('cyl6', x, 0, z, .03 * s, .25 * s, .03 * s, C.trunk); b.add('cone', x, .2 * s, z, .16 * s, .7 * s, .16 * s, C.leaf); b.det = d; }
+function brella(b, x, z, col) { const d = b.det; b.det = true; b.add('cyl6', x, 0, z, .008, .3, .008, C.white); b.add('cone', x, .28, z, .1, .08, .1, col); b.det = d; }
+function hut(b, x, z, w = .14, h = .3) { b.add('box', x, 0, z, w, h, w, C.cream); b.add('pyr', x, h, z, w * 1.35, h * .8, w * 1.35, C.thatch); }
+function boat(b, x, z, col, ry = 0, L = .22) { const d = b.det; b.det = true; b.add('box', x, 0, z, L, .06, L * .28, col, ry); b.det = d; }
+function floors(b, x, z, w, d, h, n, col = C.dark, faces = 'xz') { // thin window bands wrapped round a block
+  const db = b.det; b.det = true;
+  for (let i = 0; i < n; i++) {
+    const y = (i + .45) / n * h;
+    if (faces.includes('z')) { b.add('box', x, y, z - d / 2 - .004, w * .9, h / n * .28, .01, col); b.add('box', x, y, z + d / 2 + .004, w * .9, h / n * .28, .01, col); }
+    if (faces.includes('x')) { b.add('box', x - w / 2 - .004, y, z, .01, h / n * .28, d * .9, col); b.add('box', x + w / 2 + .004, y, z, .01, h / n * .28, d * .9, col); }
+  }
+  b.det = db;
+}
+const aspect = (L, lo = .35) => L && L.fp ? Math.max(lo, Math.min(1, L.fp[1] / L.fp[0])) : .6;
+
+// generic shapes for places with no usable reference (flagged in the README)
+function lounge(b, v) {
+  b.add('box', 0, 0, 0, 1, .02, .62, C.pave);
+  b.add('box', -.08, 0, -.05, .62, .55, .36, C.white); b.add('box', -.08, .55, -.05, .66, .05, .4, C.dark);
+  b.add('box', -.08, .6, -.05, .4, .4, .26, C.white); b.add('box', -.08, 1, -.05, .48, .04, .32, C.dark);
+  b.add('box', .38, .38, -.05, .22, .03, .4, C.wood);
+  for (let i = 0; i < 4; i++) b.add('cyl6', .3 + (i % 2) * .16, 0, -.2 + (i > 1) * .3, .015, .38, .015, C.wood);
+  b.det = true; for (let i = 0; i < 4; i++) brella(b, -.35 + i * .2, .24, C.boat[(i + v) % 4]); b.det = false;
+  palm(b, -.45, -.25); palm(b, .45, .25);
+}
+function beach(b, L, opt = {}) {
+  b.add('box', 0, 0, 0, 1.3, .015, .5, C.sand);
+  const huts = opt.huts || 3; for (let i = 0; i < huts; i++) hut(b, -.45 + i * (.9 / Math.max(1, huts - 1)), -.12, .16, .3);
+  b.det = true; for (let i = 0; i < 6; i++) brella(b, -.5 + i * .2, .12, C.boat[i % 4]); b.det = false;
+  for (let i = 0; i < 5; i++) palm(b, -.55 + i * .27, -.24 + (i % 2) * .05);
+  if (opt.boats) for (let i = 0; i < opt.boats; i++) boat(b, -.3 + i * .2, .3 + (i % 2) * .05, C.boat[i % 4], .3);
+}
+function resort(b, n, pool = true) {
+  b.add('box', 0, 0, 0, 1.2, .015, .8, C.lawn);
+  b.add('box', 0, 0, -.2, .5, .5, .22, C.cream); b.add('pyr', 0, .5, -.2, .6, .35, .3, C.thatch);
+  for (let i = 0; i < n; i++) { const x = -.48 + (i % 5) * .24, z = .12 + Math.floor(i / 5) * .2; b.add('box', x, 0, z, .12, .25, .12, C.white); b.add('pyr', x, .25, z, .16, .15, .16, C.roofgrey); }
+  if (pool) b.add('box', .38, 0, -.22, .26, .03, .14, C.water);
+  for (let i = 0; i < 6; i++) palm(b, -.55 + i * .22, -.36);
+}
+function stand(b, x, z, w, d, h, ry = 0) { const s = 3; for (let i = 0; i < s; i++) b.add('box', x, 0, z + (i - 1) * d / s * (ry ? 0 : 1), w, h * (i + 1) / s, d / s, C.concrete, ry); }
+
+// ---------- one model per place ----------
+const MODELS = {
+  stadium(b, L) {       // real size, in metres (see `real` below)
+    const rx = L.fp[0] / 2, rz = L.fp[1] / 2;
+    const prof = [[.66, 0], [.7, .25], [.96, 1], [1.03, 1], [1.05, 0]].map(([r, y]) => new THREE.Vector2(r, y));
+    b.geo(new THREE.LatheGeometry(prof, 48).scale(rx, 18, rz).toNonIndexed(), C.concrete);
+    b.add('disc', 0, 0, 0, rx * 1.36, .6, rz * 1.36, 0xc0583a);           // track
+    b.add('box', 0, .62, 0, 105, .2, 68, C.grass);                          // FIFA-size pitch
+    b.det = true; b.add('box', 0, .83, 0, .6, .05, 68, C.line); b.add('box', -52.3, .83, 0, .6, .05, 68, C.line); b.add('box', 52.3, .83, 0, .6, .05, 68, C.line);
+    b.add('box', 0, .83, -33.8, 105, .05, .6, C.line); b.add('box', 0, .83, 33.8, 105, .05, .6, C.line); b.det = false;
+    b.add('box', 0, 18, -rz * 1.0, rx * .9, 1, rz * .32, C.white, 0, -.12);  // cantilever roof over one long stand (side assumed)
+    b.bb = [-rx * 1.05, rx * 1.05, -rz * 1.05, rz * 1.05, 19];
+  },
+  lumley(b, L) { beach(b, L, { huts: 3 }); b.add('box', .45, 0, -.12, .26, .38, .18, C.white); b.add('box', .45, .38, -.12, .3, .03, .22, C.dark); },
+  golf(b) {
+    b.add('disc', 0, 0, 0, 1.2, .015, .75, C.lawn);
+    b.add('box', -.3, 0, -.15, .5, .4, .26, C.white); b.add('pyr', -.3, .4, -.15, .6, .25, .34, C.roofgrey);
+    b.add('disc', .3, .015, .12, .38, .01, .26, 0x8fd16a); b.add('disc', .1, .015, .25, .14, .01, .08, C.sand);
+    b.add('cyl6', .34, 0, .1, .01, .8, .01, C.white); b.add('box', .38, .66, .1, .08, .12, .006, C.red);
+    for (let i = 0; i < 4; i++) tree(b, -.5 + i * .3, .32);
+  },
+  amuse(b) {
+    b.add('box', 0, 0, 0, 1.2, .015, .9, C.grass);
+    b.add('box', -.5, 0, 0, .04, .5, .04, C.red); b.add('box', -.5, 0, .2, .04, .5, .04, C.red); b.add('box', -.5, .5, .1, .06, .06, .28, C.red); // gate
+    b.add('disc', .05, 0, 0, .34, .08, .34, C.white); b.add('cyl', .05, .08, 0, .04, .4, .04, C.steel); b.add('cone', .05, .45, 0, .44, .25, .44, C.red);  // carousel
+    b.det = true; for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; b.add('box', .05 + Math.cos(a) * .12, .08, Math.sin(a) * .12, .04, .12, .04, C.boat[i % 4]); }
+    b.add('box', .4, 0, -.25, .3, .02, .015, C.steel); b.add('box', .27, 0, -.25, .015, .35, .015, C.steel); b.add('box', .53, 0, -.25, .015, .35, .015, C.steel); b.add('box', .4, .35, -.25, .28, .015, .015, C.steel); b.det = false;
+    for (let i = 0; i < 6; i++) tree(b, -.4 + (i % 3) * .3, i < 3 ? -.35 : .38);
+  },
+  market(b, L) {
+    b.prism(L.poly.map(([x, z]) => [x, z * 1.6]), 0, .85, C.cream, C.roofgrey);
+    b.add('gable', 0, .85, 0, 1, .22, .3, C.roofgrey);
+    b.det = true; for (let i = 0; i < 9; i++) { const x = -.44 + i * .11; b.add('box', x, 0, -.2, .06, .36, .02, C.dark); b.add('box', x, 0, .2, .06, .36, .02, C.dark); }
+    b.add('box', -.2, .45, -.2, .2, .3, .015, 0x2a9d8f); b.add('box', .22, .45, -.2, .2, .3, .015, 0xe76f51); b.det = false;   // painted murals on the walls
+  },
+  attouga(b, L) {
+    const D = aspect(L, .6);
+    b.add('box', 0, 0, 0, 1, .02, D, C.grass);
+    b.det = true; b.add('box', 0, .02, 0, .01, .01, D * .9, C.line); b.add('box', 0, .02, -D * .45, .95, .01, .01, C.line); b.add('box', 0, .02, D * .45, .95, .01, .01, C.line); b.det = false;
+    b.add('box', 0, 0, -D * .58, .9, .28, .12, C.concrete); b.add('box', 0, 0, -D * .66, .9, .5, .06, C.concrete);
+    b.add('box', 0, 0, D * .58, .9, .2, .1, C.concrete);
+  },
+  leicester(b, L) {
+    b.prism(L.poly, 0, .6, C.white, C.concrete);
+    b.add('cyl6', -.2, 0, .02, .1, 4.2, .1, C.steel); b.add('cone', -.2, 0, .02, .24, 1.4, .24, C.steel);      // main mast (shortened)
+    b.det = true; for (let i = 1; i < 8; i++) b.add('box', -.2, i * .5, .02, .16, .02, .16, C.steel); b.det = false;
+    b.add('cyl6', .32, 0, -.1, .06, 2.4, .06, C.steel);                                                      // second mast
+    b.add('box', .1, .9, .42, .7, .06, .3, C.wood); b.add('box', .1, 0, .42, .05, .9, .05, C.wood);          // viewing deck
+    b.det = true; b.add('box', .1, .96, .57, .7, .12, .01, C.white); b.det = false;
+  },
+  tacugama(b) {
+    b.add('box', 0, 0, 0, 1.2, .015, .9, 0x3f7f3a);
+    for (const [x, z] of [[-.3, -.15], [0, .1], [.3, -.12]]) { b.add('cyl', x, 0, z, .18, .28, .18, C.cream); b.add('cone', x, .28, z, .28, .3, .28, C.thatch); }
+    for (const [x, z] of [[.45, .28], [.5, .32]]) b.add('box', x, 0, z, .03, .55, .03, C.wood);                      // treehouse on stilts
+    b.add('box', .48, .55, .3, .2, .2, .16, C.wood); b.add('pyr', .48, .75, .3, .26, .2, .22, C.thatch);
+    for (let i = 0; i < 6; i++) tree(b, -.58 + i * .23, -.42, .9);
+  },
+  hq(b) { lounge(b, 0); }, chapter(b) { lounge(b, 1); }, kabbana(b) { lounge(b, 2); }, kona(b) { lounge(b, 3); },
+  radisson(b, L) {
+    b.add('box', 0, 0, .55, 1.4, .015, .7, C.lawn);                                                          // garden
+    b.prism(L.poly, 0, 2.0, C.white, C.concrete); floors(b, 0, 0, 1, .42, 2.0, 5);
+    b.add('box', 0, 0, -.28, .22, .3, .12, C.white); b.add('box', 0, .3, -.3, .3, .04, .18, C.dark);           // central entrance (symmetrical front)
+    for (let i = 0; i < 6; i++) palm(b, -.6 + i * .24, .7);
+  },
+  bintumani(b, L) {
+    b.prism(L.poly, 0, 1.8, C.white, C.concrete); floors(b, 0, .02, .95, .5, 1.8, 6, C.dark, 'z');
+    b.add('box', 0, 0, .65, 1.1, .02, .5, C.asphalt);                                                        // car park
+    b.det = true; for (let i = 0; i < 9; i++) b.add('box', -.48 + i * .12, .02, .65, .008, .005, .3, C.line);
+    for (let i = 0; i < 7; i++) b.add('box', -.42 + i * .12, .02, .58 + (i % 2) * .12, .05, .05, .09, C.boat[i % 4]); b.det = false;
+  },
+  lead(b, L) {
+    b.prism(L.poly, 0, 1.1, C.white, C.concrete); floors(b, 0, 0, 1, .42, 1.1, 2);
+    for (const [x, z] of [[-.4, .45], [0, .55], [.4, .45]]) { b.add('box', x, 0, z, .3, 1.1, .2, C.white); b.add('box', x, 1.1, z, .32, .03, .22, C.concrete); }
+    b.add('box', .05, 0, .3, .34, .025, .12, C.pave); b.add('box', -.02, .02, .3, .22, .02, .08, C.water); b.add('box', .17, .02, .3, .07, .02, .07, C.water);  // pool + children's pool
+  },
+  aqua(b) {
+    b.add('box', 0, 0, 0, 1, .015, .6, C.pave); b.add('box', -.15, 0, -.1, .5, .45, .3, C.white); b.add('box', -.15, .45, -.1, .54, .04, .34, C.roofgrey);
+    b.add('box', .3, 0, .25, .3, .02, .14, C.concrete, .2);                                                  // slipway
+    b.det = true; for (let i = 0; i < 3; i++) { boat(b, .3 + i * .12, -.1, C.white, 1.57, .16); b.add('cyl6', .3 + i * .12, .04, -.1, .006, .32, .006, C.white); } b.det = false;
+  },
+  sugarland(b, L) { beach(b, L, { huts: 2 }); },
+  francos(b, L) { resort(b, 4); },
+  oceanview(b) { resort(b, 6); },
+  theplace(b) { resort(b, 10); },
+  island(b) {
+    b.add('box', 0, 0, .25, 1.3, .015, .35, C.sand);
+    b.add('disc', 0, 0, -.18, 1, .12, .5, C.rock);                                                            // rocky shelf off the beach
+    for (let i = 0; i < 6; i++) hut(b, -.38 + i * .15, -.18 + (i % 2) * .08, .12, .28);
+    for (let i = 0; i < 4; i++) palm(b, -.5 + i * .33, .3);
+  },
+  kent(b, L) { beach(b, L, { huts: 2, boats: 4 }); },
+  countrylodge(b) {
+    b.add('box', 0, 0, 0, 1.2, .015, .8, C.lawn);
+    b.add('box', -.2, 0, -.15, .6, .9, .26, C.white); b.add('box', .25, 0, .05, .3, .7, .4, C.white); floors(b, -.2, -.15, .6, .26, .9, 3);
+    b.add('box', -.2, .9, -.15, .64, .04, .3, C.concrete); b.add('box', .25, .7, .05, .34, .04, .44, C.concrete);
+    b.add('box', -.2, 0, .2, .3, .03, .14, C.water);                                                          // outdoor pool
+  },
+  swiss(b) {
+    b.add('box', 0, 0, 0, 1, .015, .6, C.pave);
+    b.add('box', 0, 0, -.05, .8, 1.5, .34, C.white); floors(b, 0, -.05, .8, .34, 1.5, 5); b.add('box', 0, 1.5, -.05, .84, .05, .38, C.concrete);
+    b.add('box', .25, .3, .2, .3, .03, .14, C.red); b.add('box', .25, 0, .27, .02, .3, .02, C.dark);          // café awning
+  },
+  view(b) {
+    b.add('box', 0, 0, 0, .8, .015, .5, C.pave);
+    b.add('box', 0, 0, 0, .7, 1.9, .4, C.white); floors(b, 0, 0, .7, .4, 1.9, 6);
+    b.add('box', 0, 1.9, 0, .72, .04, .42, C.concrete);                                                       // top-floor terrace
+    b.add('box', -.1, 1.94, 0, .3, .3, .2, C.glass); b.add('box', 0, 2.24, 0, .5, .03, .34, C.dark);
+    b.det = true; b.add('box', 0, 1.94, .2, .7, .07, .01, C.white); b.add('box', 0, 1.94, -.2, .7, .07, .01, C.white); b.det = false;
+  },
+  hello(b) {
+    b.add('box', 0, 0, 0, .9, .015, .55, C.pave); b.add('box', 0, 0, 0, .7, .7, .38, C.cream); b.add('gable', 0, .7, 0, .76, .3, .42, C.roofgrey);
+    b.add('box', 0, .45, -.2, .4, .14, .015, C.dark);                                                         // signboard (blank: no logos)
+  },
+  cotton(b) {
+    b.add('disc', 0, 0, 0, 1, .01, 1, C.asphalt); b.add('disc', 0, .01, 0, .62, .03, .62, C.grass);           // roundabout
+    b.add('cyl', 0, 0, 0, .2, .5, .2, C.trunk);                                                               // remaining trunk
+    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; b.add('box', Math.cos(a) * .14, 0, Math.sin(a) * .14, .12, .26, .04, C.trunk, -a); }  // buttress roots
+    b.add('dome', .04, .45, 0, .22, .25, .2, C.leaf);                                                         // surviving leafy part
+  },
+  state(b, L) {
+    b.add('box', 0, 0, 0, 1.2, .015, .75, C.lawn);
+    b.prism(L.poly, 0, .9, C.white, C.roofgrey);
+    b.add('box', -.05, 0, 0, .14, 1.7, .14, C.white); b.add('pyr', -.05, 1.7, 0, .17, .2, .17, C.roofgrey);  // central tower
+    b.add('box', 0, 0, .36, 1.1, .35, .05, C.stone);                                                          // Fort Thornton bastion wall
+    for (const x of [-.55, .55]) b.add('box', x, 0, .36, .14, .4, .14, C.stone, Math.PI / 4);
+    b.add('box', 0, 0, .36, .12, .42, .07, C.stone); b.add('box', 0, 0, .36, .06, .24, .08, C.dark);           // gate
+  },
+  parliament(b, L) {
+    b.add('box', 0, 0, 0, 1.2, .015, 1.1, C.pave);
+    b.prism(L.poly.map(([x, z]) => [x * .9, z * .9]), 0, .7, C.concrete, C.concrete);
+    b.add('box', 0, .7, 0, .7, .2, .7, C.concrete); b.add('box', 0, .9, 0, .5, .15, .5, C.concrete);         // stepped terraces
+    b.add('dome', 0, 1.05, 0, .32, .25, .32, C.pale);                                                         // the short dome
+    b.add('cyl', .52, 0, .42, .2, .7, .2, C.stone); b.add('cyl', .52, .7, .42, .22, .05, .22, C.stone);       // Martello tower at the entrance
+  },
+  cathedral(b, L) {
+    b.prism(L.poly.map(([x, z]) => [x * .85 + .07, z]), 0, .8, C.pale, C.pale);
+    b.add('gable', .07, .8, 0, .85, .35, .5, C.roofgrey);
+    b.add('box', -.4, 0, 0, .22, 1.35, .22, C.pale); b.add('box', -.4, 1.35, 0, .25, .06, .25, C.stone);     // squat square tower
+    b.det = true; for (const x of [-.47, -.33]) for (const z of [-.11, .11]) b.add('box', x, 1.41, z, .04, .08, .04, C.stone);
+    for (let i = 0; i < 5; i++) { b.add('box', -.15 + i * .14, .25, -.27, .05, .3, .01, C.dark); b.add('box', -.15 + i * .14, .25, .27, .05, .3, .01, C.dark); } b.det = false;
+  },
+  mosque(b) {
+    b.add('box', 0, 0, 0, 1, .015, .85, C.pave);
+    b.add('box', 0, 0, 0, .62, .8, .55, C.white); b.add('cyl', 0, .8, 0, .3, .12, .3, C.white); b.add('dome', 0, .92, 0, .3, .5, .3, C.pale);
+    for (const x of [-.4, .4]) { b.add('cyl', x, 0, -.32, .07, 2.4, .07, C.white); b.add('cyl', x, 1.9, -.32, .1, .06, .1, C.pale); b.add('cone', x, 2.4, -.32, .07, .3, .07, C.pale); }
+  },
+  youyi(b) {
+    b.add('box', 0, 0, 0, 1.1, .015, .55, C.pave);
+    b.add('box', 0, 0, 0, 1, 3.0, .34, C.cream); floors(b, 0, 0, 1, .34, 3.0, 9); b.add('box', 0, 3.0, 0, 1.02, .05, .36, C.concrete);
+    b.add('box', 0, 0, -.25, .4, .35, .16, C.cream);
+  },
+  fbc(b, L) {
+    b.add('box', 0, 0, .1, 1.3, .015, 1, C.lawn);
+    b.prism(L.poly, 0, 1.1, C.white, C.concrete);
+    b.add('box', -.2, 0, .38, .6, .8, .22, C.white); b.add('box', .45, 0, .3, .25, .6, .4, C.white);
+    b.det = true; for (let i = 0; i < 12; i++) b.add('box', -.46 + i * .085, 0, -.17, .012, 1.1, .05, C.concrete);  // sun-shading fins
+    for (let i = 0; i < 7; i++) b.add('box', -.47 + i * .09, 0, .26, .012, .8, .04, C.concrete); b.det = false;
+  },
+  cape(b) {
+    b.add('disc', 0, 0, 0, .7, .03, .7, C.rock);
+    b.add('cyl', 0, 0, 0, .2, 2.4, .2, C.white);
+    for (let i = 0; i < 3; i++) b.add('cyl', 0, .5 + i * .6, 0, .205, .22, .205, C.red);                     // three red bands
+    b.add('cyl', 0, 2.4, 0, .26, .05, .26, C.dark); b.add('cyl', 0, 2.45, 0, .16, .28, .16, C.red); b.add('cone', 0, 2.73, 0, .2, .15, .2, C.red);  // red lantern
+  },
+  quay(b) {
+    b.add('box', 0, 0, 0, 1.6, .05, .6, C.concrete);
+    b.det = true; for (let i = 0; i < 18; i++) b.add('box', -.6 + (i % 6) * .14, .05 + Math.floor(i / 6) % 2 * .12, -.1 + Math.floor(i / 12) * .2 + (i % 3) * .002, .12, .12, .05, C.cont[i % 6]); b.det = false;
+    for (const x of [-.3, .3]) { b.add('box', x - .08, .05, .22, .03, .9, .03, C.red); b.add('box', x + .08, .05, .22, .03, .9, .03, C.red); b.add('box', x, .95, .32, .05, .05, .55, C.red); }
+    b.add('box', 0, 0, .46, 1.1, .3, .16, C.dark); b.add('box', -.35, .3, .46, .2, .25, .14, C.white);        // ship alongside
+  },
+  kissyferry(b) {
+    b.add('box', 0, 0, -.15, .9, .02, .35, C.pave);
+    b.add('box', -.15, 0, -.18, .5, .45, .24, C.cream); b.add('gable', -.15, .45, -.18, .56, .2, .3, C.roofgrey);   // waiting hall
+    b.add('box', .25, 0, .15, .1, .04, .55, C.concrete);                                                       // ramp / pier
+    b.add('box', .25, 0, .7, .34, .2, .7, C.white); b.add('box', .25, .2, .6, .3, .06, .4, C.dark); b.add('box', .25, .26, .5, .2, .3, .2, C.white); b.add('box', .25, .56, .5, .22, .04, .22, C.red);    // car ferry
+  },
+  seacoach(b) {
+    b.add('box', 0, 0, -.18, .7, .02, .3, C.pave);
+    b.add('box', -.1, 0, -.2, .36, .4, .2, C.white); b.add('box', -.1, .4, -.2, .4, .03, .24, C.dark);
+    b.add('box', .1, 0, .15, .08, .04, .6, C.wood);                                                            // jetty
+    boat(b, .25, .25, C.white, 1.57, .24); boat(b, -.05, .3, C.boat[3], 1.57, .24);
+  },
+  banana(b) {
+    b.add('box', 0, 0, 0, 1.3, .015, .6, C.sand);
+    b.add('box', -.25, 0, -.08, .34, .45, .18, C.white); b.add('gable', -.25, .45, -.08, .36, .2, .2, C.red);   // whitewashed St Luke's church
+    b.add('box', -.45, 0, -.08, .06, .7, .06, C.white);
+    b.add('box', .2, 0, -.15, .3, .3, .02, C.stone); b.add('box', .2, 0, .02, .3, .22, .02, C.stone); b.add('box', .06, 0, -.07, .02, .26, .17, C.stone);  // ruins of the 1881 church
+    b.add('box', .1, 0, .45, .07, .04, .5, C.wood);                                                            // jetty
+    b.add('box', .03, 0, .25, .02, .3, .02, C.wood); b.add('box', .17, 0, .25, .02, .3, .02, C.wood); b.add('box', .1, .26, .25, .16, .05, .01, C.white);  // welcome banner
+    boat(b, .25, .6, C.boat[0], .4); boat(b, -.05, .62, C.boat[1], -.3);
+    for (let i = 0; i < 5; i++) palm(b, -.55 + i * .27, .22);
+  },
+};
+const REAL = { stadium: true };   // built in metres at true size
+
+// ---------- placement ----------
+function obbHit(a, b) {   // separating-axis test on two oriented rectangles
+  for (const r of [a, b]) for (const ax of [[Math.cos(r.rot), -Math.sin(r.rot)], [Math.sin(r.rot), Math.cos(r.rot)]]) {
+    const pr = q => { let lo = 1e9, hi = -1e9; for (const p of q.pts) { const d = p[0] * ax[0] + p[1] * ax[1]; lo = Math.min(lo, d); hi = Math.max(hi, d); } return [lo, hi]; };
+    const [a0, a1] = pr(a), [b0, b1] = pr(b); if (a1 < b0 || b1 < a0) return false;
+  }
+  return true;
+}
+
+function build(o) {
+  const { scene, places, data, yAt, U, EX, icon } = o;
+  templates();
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const out = { items: [], meshes: [], overlaps: [], LANDMARK_SCALE, icon };
+  for (const p of places) {
+    const L = data[p.id] || { confirmed: false }, make = MODELS[p.id]; if (!make) continue;
+    if (L.confirmed) { p.x = L.x; p.z = L.z; p.lat = L.lat; p.lon = L.lon; }
+    const rot = L.confirmed && L.rot !== undefined && !L.noRot ? L.rot : 0;
+    const b = new Builder(); make(b, L);
+    const real = REAL[p.id], sH = real ? 1 : LANDMARK_SCALE * icon.l, sV = real ? 1 : LANDMARK_SCALE * icon.h;  // metres per unit
+    // footprint corners in world metres
+    const [x0, x1, z0, z1, top] = b.bb, cs = Math.cos(rot), sn = Math.sin(rot);
+    const pts = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([lx, lz]) => [p.x + (cs * lx + sn * lz) * sH, p.z + (-sn * lx + cs * lz) * sH]);
+    const ys = pts.concat([[p.x, p.z]]).map(q => yAt(q[0], q[1])), base = Math.max(...ys), drop = base - Math.min(...ys);
+    // plinth so the model never floats over a slope
+    const kv = sV * EX * U;
+    b.det = false; b.add('box', (x0 + x1) / 2, -drop / kv - .02, (z0 + z1) / 2, (x1 - x0) * 1.02, drop / kv + .02, (z1 - z0) * 1.02, C.stone);
+    const grp = new THREE.Group(); grp.position.set(p.x * U, base, p.z * U); grp.rotation.y = rot; grp.scale.set(sH * U, kv, sH * U);
+    const full = new THREE.Mesh(b.merge(false), mat), lod = new THREE.Mesh(b.merge(true), mat);
+    full.userData.id = lod.userData.id = p.id; grp.add(full, lod); lod.visible = false; scene.add(grp);
+    p.top = base + top * kv; p.model = grp;
+    const item = { p, grp, full, lod, pts, rot, cx: p.x, cz: p.z, ext: [(x1 - x0) * sH / 2, (z1 - z0) * sH / 2], confirmed: !!L.confirmed, src: L.src, cand: L.candidate };
+    out.items.push(item); out.meshes.push(full, lod);
+  }
+  // overlapping models: keep both, lift the label of the later one
+  const its = out.items;
+  for (let i = 0; i < its.length; i++) for (let j = i + 1; j < its.length; j++) if (obbHit(its[i], its[j])) {
+    const lo = its[j].p.ev && !its[i].p.ev ? its[i] : its[j];
+    lo.p.lift = (lo.p.lift || 0) + 1; out.overlaps.push([its[i].p.id, its[j].p.id, lo.p.id]);
+  }
+  // generic OSM buildings and trees to hide: anything whose centre falls inside a model's footprint (+3 m)
+  out.covers = (x, z) => {
+    for (const it of its) {
+      const dx = x - it.cx, dz = z - it.cz; if (Math.abs(dx) > 300 || Math.abs(dz) > 300) continue;
+      const lx = Math.cos(it.rot) * dx - Math.sin(it.rot) * dz, lz = Math.sin(it.rot) * dx + Math.cos(it.rot) * dz;
+      const b0 = it.grp, sH = b0.scale.x / U;
+      const bb = it.bbLocal || (it.bbLocal = (() => { const g = it.full.geometry; g.computeBoundingBox(); return g.boundingBox; })());
+      if (lx >= bb.min.x * sH - 3 && lx <= bb.max.x * sH + 3 && lz >= bb.min.z * sH - 3 && lz <= bb.max.z * sH + 3) return true;
+    }
+    return false;
+  };
+  out.update = (show, zoom) => { const far = zoom < LOD_ZOOM; for (const it of its) { it.grp.visible = show(it.p); it.full.visible = !far; it.lod.visible = far; } };
+  const ray = new THREE.Raycaster();
+  out.pick = (ndc, cam) => { ray.setFromCamera(ndc, cam); const h = ray.intersectObjects(out.meshes.filter(m => m.visible && m.parent.visible), false); return h.length ? h[0].object.userData.id : null; };
+  return out;
+}
+
+window.Landmarks = { build, LANDMARK_SCALE, LOD_ZOOM, MODELS };
+})();

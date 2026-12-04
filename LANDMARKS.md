@@ -1,0 +1,128 @@
+# Landmark models
+
+Every place in the app has a custom low-poly 3D model built in `landmarks.js`, rendered in the map's existing three.js scene.
+
+## How it works
+
+- **Size.** `LANDMARK_SCALE = 5`, a constant at the top of `landmarks.js`. Models are authored in "icon units":
+  - one unit across is the long side of the standard generic building, and one unit up is its height;
+  - both are medians of the OSM building layer, measured at load time: 9.5 m and 4.0 m;
+  - so a model one unit long is 5 × 9.5 = 47.5 m long.
+  - **Exception:** the National Stadium is built at its real OSM size (238 × 168 m), which is already larger than 5×.
+- **Placement.**
+  - Each model's centre goes on the centroid of its OSM feature, and its rotation matches the long side of the OSM outline (oriented bounding box).
+  - The base sits at the highest terrain point under the footprint, using the same elevation data and 1.6× exaggeration as the map. A stone plinth fills the gap down the slope, so nothing floats or sinks.
+- **Hidden generic buildings.** Any generic OSM building or tree whose centre falls inside a model's footprint (plus 3 m) is not drawn.
+- **Labels.** Each label sits just above the top of its model. Where two models overlap, the label of the one without events is lifted one row (see Overlaps).
+- **Performance.**
+  - One merged mesh per model, all sharing one vertex-coloured material and one set of primitive templates.
+  - Each model also has a simpler LOD mesh without small details (palms, umbrellas, window bands, railings). It shows below camera zoom 2.5, which covers the whole-city view.
+- **Interaction.**
+  - Clicking a model selects its sidebar entry.
+  - Selecting a sidebar entry or pin flies the camera to the model.
+  - Models follow the active filter.
+  - Pan, rotate, zoom and pinch are unchanged.
+- **Data.** `tools/landmarks.py` writes `data/landmarks.json` from the Overture Maps 2026-11-18.0 extract.
+
+## Coordinate sources
+
+The OpenStreetMap download servers (Geofabrik, Overpass) are blocked from this build environment, so OSM data comes from Overture Maps. Two of its themes matter here:
+
+| Overture theme | What it contains | Counts as OSM? |
+|---|---|---|
+| `building`, `land`, `land_use`, `infrastructure` | Named OSM features | Yes |
+| `place` | Places from other providers | No |
+
+A place found only in the `place` theme is treated as **not confirmed**. Its marker stays where it was and its model sits on that marker.
+
+## Places
+
+Legend:
+- **Coordinates** are the lat/lon of the model centre.
+- **(marker)** means the existing, unconfirmed marker position.
+- ⚠ marks a feature I could not verify. That part of the model is a schematic guess.
+
+### OSM-confirmed (21)
+
+| Place | Coordinates | Source | Features modelled | References |
+|---|---|---|---|---|
+| Lumley Beach | 8.47386, -13.28340 | OSM land "Lumbley Beach" (point inside the beach polygon) | Sand strip along the beach line, palms, two thatched huts plus a flat-roofed modern bar, umbrellas | [Tourism SL – Lumley Beach](https://tourismsierraleone.com/attractions/lumley-beach) (thatched huts being replaced by modern buildings) |
+| Freetown Golf Club | 8.462967, -13.277167 | OSM land use "Freetown Golf Club" | Clubhouse, green with flag, bunker, trees. ⚠ Clubhouse form not verified | OSM only |
+| National Stadium | 8.479601, -13.249003 | OSM land use "Siaka Stevens Stadium" | Oval concrete bowl at real size and orientation, running track, pitch with markings, cantilever roof over one long stand. ⚠ Which stand is roofed not verified | [Structurae](https://structurae.net/en/structures/siaka-stevens-national-stadium) (cantilever roof), [Wikipedia](https://en.wikipedia.org/wiki/National_Stadium_(Sierra_Leone)) |
+| Freetown Amusement Park | 8.486927, -13.232471 | OSM land use "Freetown Amusement Park" | Park with gate, children's carousel, swing frame, trees. ⚠ Ride types not verified | [Wanderlog – Victoria Park](https://wanderlog.com/place/details/10526051/victoria-park) (children's rides) |
+| Big Market | 8.489822, -13.23653 | OSM building "Big Market" | Long hall on the OSM outline (⚠ storeys not verified), pitched roof, row of stall openings, painted mural panels. ⚠ Colours not verified | [Street Art Cities](https://streetartcities.com/markers/565fd377-701a-493e-b339-a8c378ce8c3e) (murals on the market), [Tourism SL – markets](https://tourismsierraleone.com/stories/the-best-markets-to-visit-in-sierra-leone/) |
+| Attouga Stadium | 8.48575, -13.211059 | OSM land use "Attouga Stadium" (pitch) | Pitch with lines, low stands on both long sides. ⚠ Stand layout not verified | OSM only |
+| Leicester Peak | 8.449647, -13.224037 | OSM building "SLBC Leicester Peak Transmitting Station" | Transmitter building on the OSM outline, shortened main mast, second mast, viewing deck. ⚠ Mast heights and colours not verified | [Wikipedia – transmitting station](https://en.wikipedia.org/wiki/Leicester_Peak_transmitting_station) (shortened mast), [Tourism ministry – viewpoint handover](https://tourism.gov.sl/for-the-construction-of-viewpoint-and-other-leisure-facilitiestourism-culture-ministry-sledp-hand-over-leicester-peak-site-to-k5-sl-limited/), [Graphic Online](https://www.graphic.com.gh/features/opinion/ghana-news-sierra-leone-a-destination-awakening-with-soul-sea-and-story.html) (viewing deck almost complete) |
+| Tacugama Chimpanzee Sanctuary | 8.419978, -13.206283 | OSM infrastructure (camp site) "Tacugama Chimpanzee Sanctuary" | Thatched roundhouse lodges, treehouse lodge on stilts, forest clearing | [Tacugama eco-lodges](https://www.tacugama.com/ecolodges/booknow/), [Rainbow Tours](https://www.rainbowtours.co.uk/sierra-leone/tacugama-sanctuary/hotels/tacugama-lodge) |
+| Radisson Blu Mammy Yoko Hotel & Garden | 8.492249, -13.290077 | OSM building "Radisson Blu Mammy Yoko Hotel" | Five-storey block on the OSM outline (most listings say 5 floors), symmetrical front with a central entrance, garden lawn with palms. ⚠ Facade colour not verified | [Hotels.com](https://au.hotels.com/ho454848/radisson-blu-mammy-yoko-hotel-freetown-freetown-sierra-leone), [Meetings & Conventions](https://www.meetings-conventions.com/Meeting-Event-Venues/Freetown-Sierra-Leone/Convention-Hotel/Radisson-Blu-Mammy-Yoko-Hotel-p7903637) |
+| Bintumani Hotel & Car Park | 8.497095, -13.288662 | OSM building "Bintumani Hotel" | Large block on the OSM outline, car park with parked cars. ⚠ Storey count not found. ⚠ Car-park side is schematic | [Booking.com](https://m.booking.com/hotel/sl/bintumani.en-gb.html), [Hotels.com](https://www.hotels.com/ho3787235328/) |
+| The Lead Hotel | 8.494695, -13.295243 | OSM building "The Lead Hotel" | Two floors, four buildings, outdoor pool plus children's pool. ⚠ Layout schematic | [Hotels.com](https://uk.hotels.com/ho2837146880/the-lead-hotel-freetown-sierra-leone), [Expedia](https://expedia.com/Freetown-hotels-The-Lead-Hotel.h88629590.Hotel-information) |
+| Cotton Tree site | 8.487148, -13.235624 | OSM land "The Cotton Tree" (tree node) | The site as it is today, not the old tree: roundabout, remaining trunk with buttress roots, small surviving leafy part | [Wikipedia – Cotton Tree](https://en.wikipedia.org/wiki/Cotton_Tree_(Sierra_Leone)), [Al Jazeera](https://www.aljazeera.com/news/2023/5/25/storm-fells-symbolic-400-year-old-cotton-tree-in-sierra-leone) |
+| State House | 8.486522, -13.234145 | OSM building "State House" | White building on the OSM outline, central tower, Fort Thornton bastion wall with angled bastions and gate. ⚠ Which side the wall faces is schematic | [Wikipedia – State House](https://en.wikipedia.org/wiki/State_House,_Sierra_Leone), [Sierra Leone Heritage – Fort Thornton](https://sierraleoneheritage.org/sites/monuments/fortthornton) |
+| Parliament | 8.480576, -13.233011 | OSM building "Parliament" | Brutalist concrete mass with stepped terraces, short dome on top, round Martello tower at the entrance. ⚠ Tower position schematic | [Wikipedia – House of Parliament](https://en.wikipedia.org/wiki/Sierra_Leone_House_of_Parliament), [Tablet – "Al-Aqsa of Africa"](https://www.tabletmag.com/sections/arts-letters/articles/al-aqsa-of-africa) |
+| St George's Cathedral | 8.490005, -13.235696 | OSM building "St. George's Cathedral" | Pale-walled nave with pitched roof, squat square tower with corner pinnacles, side windows. ⚠ Which end has the tower not verified | [Lonely Planet](https://www.lonelyplanet.com/sierra-leone/freetown/attractions/st-george-s-cathedral/a/poi-sig/457743/355603) ("squat, solid tower", pale walls), [Wikipedia](https://en.wikipedia.org/wiki/St._George%27s_Cathedral,_Freetown) |
+| Freetown Central Mosque | 8.491895, -13.23295 | OSM land use "Free Town Central Mosque" | Prayer hall with drum and central dome, two minarets. ⚠ Minaret count comes from an AI-generated encyclopedia and a visitor guide. ⚠ Colours not verified | [Wikipedia](https://en.wikipedia.org/wiki/Freetown_Central_Mosque), [Trek Zone](https://trek.zone/en/sierra-leone/places/889997/freetown-central-mosque) |
+| Fourah Bay College | 8.477687, -13.21982 | OSM building "Fourah Bay College" | Modernist blocks on the OSM outline with vertical sun-shading fins, lawn, on Mount Aureol. ⚠ Fin pattern schematic | [Docomomo Journal article](https://docomomojournal.com/index.php/journal/article/download/573/475), [USL – FBC overview](https://usl.edu.sl/fbc/overview) |
+| Queen Elizabeth II Quay | 8.492499, -13.212632 | OSM land use "Queen Elizabeth II Quay" | Quay apron, coloured container stacks, two quay cranes, ship alongside. ⚠ Crane type not verified | [Wikipedia](https://en.wikipedia.org/wiki/Queen_Elizabeth_II_Quay), [Offshore Energy](https://offshore-energy.biz/2018/11/28/sierra-leone-freetown-terminal-ready-for-giants) |
+| Kissy Ferry Terminal | 8.485162, -13.202841 | OSM infrastructure (ferry terminal) "Kissi Ferry Terminal" | Waiting hall, ramp/pier, car ferry | [Politico SL](https://politicosl.com/node/9478) (waiting halls), [Logistics Cluster](https://dlca.logcluster.org/node/4387) |
+| Aberdeen water-taxi jetty | 8.493154, -13.274061 | OSM infrastructure (pier) "Sea Coach Jetty" | Small terminal, timber jetty, two fast boats. ⚠ Building form not verified | OSM only |
+| Banana Islands | 8.1373, -13.1924 | OSM land "Dublin Island" (point on the island, at Dublin village) | Whitewashed St Luke's church (2011), ruined walls of the 1881 church, jetty with the "Welcome to Dublin" banner frame (no text), boats, palms | [Wikipedia – Banana Islands](https://en.wikipedia.org/wiki/Banana_Islands), [Silver Travel Advisor](https://silvertraveladvisor.com/reviews/a-tour-of-dublin-but-not-in-ireland) |
+
+### Not confirmed in OSM (17): models sit on the unchanged markers
+
+| Place | Marker (model centre) | Features modelled | References |
+|---|---|---|---|
+| HQ Clubhouse | 8.47311, -13.28275 | ⚠ Generic two-level beach lounge (no references found) | None found |
+| Chapter One | 8.47463, -13.28325 | ⚠ Generic lounge | None found |
+| Kabbana | 8.47410, -13.28300 | ⚠ Generic lounge | None found |
+| Freetown Aqua Sports Club | 8.49450, -13.29350 | ⚠ Generic clubhouse, slipway, sailing dinghies | None found |
+| The Kona | 8.48765, -13.28558 | ⚠ Generic lounge | None found |
+| Sugarland Beach | 8.42133, -13.28196 | ⚠ Generic beach strip with huts and palms | None found |
+| The Country Lodge Hotel | 8.45681, -13.25624 | Hilltop hotel with outdoor pool. ⚠ Massing not verified | [Lonely Planet](https://www.lonelyplanet.com/pois/1303323), [Rainbow Tours](https://www.rainbowtours.co.uk/sierra-leone/hotels/country-lodge) |
+| The Swiss Hotel | 8.46184, -13.26926 | Mid-rise hotel with the on-site Swiss Cafe awning. ⚠ Storeys not verified. Pool left out because sources conflict | [Hotels.com](https://uk.hotels.com/ho457433/the-swiss-hotel-freetown-sierra-leone), [Booking.com](https://bookitbutton.booking.com/hotel/sl/swiss-spirit-amp-suites-freetown.en-gb.html) |
+| The View Hotel, Restaurant & Sky Lounge | 8.49041, -13.23532 | Hotel tower with a top-floor terrace lounge (canopy, glazed bar, railings). ⚠ Storeys not verified | [Wanderlog](https://wanderlog.com/place/details/6262966/the-view-hotel-restaurant--sky-lounge) (top-floor terrace) |
+| Hello Sierra Leone Creative Tourism Hub | 8.47999, -13.23619 | ⚠ Generic two-storey building with blank signboard | No source links Hello Sierra Leone to a hub on Pademba Road ([Fambul directory](https://fambul.com/directory/hellosierraleone)) |
+| Youyi Building | 8.47606, -13.24806 | Tall office slab of at least 8 floors (ministries are listed on the 8th floor), window bands. ⚠ Exact height and colours not verified | [Wikipedia – Brookfields](https://en.wikipedia.org/wiki/Brookfields), [Govserv listing](https://www.govserv.org/SL/Freetown/103414285943742/Ministry-of-Trade-and-Industry-Sierra-Leone) |
+| Cape Sierra Leone Lighthouse | 8.4986, -13.2963 | Round white tower with three red bands and a red lantern; abandoned | [Lighthouses of Sierra Leone](https://www.ibiblio.org/lighthouse/sle.htm), [Wikipedia list](https://en.wikipedia.org/wiki/List_of_lighthouses_in_Sierra_Leone) |
+| The Place Resort | 8.30990, -13.19381 | Chalet rows in a garden, main thatched pavilion, outdoor pool, palms. The resort has 50 chalets; the model shows 10 | [Visit Sierra Leone](https://www.visitsierraleone.org/?p=135157), [Hotels.com](https://sg.hotels.com/ho454073/the-place-resort-at-tokeh-beach-freetown-sierra-leone) |
+| Island Resort | 8.39747, -13.26805 | Six huts on a rocky shelf just off the beach, palms | "Formerly Hard Rock, six huts on a rocky shelf off the beach" came from a web search summary whose exact page I couldn't pin down. ⚠ Treat as unverified. See also [Tourism SL – Lakka Beach](https://tourismsierraleone.com/attractions/lakka-beach/) |
+| OceanView Country Club & Resort | 8.35000, -13.23450 | ⚠ Generic resort | None found |
+| Franco's Resort | 8.34734, -13.23197 | ⚠ Generic resort | None found |
+| Kent boat departure | 8.17531, -13.16278 | ⚠ Generic beach with huts and pirogues | None found |
+
+## Needs confirmation
+
+None of these markers has been moved.
+
+| Place | Best candidate | Source |
+|---|---|---|
+| HQ Clubhouse | 8.47311, -13.28275 | Overture place "HQ Clubhouse Freetown" (not OSM) |
+| Chapter One | 8.47463, -13.28325 | Overture place "Chapter One SL" (not OSM) |
+| Kabbana | 8.47463, -13.28325 | Overture place "Kabbana SL", the **same point as Chapter One**. The current marker (8.47410, -13.28300) is an earlier approximation of mine, not from a source |
+| Freetown Aqua Sports Club | None | Nothing found anywhere. The current marker is an earlier approximation of mine. Nearest OSM feature is "Hoverport" ferry terminal (8.49404, -13.29297) |
+| The Kona | 8.48765, -13.28558 | Overture place "The Kona" |
+| Sugarland Beach | 8.42718, -13.28442 | Overture place "Sugarland Beach". This is about 700 m north of the current marker, whose source I can't trace |
+| The Country Lodge Hotel | 8.45681, -13.25624 | Overture place |
+| The Swiss Hotel | 8.46184, -13.26926 | Overture place |
+| The View Hotel | 8.49041, -13.23532 | Overture place |
+| Hello Sierra Leone hub | 8.47999, -13.23619 | Overture place "Hello Sierra Leone" (category: fashion store). It shares its exact point with "Cotton Tree Pharmacy", so it is suspect |
+| Youyi Building | 8.47606, -13.24806 | Overture place. An unnamed OSM commercial land use lies 32 m away |
+| The Place Resort | 8.30990, -13.19381 | Overture place "The Place at Tokeh Beach" |
+| Island Resort | 8.39747, -13.26805 | Overture place "Lakka Beach Island Resort" |
+| OceanView Country Club & Resort | None at Sussex | The only "Ocean View" hotel found (8.44912, -13.27906) is at Lumley, not Sussex. The current marker is an earlier approximation of mine |
+| Franco's Resort | 8.34734, -13.23197 | Overture place "Franco's Beach" |
+| Kent boat departure | 8.17531, -13.16278 | OSM "Kent Beach Parking", a car park rather than a jetty |
+| Cape Sierra Leone Lighthouse | 8.4986, -13.2963 (current marker) | No OSM lighthouse. Nearby OSM features: a radar tower (8.49799, -13.29630, 68 m away) and "Cape Light House Jetty" (8.49821, -13.29563) |
+
+## Overlaps
+
+At LANDMARK_SCALE 5, only one pair of models overlaps:
+
+- **Lumley Beach and Kabbana.** The Kabbana model sits on the north end of the beach strip. Both stay at their positions, and Kabbana's label is lifted one row because Lumley Beach has events.
+
+Chapter One and Kabbana markers are 60 m apart; their models are close but the overlap test finds no overlap. HQ Clubhouse is about 170 m south.
+
+## Changed for today's state
+
+- **Cotton Tree.** The tree fell on 24 May 2023. The model shows the remaining trunk and the surviving leafy part, not the full tree.
+- **Cape lighthouse.** It is reported abandoned with its optic removed. The model shows the striped tower and red lantern only, with no light.
