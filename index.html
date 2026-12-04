@@ -125,7 +125,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,syste
  </div>
 </div>
 <script src="lib/three.min.js"></script>
-<script src="landmarks.js"></script>
+<script src="landmarks.js?v=3"></script>
 <script>
 {
 const COL={event:'#ff5a3c',landmark:'#0072c6',transport:'#6b4bbd'};
@@ -394,28 +394,28 @@ const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const TODAY=ymd(new Date());
 const dm=k=>{const[y,m,d]=k.split('-');return[+d,MON[m-1]]};
 const range=(a,b)=>{const[d0,m0]=dm(a),[d1,m1]=dm(b);return a===b?d0+' '+m0:m0===m1?d0+'–'+d1+' '+m0:d0+' '+m0+' – '+d1+' '+m1};
-let fcat='all',fday=null,cur=null;
+let fcat='all',fday=null,cur=null,allOn=true,lastDay=null;
 const card=document.getElementById('card'),fdate=document.getElementById('fdate'),fcatSel=document.getElementById('fcat'),fall=document.getElementById('fall'),fcount=document.getElementById('fcount');
 // fday: the chosen day as 'YYYY-MM-DD', or null for any date (then: everything from today on)
 const onD=(d0,d1)=>fday?d0<=fday&&fday<=d1:d1>=TODAY;
 const catOK=e=>fcat==='all'||!!PLACECAT[fcat]||e.c===fcat;
 const evOf=p=>(p.ev||[]).filter(o=>onD(o.d0,o.d1)&&catOK(o.e));
 const dayEvents=()=>EVENTS.filter(e=>onD(e.d,e.e)&&catOK(e)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
-const show=p=>PLACECAT[fcat]?(fcat==='pen'?!!p.r:p.t===fcat):evOf(p).length>0;
+const show=p=>PLACECAT[fcat]?(fcat==='pen'?!!p.r:p.t===fcat):allOn&&fcat==='all'?true:evOf(p).length>0;
 const showModel=p=>PLACECAT[fcat]?show(p):true;
 const dayLabel=(d,k)=>(k===0?'Today · ':k===1?'Tomorrow · ':'')+DAYS[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()];
 (()=>{const t=new Date();t.setHours(12,0,0,0);const o=[new Option('All upcoming','')];
  const last=EVENTS.reduce((m,e)=>e.e>m?e.e:m,'');
  for(let k=0;k<400;k++){const d=new Date(t);d.setDate(t.getDate()+k);const v=ymd(d);if(k>=14&&v>last)break;o.push(new Option(dayLabel(d,k),v))}
- fdate.append(...o);fdate.selectedIndex=1;fday=fdate.value;fcatSel.append(...CATS.map(([v,l])=>new Option(l,v)))})();
+ fdate.append(...o);fdate.selectedIndex=0;fday=null;lastDay=o[1].value;fcatSel.append(...CATS.map(([v,l])=>new Option(l,v)))})();
 const when=o=>(fday?'':range(o.d0,o.d1)+' · ')+o.e.n+(o.e.t?' · '+o.e.t:'');
-function applyFilter(){const n=dayEvents().length;fcount.textContent=n;fall.setAttribute('aria-pressed',fcat==='all'&&!fday);fcatSel.value=fcat;DD.forEach(d=>d.sync());
+function applyFilter(){const n=dayEvents().length;fcount.textContent=n;fall.setAttribute('aria-pressed',allOn);fcatSel.value=fcat;DD.forEach(d=>d.sync());
  fall.setAttribute('aria-label','All events: '+n+(fday?' on '+fdate.options[fdate.selectedIndex].text:' from today'));
  PLACES.forEach(p=>{if(!p.badge)return;const os=evOf(p),k=os.length;p.badge.textContent=k;p.badge.style.display=k?'':'none';p.pin.classList.toggle('ev',k>0);
   p.nmEv.replaceChildren(...os.slice(0,4).map(o=>el('small','',when(o))),...(k>4?[el('small','','+ '+(k-4)+' more')]:[]));
   p.pin.setAttribute('aria-label',p.name+(k?', '+k+(k>1?' events':' event')+(fday?' on this day':' coming up'):''))});
  if(cur&&cur!=='@day'&&!show(PLACES.find(q=>q.id===cur)))select(null);else renderCard()}
-fdate.addEventListener('change',()=>{fday=fdate.value||null;applyFilter();if(cur==='@day')renderCard()});
+fdate.addEventListener('change',()=>{fday=fdate.value||null;allOn=!fday;if(fday)lastDay=fday;applyFilter();if(cur==='@day')renderCard()});
 // dropdown menus drawn by the page (the native lists were hard to see); the hidden selects keep the value
 const nOn=v=>EVENTS.filter(e=>v?e.d<=v&&v<=e.e:e.e>=TODAY).length;
 const DD=[...document.querySelectorAll('.dd')].map(dd=>{const sel=dd.querySelector('select'),btn=dd.querySelector('.ddb'),lab=dd.querySelector('.ddl'),menu=dd.querySelector('.ddm');
@@ -432,17 +432,18 @@ const DD=[...document.querySelectorAll('.dd')].map(dd=>{const sel=dd.querySelect
  return{close,sync:()=>{lab.textContent=sel.selectedIndex>=0?sel.options[sel.selectedIndex].text:''}}});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.dd'))DD.forEach(d=>d.close())},true);
 fcatSel.addEventListener('change',()=>{fcat=fcatSel.value;applyFilter();if(fcat==='pen')flyTo({tx:120,tz:2250,zm:NARROW?.2:.26,th:-0.3,ph:0.9},1400)});
-fall.addEventListener('click',()=>{fcat='all';fdate.value='';fday=null;applyFilter();select('@day')});
+fall.addEventListener('click',()=>{if(!allOn){allOn=true;fcat='all';fdate.value='';fday=null;applyFilter();select('@day')}
+ else{allOn=false;fday=lastDay;fdate.value=lastDay;applyFilter();if(cur==='@day')select(null)}});
 for(const e of[card,document.querySelector('.topnav'),document.querySelector('.src')]){e.addEventListener('pointerdown',ev=>ev.stopPropagation());e.addEventListener('wheel',ev=>ev.stopPropagation(),{passive:true})}
 const fmt=(v,a,b)=>Math.abs(v).toFixed(4)+'°'+(v<0?b:a);
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
 function renderDay(){card.hidden=false;card.innerHTML='';const x=el('button','x','×');x.setAttribute('aria-label','Close');x.addEventListener('click',()=>select(null));
- const es=dayEvents();card.append(x,el('h2','',fday?'Events on '+fdate.options[fdate.selectedIndex].text.replace(/^(Today|Tomorrow) · /,''):'Upcoming events'),el('div','kind',es.length+(es.length===1?' event':' events')));
+ const es=dayEvents();card.append(x,el('h2','',fday?'Events on '+fdate.options[fdate.selectedIndex].text.replace(/^(Today|Tomorrow) · /,''):'All upcoming events'),el('div','kind',es.length+(es.length===1?' event':' events')));
  const ul=el('ul','evs');es.forEach(e=>{const li=el('li');const b=el('b','',(fday?'':range(e.d,e.e)+' · ')+(e.t||'')),sp=el('span','',e.n);
   const ids=typeof e.at==='string'?[e.at]:e.at?Object.entries(e.at).filter(([k])=>!fday||k===fday).map(([,v])=>v):[];
   if(ids.length)ids.forEach(id=>{const p=PLACES.find(q=>q.id===id);const a=el('button','go',p.name);a.addEventListener('click',()=>select(id,true));sp.append(a)});
   else sp.append(el('small','',e.at?'Not at a mapped venue on this day':NF));li.append(b,sp);ul.append(li)});card.append(ul);
- card.append(el('div','note','Events from the Milli On The Move flyer. Events without a venue on the map are listed here only.'))}
+ card.append(el('div','note','Events from the Milli On The Move flyer. Events without a venue on the map are listed here only.'+(allOn?' Tap All again to go back to one day.':'')))}
 function renderCard(){if(cur==='@day')return renderDay();const p=PLACES.find(q=>q.id===cur);card.hidden=!p;card.innerHTML='';if(!p)return;
  const x=el('button','x','×');x.setAttribute('aria-label','Close');x.addEventListener('click',()=>select(null));
  const ic=el('div','lic');ic.style.setProperty('--c',COL[p.t]);ic.innerHTML=svgIcon(kindOf(p));
