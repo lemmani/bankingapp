@@ -115,7 +115,9 @@ Three markers were moved to the best candidate: Kabbana, Sugarland Beach and the
 | Kent boat departure | 8.17531, -13.16278 | OSM "Kent Beach Parking", a car park rather than a jetty |
 | Cape Sierra Leone Lighthouse | 8.49843, -13.29643 (**moved here** from 8.4986, -13.2963) | Coordinates from Wikipedia and the Chance Heritage Trust; on land. No OSM lighthouse. Nearby OSM features: a radar tower (8.49799, -13.29630, 68 m away) and "Cape Light House Jetty" (8.49821, -13.29563) |
 
-## Added places (pins only, no 3D model)
+## Added places
+
+Each has a ⚠ generic 3D model (no references found for the buildings): Gigibontà a beach lounge, The Warehouse a shed-style club, the FCC Building a 15-storey tower (storey count from sources), JMBICC a conference hall. JMBICC sits about 250 m from the airport, so at icon scale its model overlaps the airport model.
 
 | Place | Marker | Source |
 |---|---|---|

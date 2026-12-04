@@ -340,6 +340,24 @@ const MODELS = {
     for (let i = 0; i < 5; i++) palm(b, -.55 + i * .27, .22);
   },
 };
+// generic models for places added later (no references for their buildings; flagged in LANDMARKS.md)
+MODELS.gigibonta = function (b) { lounge(b, 1); };
+MODELS.warehouse = function (b) {          // club in a warehouse-style shed
+  b.add('box', 0, 0, 0, 1.1, .015, .6, C.pave);
+  b.add('box', 0, 0, 0, .9, .55, .45, C.concrete); b.add('gable', 0, .55, 0, .96, .22, .5, C.roofgrey);
+  b.add('box', 0, .2, -.23, .3, .3, .02, C.dark); b.add('box', 0, .48, -.235, .5, .06, .01, C.boat[0]);
+};
+MODELS.fcc = function (b) {                // New City Hall: 15 storeys (storey count from sources; shape generic)
+  b.add('box', 0, 0, 0, .9, .015, .6, C.pave);
+  b.add('box', 0, 0, 0, .6, 3.6, .42, C.white); floors(b, 0, 0, .6, .42, 3.6, 15, C.glass); b.add('box', 0, 3.6, 0, .62, .05, .44, C.concrete);
+  b.add('box', 0, 0, -.28, .4, .3, .14, C.white);
+};
+MODELS.jmbicc = function (b) {             // conference centre: wide hall with an entrance canopy
+  b.add('box', 0, 0, 0, 1.4, .015, .9, C.pave);
+  b.add('box', 0, 0, .05, 1.2, .6, .6, C.cream); b.add('box', 0, .6, .05, 1.24, .06, .64, C.roofgrey);
+  b.add('box', 0, 0, -.25, .5, .35, .02, C.glass); b.add('box', 0, .42, -.36, .7, .04, .24, C.white);
+  for (const x of [-.3, .3]) b.add('cyl6', x, 0, -.45, .02, .42, .02, C.white);
+};
 MODELS.airport = function (b, L) {   // terminal on its OSM outline; tower, runway and plane are illustrative
   b.add('box', .05, 0, .25, 2.0, .015, 1.6, C.grass);                                                     // airfield
   b.add('box', .05, .015, .2, 1.7, .01, .95, C.concrete);                                                  // apron
