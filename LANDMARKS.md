@@ -126,6 +126,8 @@ Each has a ⚠ generic 3D model (no references found for the buildings): Gigibon
 | FCC Building (New City Hall) | 8.49043, -13.235264 | Overture place "Freetown City Council", on Wallace Johnson Street. Its address, 17 Wallace Johnson Street, is also listed for The View Hotel |
 | JMBICC Conference Centre | 8.6187, -13.1848 | [jmbicc.com](https://jmbicc.com). At Lungi, next to the airport |
 
+| BBQ Box, Levuma Beach | 8.438326, -13.280923 | OpenStreetMap "Levuma Beach" (from the flyer: "BBQ Box, Levuma Beach"). BBQ Box's exact spot on the beach is not known. ⚠ Generic beach model with a grill |
+
 ### Not placed: location not found
 
 | Place | What I found |
@@ -133,6 +135,8 @@ Each has a ⚠ generic 3D model (no references found for the buildings): Gigibon
 | Wan Wan Wan | 79 Rue de la Paix, IMATT, off Samsumana Drive (Fambul, Wanderlog). No coordinates, and the street isn't in the map data |
 | Gigi Bonta Beach Bar | The only point found (8.487257, -13.229411) is in central Freetown, not on a beach |
 | Lyly's | Only "Lily's Sierra" found, at two points on Lumley Beach Road: 8.47352, -13.2828 and 8.479356, -13.284922 |
+| Things & Somethings (T&S) | Listed at 11 Sir Samuel Lewis Road, Aberdeen. That road runs about 2 km, and where number 11 is isn't known |
+| Soundwave Garden, Juba Hill | Not found. SoundWave Creative lists a studio space in Juba Hill, with no address |
 | Murray Town Field | Not found. Possibly Monjasa Park in Murray Town; its location wasn't found either |
 
 ## Overlaps

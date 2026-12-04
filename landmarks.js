@@ -358,6 +358,7 @@ MODELS.jmbicc = function (b) {             // conference centre: wide hall with 
   b.add('box', 0, 0, -.25, .5, .35, .02, C.glass); b.add('box', 0, .42, -.36, .7, .04, .24, C.white);
   for (const x of [-.3, .3]) b.add('cyl6', x, 0, -.45, .02, .42, .02, C.white);
 };
+MODELS.bbqbox = function (b, L) { beach(b, L, { huts: 2 }); b.add('box', .35, 0, .05, .18, .12, .1, C.dark); };  // generic: grill on a beach
 MODELS.airport = function (b, L) {   // terminal on its OSM outline; tower, runway and plane are illustrative
   b.add('box', .05, 0, .25, 2.0, .015, 1.6, C.grass);                                                     // airfield
   b.add('box', .05, .015, .2, 1.7, .01, .95, C.concrete);                                                  // apron
