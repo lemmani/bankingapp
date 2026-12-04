@@ -178,7 +178,11 @@ const CU=2;// building, road and tree coordinates are stored in 2 m units
 const FILES=[["heightA.txt", 494952], ["classA.txt", 247476], ["heightB.txt", 903168], ["classB.txt", 451584], ["buildings.txt", 3894368], ["roads.txt", 535424], ["trees.txt", 556000], ["venues.json", 2589], ["landmarks.json", 9388]];
 
 const map=document.getElementById('map'),lbar=document.getElementById('lbar');
-async function load(){const total=FILES.reduce((s,f)=>s+f[1],0);let got=0;const out={};
+const unpack=(n,text,out)=>{if(n.endsWith('.txt')){const s=atob(text.trim());const b=new Uint8Array(s.length);for(let k=0;k<s.length;k++)b[k]=s.charCodeAt(k);out[n.replace('.txt','.bin')]=b.buffer}else out[n]=new TextEncoder().encode(text).buffer};
+// opened straight from disk (double-click): browsers block fetch() there, so read the data from one script file instead
+function loadFromDisk(){return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='data/bundle.js';lbar.style.width='30%';
+ sc.onload=()=>{const out={};for(const[n]of FILES)unpack(n,window.FTDATA[n],out);lbar.style.width='100%';delete window.FTDATA;ok(out)};sc.onerror=()=>no(new Error('bundle'));document.head.append(sc)})}
+async function load(){if(location.protocol==='file:')return loadFromDisk();const total=FILES.reduce((s,f)=>s+f[1],0);let got=0;const out={};
  await Promise.all(FILES.map(async([n])=>{const r=await fetch('data/'+n);if(!r.ok)throw new Error(n);const rd=r.body.getReader();const parts=[];let len=0;
   for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);len+=value.length;got+=value.length;lbar.style.width=Math.min(100,got/total*100)+'%'}
   const buf=new Uint8Array(len);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}
