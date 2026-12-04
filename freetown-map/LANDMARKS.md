@@ -117,7 +117,7 @@ None of these markers has been moved.
 
 ## Map extent
 
-The map now runs north across the estuary to Lungi (8.665° N) and east to Waterloo (-13.02°). The new area uses the 60 m terrain grid and the same OSM-derived Overture layers. Waterloo, Lungi, Jui and Grafton name tags come from Overture divisions (OSM localities). The whole map is drawn 5× smaller than before (`MAPSCALE = 5` in `index.html`); the pins and labels keep their screen size. The added mainland is drawn as two true-proportion miniatures at 1/10 size in every direction, heights included (`SQ = 0.1`): the area north of 8.51° N (Lungi and the airport) is shrunk towards the airport's longitude on that line, and the area east of 13.08° W (Waterloo) towards Waterloo's latitude on that line. Their positions relative to Freetown are therefore not to scale, but their shapes are. Coordinates shown in the place card are still the real ones.
+The map now runs north across the estuary to Lungi (8.665° N) and east to Waterloo (-13.02°). The new area uses the 60 m terrain grid and the same OSM-derived Overture layers. Waterloo, Lungi, Jui and Grafton name tags come from Overture divisions (OSM localities). The whole map is drawn 5× smaller than before (`MAPSCALE = 5` in `index.html`); the pins and labels keep their screen size.
 
 ## Overlaps
 
