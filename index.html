@@ -33,16 +33,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,syste
 .tools button:focus-visible,.chip:focus-visible,.item:focus-visible,.pin:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 #labels{position:absolute;inset:0;pointer-events:none}
 .pin{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;border:0;background:none;padding:0;font:inherit;display:flex;flex-direction:column;align-items:center}
-.pin .ic{width:180px;height:180px;border-radius:50%;background:var(--c);border:6px solid #fff;display:grid;place-items:center;box-shadow:0 3px 10px #0005;transition:transform .15s}
-.pin .ic svg{width:100px;height:100px;fill:#fff;pointer-events:none}
-.pin .nm{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff;font-weight:600;font-size:18px;padding:7px 14px 6px;border-radius:7px;background:var(--c);box-shadow:0 3px 10px #0004;opacity:0;pointer-events:none;transition:opacity .12s}
+.pin .ic{width:36px;height:36px;border-radius:50%;background:var(--c);border:2px solid #fff;display:grid;place-items:center;box-shadow:0 3px 10px #0005;transition:transform .15s}
+.pin .ic svg{width:20px;height:20px;fill:#fff;pointer-events:none}
+.pin .nm{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff;font-weight:600;font-size:13px;padding:5px 10px 4px;border-radius:5px;background:var(--c);box-shadow:0 3px 10px #0004;opacity:0;pointer-events:none;transition:opacity .12s}
 .pin:hover,.pin:focus-visible,.pin.on{z-index:1000!important}
 .pin:hover .nm,.pin:focus-visible .nm,.pin.on .nm{opacity:1}
 .pin:hover .ic,.pin.on .ic{transform:scale(1.18)}
-.pin i{position:absolute;right:4px;top:4px;background:#fff;color:var(--pin);font:800 24px/40px Overpass;min-width:40px;height:40px;border-radius:20px;pointer-events:none;text-align:center;font-style:normal;box-shadow:0 1px 4px #0004}
-.pin.mini .ic{width:110px;height:110px;border-width:4px}.pin.mini .ic svg{width:60px;height:60px}.pin.mini i{display:none}
+.pin i{position:absolute;right:-7px;top:-6px;background:#fff;color:var(--pin);font:800 11px/18px Overpass;min-width:18px;height:18px;border-radius:9px;pointer-events:none;text-align:center;font-style:normal;box-shadow:0 1px 4px #0004}
+.pin.mini .ic{width:22px;height:22px;border-width:1.5px}.pin.mini .ic svg{width:12px;height:12px}.pin.mini i{display:none}
 .pin.ev .ic{animation:bob 2.4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-8px)}}
+@keyframes bob{50%{transform:translateY(-3px)}}
 .tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:800;font-size:12px;color:#2b3a33;text-shadow:0 0 3px #fff,0 0 6px #fff;letter-spacing:.02em}
 .tag.w{color:#fff;font-style:italic;font-weight:600;font-size:15px;text-shadow:0 1px 4px #0058a0}
 aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
@@ -378,7 +378,7 @@ function frame(now){const dt=Math.min(50,now-prev)/16.7;prev=now;if(anim)anim(no
  const w=map.clientWidth,h=map.clientHeight,taken=[];
  const scr=PLACES.map((p,i)=>{v.set(p.x*U,H?Math.max(p.top||0,yAt(p.x,p.z))+1:0,p.z*U).project(cam);return{i,x:(v.x+1)/2*w,y:(1-v.y)/2*h-(p.lift||0)*38,pr:(p.id===cur?100:0)+(p.ev?10:0)}}).sort((a,b)=>b.pr-a.pr||a.y-b.y);
  pins.forEach((b,i)=>b.style.display=show(PLACES[i])?'':'none');
- scr.forEach(s=>{const p=PLACES[s.i],b=pins[s.i];if(!show(p))return;const r={l:s.x-90,r:s.x+90,t:s.y-180,b:s.y};
+ scr.forEach(s=>{const p=PLACES[s.i],b=pins[s.i];if(!show(p))return;const r={l:s.x-21,r:s.x+21,t:s.y-42,b:s.y};
   const hh=hit(r,taken);b.classList.toggle('mini',hh&&p.id!==cur);if(!hh)taken.push(r);
   b.style.transform=`translate(${s.x}px,${s.y}px) translate(-50%,-100%)`;b.style.zIndex=p.id===cur?1000:hh?1:100+s.pr});
  tags.forEach(t=>{v.set(t.x*U,H&&!t.w?yAt(t.x,t.z):0,t.z*U).project(cam);const x=(v.x+1)/2*w,y=(1-v.y)/2*h;const tw=t.d.offsetWidth,r={l:x-tw/2,r:x+tw/2,t:y-9,b:y+9};
