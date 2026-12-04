@@ -125,7 +125,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,syste
  </div>
 </div>
 <script src="lib/three.min.js"></script>
-<script src="landmarks.js?v=3"></script>
+<script src="landmarks.js?v=4"></script>
 <script>
 {
 const COL={event:'#ff5a3c',landmark:'#0072c6',transport:'#6b4bbd'};
@@ -402,7 +402,6 @@ const catOK=e=>fcat==='all'||!!PLACECAT[fcat]||e.c===fcat;
 const evOf=p=>(p.ev||[]).filter(o=>onD(o.d0,o.d1)&&catOK(o.e));
 const dayEvents=()=>EVENTS.filter(e=>onD(e.d,e.e)&&catOK(e)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
 const show=p=>PLACECAT[fcat]?(fcat==='pen'?!!p.r:p.t===fcat):allOn&&fcat==='all'?true:evOf(p).length>0;
-const showModel=p=>PLACECAT[fcat]?show(p):true;
 const dayLabel=(d,k)=>(k===0?'Today · ':k===1?'Tomorrow · ':'')+DAYS[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()];
 (()=>{const t=new Date();t.setHours(12,0,0,0);const o=[new Option('All upcoming','')];
  const last=EVENTS.reduce((m,e)=>e.e>m?e.e:m,'');
@@ -411,7 +410,7 @@ const dayLabel=(d,k)=>(k===0?'Today · ':k===1?'Tomorrow · ':'')+DAYS[d.getDay(
 const when=o=>(fday?'':range(o.d0,o.d1)+' · ')+o.e.n+(o.e.t?' · '+o.e.t:'');
 function applyFilter(){const n=dayEvents().length;fcount.textContent=n;fall.setAttribute('aria-pressed',allOn);fcatSel.value=fcat;DD.forEach(d=>d.sync());
  fall.setAttribute('aria-label','All events: '+n+(fday?' on '+fdate.options[fdate.selectedIndex].text:' from today'));
- PLACES.forEach(p=>{if(!p.badge)return;const os=evOf(p),k=os.length;p.badge.textContent=k;p.badge.style.display=k?'':'none';p.pin.classList.toggle('ev',k>0);
+ PLACES.forEach(p=>{p.hot=!!p.ev&&evOf(p).length>0;if(!p.badge)return;const os=evOf(p),k=os.length;p.badge.textContent=k;p.badge.style.display=k?'':'none';p.pin.classList.toggle('ev',k>0);
   p.nmEv.replaceChildren(...os.slice(0,4).map(o=>el('small','',when(o))),...(k>4?[el('small','','+ '+(k-4)+' more')]:[]));
   p.pin.setAttribute('aria-label',p.name+(k?', '+k+(k>1?' events':' event')+(fday?' on this day':' coming up'):''))});
  if(cur&&cur!=='@day'&&!show(PLACES.find(q=>q.id===cur)))select(null);else renderCard()}
@@ -468,7 +467,7 @@ function frame(now){const dt=Math.min(50,now-prev)/16.7;prev=now;if(anim)anim(no
   c.m.position.set((x-Math.sin(ang)*o)*U,yAt(x,z)+.35,(z+Math.cos(ang)*o)*U);c.m.rotation.y=-ang});
   boats.forEach(b=>{b.t+=b.sp*dt*16.7;const k=(Math.sin(b.t*Math.PI*2)+1)/2;b.g.position.set(b.a[0]+(b.b[0]-b.a[0])*k,.3,b.a[1]+(b.b[1]-b.a[1])*k);b.g.rotation.y=-Math.atan2(b.b[1]-b.a[1],b.b[0]-b.a[0])});
   clouds.forEach(c=>{c.position.x+=.12*dt;if(c.position.x>900)c.position.x=-900})}
- if(LM)LM.update(showModel,st.zm);renderer.render(scene,cam);
+ if(LM)LM.update(show,st.zm,p=>p.hot,now,reduce);renderer.render(scene,cam);
  const w=map.clientWidth,h=map.clientHeight,taken=[];
  const scr=PLACES.map((p,i)=>{v.set(p.x*U,H?Math.max(p.top||0,yAt(p.x,p.z))+1:0,p.z*U).project(cam);return{i,x:(v.x+1)/2*w,y:(1-v.y)/2*h-(p.lift||0)*38,pr:(p.id===cur?100:0)+(p.badge&&p.badge.style.display!=='none'?10:0)}}).sort((a,b)=>b.pr-a.pr||a.y-b.y);
  pins.forEach((b,i)=>b.style.display=show(PLACES[i])?'':'none');

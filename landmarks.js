@@ -407,10 +407,18 @@ function build(o) {
     const kv = sV * EX * U;
     b.det = false; if (!GROUND[p.id]) b.add('box', (x0 + x1) / 2, -drop / kv - .02, (z0 + z1) / 2, (x1 - x0) * 1.02, drop / kv + .02, (z1 - z0) * 1.02, C.stone);
     const grp = new THREE.Group(); grp.position.set(p.x * U, base, p.z * U); grp.rotation.y = rot; grp.scale.set(sH * U, kv, sH * U);
-    const full = new THREE.Mesh(b.merge(false), mat), lod = new THREE.Mesh(b.merge(true), mat);
+    const m = mat.clone(), full = new THREE.Mesh(b.merge(false), m), lod = new THREE.Mesh(b.merge(true), m);
     full.userData.id = lod.userData.id = p.id; grp.add(full, lod); lod.visible = false; scene.add(grp);
     p.top = base + top * kv; p.model = grp;
-    const item = { p, grp, full, lod, pts, rot, cx: p.x, cz: p.z, ext: [(x1 - x0) * sH / 2, (z1 - z0) * sH / 2], confirmed: !!L.confirmed, src: L.src, cand: L.candidate, cover: b.cover, reach: Math.max(300, ...pts.map(q => Math.hypot(q[0] - p.x, q[1] - p.z))) };
+    // halo for venues with events: a glowing ring on the ground plus a soft disc, both additive
+    const R = Math.max((x1 - x0), (z1 - z0)) * sH / 2 * U * 1.25;
+    const halo = new THREE.Group(); halo.position.set(p.x * U, base + .05, p.z * U); halo.visible = false;
+    const hm = new THREE.MeshBasicMaterial({ color: 0xff7a45, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const dm = new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: .28, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(R * .9, R, 48), hm), disc = new THREE.Mesh(new THREE.CircleGeometry(R * .9, 48), dm), pulse = new THREE.Mesh(new THREE.RingGeometry(R * .94, R, 48), hm.clone());
+    for (const r of [ring, disc, pulse]) { r.rotation.x = -Math.PI / 2; r.renderOrder = 2; halo.add(r); }
+    scene.add(halo);
+    const item = { p, grp, full, lod, mat: m, halo, ring, pulse, base, R, pts, rot, cx: p.x, cz: p.z, ext: [(x1 - x0) * sH / 2, (z1 - z0) * sH / 2], confirmed: !!L.confirmed, src: L.src, cand: L.candidate, cover: b.cover, reach: Math.max(300, ...pts.map(q => Math.hypot(q[0] - p.x, q[1] - p.z))) };
     out.items.push(item); out.meshes.push(full, lod);
   }
   // overlapping models: keep both, lift the label of the later one
@@ -431,7 +439,22 @@ function build(o) {
     }
     return false;
   };
-  out.update = (show, zoom) => { const far = zoom < LOD_ZOOM; for (const it of its) { it.grp.visible = show(it.p); it.full.visible = !far; it.lod.visible = far; } };
+  // hot(p): the place has events in the current view. Those models glow, float and get a pulsing halo.
+  out.update = (show, zoom, hot, now = 0, still = false) => {
+    const far = zoom < LOD_ZOOM, t = now / 1000;
+    for (const it of its) {
+      const vis = show(it.p), h = vis && !!(hot && hot(it.p));
+      it.grp.visible = vis; it.full.visible = !far; it.lod.visible = far; it.halo.visible = h;
+      if (h) {
+        const w = still ? .5 : (Math.sin(t * 2.4 + it.base) + 1) / 2;
+        it.mat.emissive.setRGB(.55 * (.45 + .55 * w), .22 * (.45 + .55 * w), .05);
+        it.grp.position.y = it.base + (still ? .3 : .3 + w * .6) * Math.max(1, it.R / 12);
+        const k = still ? 0 : (t * .7 + it.base) % 1; it.pulse.scale.setScalar(1 + k * .8); it.pulse.material.opacity = still ? 0 : .7 * (1 - k);
+        it.ring.material.opacity = .55 + .35 * w;
+      } else if (it.hot) { it.mat.emissive.setRGB(0, 0, 0); it.grp.position.y = it.base; }
+      it.hot = h;
+    }
+  };
   const ray = new THREE.Raycaster();
   out.pick = (ndc, cam) => { ray.setFromCamera(ndc, cam); const h = ray.intersectObjects(out.meshes.filter(m => m.visible && m.parent.visible), false); return h.length ? h[0].object.userData.id : null; };
   return out;
