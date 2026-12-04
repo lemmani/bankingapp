@@ -4,10 +4,10 @@ Every place in the app has a custom low-poly 3D model built in `landmarks.js`, r
 
 ## How it works
 
-- **Size.** `LANDMARK_SCALE = 10`, a constant at the top of `landmarks.js`. Models are authored in "icon units":
+- **Size.** `LANDMARK_SCALE = 25`, a constant at the top of `landmarks.js`. Models are authored in "icon units":
   - one unit across is the long side of the standard generic building, and one unit up is its height;
   - both are medians of the OSM building layer, measured at load time: 9.5 m and 4.0 m;
-  - so a model one unit long is 10 × 9.5 = 95 m long.
+  - so a model one unit long is 25 × 9.5 = 237.5 m long.
   - **Exception:** the National Stadium is built at its real OSM size (238 × 168 m), not scaled by the constant.
 - **Placement.**
   - Each model's centre goes on the centroid of its OSM feature, and its rotation matches the long side of the OSM outline (oriented bounding box).

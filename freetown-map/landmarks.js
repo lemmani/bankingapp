@@ -12,7 +12,7 @@
  */
 (function () {
 'use strict';
-const LANDMARK_SCALE = 10;          // change this to make every model bigger or smaller
+const LANDMARK_SCALE = 25;          // change this to make every model bigger or smaller (was 10; 2.5x)
 const LOD_ZOOM = 2.5;              // below this camera zoom the simpler version is shown
 
 const C = {
