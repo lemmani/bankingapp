@@ -28,22 +28,21 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,syste
 .hud{position:absolute;left:16px;top:16px;pointer-events:none}
 .badge{display:inline-block;background:var(--green);color:#fff;font-weight:800;font-size:clamp(22px,3vw,34px);line-height:1.05;padding:10px 18px 8px;border-radius:4px;box-shadow:0 4px 0 #11802a,0 10px 24px #0003}
 .sub{margin-top:10px;background:#ffffffe6;color:#10241a;padding:6px 10px;border-radius:4px;font-size:13px;max-width:270px}
-.tools{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px}
+.tools{position:absolute;z-index:3000;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px}
 .tools button{width:44px;height:44px;border-radius:8px;border:0;background:#fffffff0;color:#10241a;font:800 20px Overpass,sans-serif;box-shadow:0 2px 8px #0003;cursor:pointer}
 .tools button:focus-visible,.chip:focus-visible,.item:focus-visible,.pin:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 #labels{position:absolute;inset:0;pointer-events:none}
 .pin{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;border:0;background:none;padding:0;font:inherit;display:flex;flex-direction:column;align-items:center}
-.pin .ic{width:36px;height:36px;border-radius:50%;background:var(--c);border:2px solid #fff;display:grid;place-items:center;box-shadow:0 3px 10px #0005;transition:transform .15s}
-.pin .ic svg{width:20px;height:20px;fill:#fff}
-.pin .nm{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff;font-weight:600;font-size:13px;padding:5px 10px 4px;border-radius:5px;background:var(--c);box-shadow:0 3px 10px #0004;opacity:0;pointer-events:none;transition:opacity .12s}
+.pin .ic{width:180px;height:180px;border-radius:50%;background:var(--c);border:6px solid #fff;display:grid;place-items:center;box-shadow:0 3px 10px #0005;transition:transform .15s}
+.pin .ic svg{width:100px;height:100px;fill:#fff;pointer-events:none}
+.pin .nm{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff;font-weight:600;font-size:18px;padding:7px 14px 6px;border-radius:7px;background:var(--c);box-shadow:0 3px 10px #0004;opacity:0;pointer-events:none;transition:opacity .12s}
 .pin:hover,.pin:focus-visible,.pin.on{z-index:1000!important}
 .pin:hover .nm,.pin:focus-visible .nm,.pin.on .nm{opacity:1}
 .pin:hover .ic,.pin.on .ic{transform:scale(1.18)}
-.pin::after{content:"";display:block;width:2px;height:12px;margin:0 auto;background:var(--c)}
-.pin i{position:absolute;right:-7px;top:-6px;background:#fff;color:var(--pin);font:800 11px/18px Overpass;min-width:18px;height:18px;border-radius:9px;text-align:center;font-style:normal;box-shadow:0 1px 4px #0004}
-.pin.mini .ic{width:22px;height:22px;border-width:1.5px}.pin.mini .ic svg{width:12px;height:12px}.pin.mini i{display:none}.pin.mini::after{height:8px}
+.pin i{position:absolute;right:4px;top:4px;background:#fff;color:var(--pin);font:800 24px/40px Overpass;min-width:40px;height:40px;border-radius:20px;pointer-events:none;text-align:center;font-style:normal;box-shadow:0 1px 4px #0004}
+.pin.mini .ic{width:110px;height:110px;border-width:4px}.pin.mini .ic svg{width:60px;height:60px}.pin.mini i{display:none}
 .pin.ev .ic{animation:bob 2.4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes bob{50%{transform:translateY(-8px)}}
 .tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:800;font-size:12px;color:#2b3a33;text-shadow:0 0 3px #fff,0 0 6px #fff;letter-spacing:.02em}
 .tag.w{color:#fff;font-style:italic;font-weight:600;font-size:15px;text-shadow:0 1px 4px #0058a0}
 aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
@@ -183,14 +182,14 @@ const PLACES=[
  {id:'kent',f:'kent',r:1,name:'Kent boat departure',t:'transport',lat:8.17531,lon:-13.16278,a:'Kent',d:'Fishing village at the southern tip of the peninsula, where boats leave for the Banana Islands.'},
  {id:'banana',f:'banana',r:1,name:'Banana Islands',t:'event',lat:8.13730,lon:-13.19240,a:'Dublin village, reached from Kent',d:'Small islands off Kent (Dublin, Ricketts and Mes-Meheux) reached by boat; known for beaches, snorkelling and historic ruins.'},
 ];
-const TAGS=[['Lakka',8.3981,-13.2656],['Hamilton',8.3827,-13.2595],['Sussex',8.3500,-13.2300],['Tokeh',8.3085,-13.1880],['York',8.2857,-13.1789],['Bureh Town',8.2062,-13.1572],['Kent',8.1738,-13.1570],['Dublin',8.1300,-13.2000],['Ricketts',8.1009,-13.2362],['Hastings',8.3873,-13.1387],['Waterloo',8.339,-13.0696],['Lungi',8.6402,-13.2266],['Jui',8.3932,-13.1439],['Grafton',8.4021,-13.1668],['Aberdeen',8.4955,-13.2867],['Lumley',8.4560,-13.2714],['Wilberforce',8.4754,-13.2636],['Hill Station',8.4594,-13.2539],['Congo Town',8.4842,-13.2571],['Murray Town',8.4916,-13.2653],['Kingtom',8.4874,-13.2449],['Brookfields',8.4778,-13.2461],['Tower Hill',8.4851,-13.2324],['Mount Aureol',8.4781,-13.2205],['Cline Town',8.4882,-13.2091],['Kissy',8.4686,-13.1893],['Wellington',8.4476,-13.1706],['New England',8.4676,-13.2366],['Goderich',8.4330,-13.2889],['Regent',8.4355,-13.2185],['Western Area Peninsula National Park',8.4170,-13.2450]];
+const TAGS=[['Lakka',8.3981,-13.2656],['Hamilton',8.3827,-13.2595],['Sussex',8.3500,-13.2300],['Tokeh',8.3085,-13.1880],['York',8.2857,-13.1789],['Bureh Town',8.2062,-13.1572],['Kent',8.1738,-13.1570],['Dublin',8.1300,-13.2000],['Ricketts',8.1009,-13.2362],['Hastings',8.3873,-13.1387],['Aberdeen',8.4955,-13.2867],['Lumley',8.4560,-13.2714],['Wilberforce',8.4754,-13.2636],['Hill Station',8.4594,-13.2539],['Congo Town',8.4842,-13.2571],['Murray Town',8.4916,-13.2653],['Kingtom',8.4874,-13.2449],['Brookfields',8.4778,-13.2461],['Tower Hill',8.4851,-13.2324],['Mount Aureol',8.4781,-13.2205],['Cline Town',8.4882,-13.2091],['Kissy',8.4686,-13.1893],['Wellington',8.4476,-13.1706],['New England',8.4676,-13.2366],['Goderich',8.4330,-13.2889],['Regent',8.4355,-13.2185],['Western Area Peninsula National Park',8.4170,-13.2450]];
 const WTAGS=[['Atlantic Ocean',8.445,-13.2975],['Sierra Leone River',8.5015,-13.2400],['Aberdeen Creek',8.4855,-13.2790]];
 // projection: metres from the Cotton Tree, x east, z south; 1 scene unit = 10 m
 const LAT0=8.48725,LON0=-13.23567,KX=111320*Math.cos(LAT0*Math.PI/180),KZ=110574,U=.1,EX=1.6;
 const mx=lon=>(lon-LON0)*KX,mz=lat=>-(lat-LAT0)*KZ;
-const GA={"x0": -7302.993009776922, "z0": -1962.6885000001398, "step": 30, "nx": 503, "nz": 369},GB={"x0": -8734.304771078007, "z0": -19654.52849999996, "step": 60, "nx": 542, "nz": 1069};for(const g of[GA,GB]){g.x1=g.x0+(g.nx-1)*g.step;g.z1=g.z0+(g.nz-1)*g.step}
+const GA={"x0": -7302.993009776922, "z0": -1962.6885000001398, "step": 30, "nx": 503, "nz": 369},GB={"x0": -8734.304771078007, "z0": -2515.5585000000297, "step": 60, "nx": 432, "nz": 784};for(const g of[GA,GB]){g.x1=g.x0+(g.nx-1)*g.step;g.z1=g.z0+(g.nz-1)*g.step}
 const CU=2;// building, road and tree coordinates are stored in 2 m units
-const FILES=[["heightA.txt", 494952], ["classA.txt", 247476], ["heightB.txt", 1545064], ["classB.txt", 772532], ["buildings.txt", 4875896], ["roads.txt", 708028], ["trees.txt", 556152], ["venues.json", 2589], ["landmarks.json", 15971]];
+const FILES=[["heightA.txt", 494952], ["classA.txt", 247476], ["heightB.txt", 903168], ["classB.txt", 451584], ["buildings.txt", 3894368], ["roads.txt", 535424], ["trees.txt", 556000], ["venues.json", 2589], ["landmarks.json", 17554]];
 
 const map=document.getElementById('map'),lbar=document.getElementById('lbar');
 const unpack=(n,text,out)=>{if(n.endsWith('.txt')){const s=atob(text.trim());const b=new Uint8Array(s.length);for(let k=0;k<s.length;k++)b[k]=s.charCodeAt(k);out[n.replace('.txt','.bin')]=b.buffer}else out[n]=new TextEncoder().encode(text).buffer};
@@ -207,7 +206,9 @@ let H=null;
 function hG(g,x,z){const fx=(x-g.x0)/g.step,fz=(z-g.z0)/g.step;let i=Math.floor(fx),j=Math.floor(fz);i=Math.max(0,Math.min(g.nx-2,i));j=Math.max(0,Math.min(g.nz-2,j));const tx=Math.min(1,Math.max(0,fx-i)),tz=Math.min(1,Math.max(0,fz-j));const k=j*g.nx+i,h=g.H;
  return (h[k]*(1-tx)*(1-tz)+h[k+1]*tx*(1-tz)+h[k+g.nx]*(1-tx)*tz+h[k+g.nx+1]*tx*tz)/10}
 const inA=(x,z)=>x>=GA.x0&&x<=GA.x1&&z>=GA.z0&&z<=GA.z1;
-function hAt(x,z){return hG(inA(x,z)?GA:GB,x,z)}
+let PAD=null;   // the airport's own ground (OSM aerodrome outline), outside the map grids
+const inRing=(x,z,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++)if((r[i][1]>z)!==(r[j][1]>z)&&x<(r[j][0]-r[i][0])*(z-r[i][1])/(r[j][1]-r[i][1])+r[i][0])c=!c;return c};
+function hAt(x,z){if(PAD&&z<GB.z0)return inRing(x-PAD.x,z-PAD.z,PAD.aero)?PAD.h:-6;return hG(inA(x,z)?GA:GB,x,z)}
 const yAt=(x,z)=>Math.max(0,hAt(x,z))*EX*U;
 const hash=i=>{i=Math.imul(i^0x9e3779b9,0x85ebca6b);i^=i>>>13;i=Math.imul(i,0xc2b2ae35);return((i^i>>>16)>>>0)/4294967296};
 
@@ -219,7 +220,7 @@ try{renderer=new THREE.WebGLRenderer({antialias:!LITE,alpha:true,powerPreference
 renderer.setPixelRatio(Math.min(LITE?1.5:2,devicePixelRatio));map.prepend(renderer.domElement);
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();const l=document.createElement('div');l.id='loading';l.innerHTML='<div id="lmsg"></div><div class="bar"></div>';map.append(l);fail('The 3D map ran out of graphics memory on this device. Reload the page to try again.')});
 const scene=new THREE.Scene();
-const VIEW=900;const cam=new THREE.OrthographicCamera(-1,1,1,-1,-30000,30000);
+const VIEW=900;const cam=new THREE.OrthographicCamera(-1,1,1,-1,-4000,8000);
 scene.add(new THREE.HemisphereLight(0xffffff,0x6d7f66,.58));
 const sun=new THREE.DirectionalLight(0xfff1dc,.6);sun.position.set(-400,600,250);scene.add(sun);
 const M={};const lam=c=>M[c]||(M[c]=new THREE.MeshLambertMaterial({color:c}));
@@ -236,11 +237,15 @@ function build(D){
   const idx=[];for(let j=0;j<NZ-1;j++)for(let i=0;i<NX-1;i++){if(isB){const x=g.x0+i*g.step,z=g.z0+j*g.step;if(inA(x,z)&&inA(x+g.step,z+g.step))continue}const a=j*NX+i;idx.push(a,a+NX,a+1,a+1,a+NX,a+NX+1)}
   const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.BufferAttribute(pos,3));tg.setAttribute('color',new THREE.BufferAttribute(col,3));tg.setIndex(new THREE.BufferAttribute(new Uint32Array(idx),1));tg.computeVertexNormals();
   scene.add(new THREE.Mesh(tg,new THREE.MeshLambertMaterial({vertexColors:true})))}
- const sea=new THREE.Mesh(new THREE.PlaneGeometry(60000,60000),new THREE.MeshLambertMaterial({color:0x3496d4}));sea.rotation.x=-Math.PI/2;sea.position.set(400,.05,1000);scene.add(sea);
+ const sea=new THREE.Mesh(new THREE.PlaneGeometry(9000,10000),new THREE.MeshLambertMaterial({color:0x3496d4}));sea.rotation.x=-Math.PI/2;sea.position.set(400,.05,2100);scene.add(sea);
  // landmark models (landmarks.js), sized from the median generic building in the OSM layer
  const B=new DataView(D['buildings.bin']);const NB=B.byteLength/8;
  const icon=(()=>{const l=[],h=[];for(let i=0;i<NB;i+=5){l.push(Math.max(B.getUint8(i*8+4),B.getUint8(i*8+5))/2);h.push(B.getUint8(i*8+7)/2)}const med=a=>a.sort((x,y)=>x-y)[a.length>>1];return{l:med(l),h:med(h)}})();
- LM=Landmarks.build({scene,places:PLACES,data:JSON.parse(new TextDecoder().decode(D['landmarks.json'])),yAt,U,EX,icon});window.FT={LM,select:(id,f)=>select(id,f),st,cam};
+ const LD=JSON.parse(new TextDecoder().decode(D['landmarks.json']));
+ if(LD.airport&&LD.airport.aero){const a=LD.airport;PAD={x:a.x,z:a.z,aero:a.aero,h:6};
+  const slab=(ring,top,col)=>{const sh=new THREE.Shape(ring.map(q=>new THREE.Vector2(q[0]*U,-q[1]*U)));const g=new THREE.ExtrudeGeometry(sh,{depth:top+.6,bevelEnabled:false}).rotateX(-Math.PI/2).translate(a.x*U,-.6,a.z*U);scene.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:col})))};
+  slab(a.shore,.35,0xf0dca3);slab(a.aero,PAD.h*EX*U,0x93bd63)}   // sandy edge, then the grass airfield
+ LM=Landmarks.build({scene,places:PLACES,data:LD,yAt,U,EX,icon});window.FT={LM,select:(id,f)=>select(id,f),st,cam};
 
  // roads
  const R=new Int16Array(D['roads.bin']);const RW=[13,11,9,8,5.5,4],RC=[0xf4efe4,0x5a5f66,0x5a5f66,0x666b72,0x777b80,0x8a8d90];
@@ -312,12 +317,11 @@ const pins=PLACES.map(p=>{const b=document.createElement('button');b.className='
 const tags=[...TAGS.map(t=>[...t,'']),...WTAGS.map(t=>[...t,'w'])].map(([t,lat,lon,w])=>{const d=document.createElement('div');d.className='tag '+w;d.textContent=t;labels.append(d);return{d,w,x:mx(lon),z:mz(lat)}});
 
 // ---- camera control
-const NARROW=map.clientWidth<map.clientHeight*1.1;const MAPSCALE=5;   // the whole map is drawn this many times smaller than before; pins and labels keep their pixel size
-const MINZ=.2/MAPSCALE;const st={tx:NARROW?250:450,tz:NARROW?800:1050,th:-0.3,ph:0.9,zm:(NARROW?.6:1)/MAPSCALE};const HOME={...st};let anim=null;
+const NARROW=map.clientWidth<map.clientHeight*1.1;const st={tx:NARROW?-90:-215,tz:NARROW?230:150,th:-0.3,ph:0.9,zm:NARROW?.6:1};const HOME={...st};let anim=null;
 function resize(){const w=map.clientWidth,h=map.clientHeight;renderer.setSize(w,h,false);const a=w/h;cam.left=-VIEW*a/2;cam.right=VIEW*a/2;cam.top=VIEW/2;cam.bottom=-VIEW/2;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(map);resize();
 let cy=0,cyT=performance.now();function place(){const r=2500,now=performance.now();if(H){const g=yAt(st.tx/U,st.tz/U);cy=anim?g:cy+(g-cy)*Math.min(1,(now-cyT)/110)}cyT=now;cam.position.set(st.tx+r*Math.sin(st.ph)*Math.sin(st.th),cy+r*Math.cos(st.ph),st.tz+r*Math.sin(st.ph)*Math.cos(st.th));cam.zoom=st.zm;cam.lookAt(st.tx,cy,st.tz);cam.updateProjectionMatrix()}
-const clampSt=()=>{st.zm=Math.min(40,Math.max(MINZ,st.zm));st.ph=Math.min(1.3,Math.max(.3,st.ph));st.tx=Math.min(2400,Math.max(-870,st.tx));st.tz=Math.min(4440,Math.max(-2000,st.tz))};
+const clampSt=()=>{st.zm=Math.min(40,Math.max(.2,st.zm));st.ph=Math.min(1.3,Math.max(.3,st.ph));st.tx=Math.min(1700,Math.max(-870,st.tx));st.tz=Math.min(4440,Math.max(-1600,st.tz))};
 function pan(dx,dy){const u=VIEW/(st.zm*map.clientHeight);const c=Math.cos(st.th),s=Math.sin(st.th);const gx=-dx*u,gy=-dy*u/Math.cos(st.ph);st.tx+=gx*c+gy*s;st.tz+=-gx*s+gy*c;clampSt()}
 function flyTo(o,ms=1000){const a={...st};const t0=performance.now();if(matchMedia('(prefers-reduced-motion: reduce)').matches)ms=1;
  const za=Math.log(a.zm),zb=o.zm?Math.log(o.zm):za;anim=now=>{let k=Math.min(1,(now-t0)/ms);k=k<.5?2*k*k:1-(-2*k+2)**2/2;for(const key in o)if(key!=='zm')st[key]=a[key]+(o[key]-a[key])*k;st.zm=Math.exp(za+(zb-za)*k);if(k>=1)anim=null}}
@@ -336,8 +340,9 @@ map.addEventListener('pointerup',e=>{if(!tap||!LM)return;const d=Math.hypot(e.cl
  const id=LM.pick(ndc(e),cam);if(id){select(id,true);const b=list.querySelector(`.item[data-id="${id}"]`);if(b)b.scrollIntoView({block:'nearest',behavior:'smooth'})}});
 map.addEventListener('pointermove',e=>{if(!LM||P.size||e.pointerType!=='mouse')return;map.style.cursor=LM.pick(ndc(e),cam)?'pointer':''});map.addEventListener('pointercancel',up);
 map.addEventListener('wheel',e=>{e.preventDefault();anim=null;st.zm*=Math.exp(-e.deltaY*.0015);clampSt()},{passive:false});
+document.querySelector('.tools').addEventListener('pointerdown',e=>e.stopPropagation());
 const btn=(id,f)=>document.getElementById(id).addEventListener('click',f);
-btn('zin',()=>flyTo({zm:Math.min(40,st.zm*1.6)},300));btn('zout',()=>flyTo({zm:Math.max(MINZ,st.zm/1.6)},300));
+btn('zin',()=>flyTo({zm:Math.min(40,st.zm*1.6)},300));btn('zout',()=>flyTo({zm:Math.max(.2,st.zm/1.6)},300));
 btn('rl',()=>flyTo({th:st.th+Math.PI/4},400));btn('rr',()=>flyTo({th:st.th-Math.PI/4},400));btn('home',()=>{flyTo(HOME);select(null)});
 
 // ---- panel
@@ -358,7 +363,7 @@ function renderCard(){const p=PLACES.find(q=>q.id===cur);
  const it=LM&&LM.items.find(q=>q.p===p);if(it){const s=document.createElement('div');s.className='note';s.textContent=it.confirmed?'Location: '+it.src.replace(/ \(Overture [^)]*\)/,'')+', OpenStreetMap.':'Location not yet confirmed in OpenStreetMap: the marker is unchanged and the model sits on it.';card.append(s)}}
 function select(id,fly){cur=id;pins.forEach((b,i)=>b.classList.toggle('on',PLACES[i].id===id));list.querySelectorAll('.item').forEach(b=>b.classList.toggle('on',b.dataset.id===id));renderCard();
  const p=PLACES.find(q=>q.id===id);if(p&&fly){const it=LM&&LM.items.find(q=>q.p===p);flyTo({tx:p.x*U,tz:p.z*U,zm:it?Math.min(30,Math.max(5,900/(1.4*Math.max(...it.ext)))):Math.max(st.zm,11)});if(innerWidth<=860)card.scrollIntoView({behavior:'smooth',block:'nearest'})}}
-document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{filter=c.dataset.f;document.querySelectorAll('.chip').forEach(d=>d.setAttribute('aria-pressed',d===c));renderList();if(filter==='pen')flyTo({tx:120,tz:2250,zm:(NARROW?.2:.26)/MAPSCALE,th:-0.3,ph:0.9},1400)}));
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{filter=c.dataset.f;document.querySelectorAll('.chip').forEach(d=>d.setAttribute('aria-pressed',d===c));renderList();if(filter==='pen')flyTo({tx:120,tz:2250,zm:NARROW?.2:.26,th:-0.3,ph:0.9},1400)}));
 document.querySelectorAll('.legend .lic').forEach(e=>e.innerHTML=svgIcon(e.dataset.k));renderList();renderCard();
 
 // ---- loop
@@ -373,7 +378,7 @@ function frame(now){const dt=Math.min(50,now-prev)/16.7;prev=now;if(anim)anim(no
  const w=map.clientWidth,h=map.clientHeight,taken=[];
  const scr=PLACES.map((p,i)=>{v.set(p.x*U,H?Math.max(p.top||0,yAt(p.x,p.z))+1:0,p.z*U).project(cam);return{i,x:(v.x+1)/2*w,y:(1-v.y)/2*h-(p.lift||0)*38,pr:(p.id===cur?100:0)+(p.ev?10:0)}}).sort((a,b)=>b.pr-a.pr||a.y-b.y);
  pins.forEach((b,i)=>b.style.display=show(PLACES[i])?'':'none');
- scr.forEach(s=>{const p=PLACES[s.i],b=pins[s.i];if(!show(p))return;const r={l:s.x-21,r:s.x+21,t:s.y-52,b:s.y-12};
+ scr.forEach(s=>{const p=PLACES[s.i],b=pins[s.i];if(!show(p))return;const r={l:s.x-90,r:s.x+90,t:s.y-180,b:s.y};
   const hh=hit(r,taken);b.classList.toggle('mini',hh&&p.id!==cur);if(!hh)taken.push(r);
   b.style.transform=`translate(${s.x}px,${s.y}px) translate(-50%,-100%)`;b.style.zIndex=p.id===cur?1000:hh?1:100+s.pr});
  tags.forEach(t=>{v.set(t.x*U,H&&!t.w?yAt(t.x,t.z):0,t.z*U).project(cam);const x=(v.x+1)/2*w,y=(1-v.y)/2*h;const tw=t.d.offsetWidth,r={l:x-tw/2,r:x+tw/2,t:y-9,b:y+9};

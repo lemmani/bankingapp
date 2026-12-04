@@ -1,7 +1,7 @@
 """Build the Freetown map data: a detailed city terrain grid (A, 30 m), a peninsula grid (B, 60 m),
 buildings, roads, trees and venue outlines. Landmark models and the generic buildings they hide are
 handled at runtime (see landmarks.py and landmarks.js). Run from a folder holding
-ov2/*.parquet (Overture extracts, bbox -13.32, 8.06, -13.0, 8.68), tiles/ (terrarium z14) and tiles13/ (terrarium z13)."""
+ov2/*.parquet (Overture extracts), tiles/ (terrarium z14) and tiles13/ (terrarium z13)."""
 import math, glob, json, os, sys, base64
 import numpy as np, shapely, pyarrow.parquet as pq
 from PIL import Image
@@ -73,7 +73,7 @@ def grid(W, E, N, S, step, sample, name):
     return {'x0': X0, 'z0': Z0, 'step': step, 'nx': nx, 'nz': nz}
 
 A = grid(-13.302, -13.165, 8.505, 8.405, 30, mosaic('tiles', 14), 'A')
-B = grid(-13.315, -13.02, 8.665, 8.085, 60, mosaic('tiles13', 13), 'B')
+B = grid(-13.315, -13.08, 8.51, 8.085, 60, mosaic('tiles13', 13), 'B')
 X0, X1 = B['x0'], B['x0'] + (B['nx'] - 1) * 60; Z0, Z1 = B['z0'], B['z0'] + (B['nz'] - 1) * 60
 
 bt = pq.read_table('ov2/building.parquet', columns=['geometry', 'num_floors', 'height', 'names']).to_pylist()

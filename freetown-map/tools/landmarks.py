@@ -115,6 +115,9 @@ def airport(src, e):
         if n in AIR_BLD:
             g = shapely.from_wkb(r['geometry'])
             if aero.contains(g.centroid): out['bld'].append({'name': n, 'ring': rel(shapely.simplify(P(g), .6).exterior)[:-1]})
+    # the airfield's own ground (the map grids stop south of it): the OSM aerodrome outline and a sandy edge 90 m wide
+    am = shapely.simplify(P(aero), 15)
+    out['aero'] = rel(am.exterior)[:-1]; out['shore'] = rel(shapely.simplify(am.buffer(90, quad_segs=4), 15).exterior)[:-1]
     return out
 
 if __name__ == '__main__':
