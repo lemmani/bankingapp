@@ -180,11 +180,13 @@ const WTAGS=[['Atlantic Ocean',8.445,-13.2975],['Sierra Leone River',8.5015,-13.
 // projection: metres from the Cotton Tree, x east, z south; 1 scene unit = 10 m
 const LAT0=8.48725,LON0=-13.23567,KX=111320*Math.cos(LAT0*Math.PI/180),KZ=110574,U=.1,EX=1.6;
 const mx=lon=>(lon-LON0)*KX,mz=lat=>-(lat-LAT0)*KZ;
-// the added mainland (north of 8.51°N round Lungi, east of 13.08°W past Waterloo) is drawn squashed to 1/10 of its depth,
-// so it takes a tenth of the room; the rest of the map is true to scale and the join stays continuous
-const SQ=.1,XE=mx(-13.08),ZE=mz(8.51);
-const wx=x=>x>XE?XE+(x-XE)*SQ:x,wz=z=>z<ZE?ZE+(z-ZE)*SQ:z,ux=x=>x>XE?XE+(x-XE)/SQ:x,uz=z=>z<ZE?ZE+(z-ZE)/SQ:z;
-const kx=x=>x>XE?SQ:1,kz=z=>z<ZE?SQ:1;   // squash factors at a true (unsquashed) position
+// the added mainland is drawn as two true-proportion miniatures, 1/10 the size in every direction (width, depth and height):
+// north of 8.51°N (Lungi and the airport), shrunk towards the airport's longitude on that line, and east of 13.08°W
+// (Waterloo), shrunk towards Waterloo's latitude on that line. The rest of the map is true to scale.
+const SQ=.1,XE=mx(-13.08),ZE=mz(8.51),AXN=mx(-13.1868),AZE=mz(8.339);
+const reg=(x,z)=>z<ZE?1:x>XE?2:0,sk=(x,z)=>reg(x,z)?SQ:1;   // which part a true position is in, and its scale
+const W=(x,z)=>{const r=reg(x,z);return r===1?[AXN+(x-AXN)*SQ,ZE+(z-ZE)*SQ]:r===2?[XE+(x-XE)*SQ,AZE+(z-AZE)*SQ]:[x,z]};   // true -> drawn
+const UW=(x,z)=>z<ZE?[AXN+(x-AXN)/SQ,ZE+(z-ZE)/SQ,SQ]:x>XE?[XE+(x-XE)/SQ,AZE+(z-AZE)/SQ,SQ]:[x,z,1];                      // drawn -> true, scale
 const GA={"x0": -7302.993009776922, "z0": -1962.6885000001398, "step": 30, "nx": 503, "nz": 369},GB={"x0": -8734.304771078007, "z0": -19654.52849999996, "step": 60, "nx": 542, "nz": 1069};for(const g of[GA,GB]){g.x1=g.x0+(g.nx-1)*g.step;g.z1=g.z0+(g.nz-1)*g.step}
 const CU=2;// building, road and tree coordinates are stored in 2 m units
 const FILES=[["heightA.txt", 494952], ["classA.txt", 247476], ["heightB.txt", 1545064], ["classB.txt", 772532], ["buildings.txt", 4875896], ["roads.txt", 708028], ["trees.txt", 556152], ["venues.json", 2589], ["landmarks.json", 15971]];
@@ -204,7 +206,7 @@ let H=null;
 function hG(g,x,z){const fx=(x-g.x0)/g.step,fz=(z-g.z0)/g.step;let i=Math.floor(fx),j=Math.floor(fz);i=Math.max(0,Math.min(g.nx-2,i));j=Math.max(0,Math.min(g.nz-2,j));const tx=Math.min(1,Math.max(0,fx-i)),tz=Math.min(1,Math.max(0,fz-j));const k=j*g.nx+i,h=g.H;
  return (h[k]*(1-tx)*(1-tz)+h[k+1]*tx*(1-tz)+h[k+g.nx]*(1-tx)*tz+h[k+g.nx+1]*tx*tz)/10}
 const inA=(x,z)=>x>=GA.x0&&x<=GA.x1&&z>=GA.z0&&z<=GA.z1;
-function hAt(x,z){x=ux(x);z=uz(z);return hG(inA(x,z)?GA:GB,x,z)}   // takes drawn (squashed) coordinates
+function hAt(x,z){const[a,b,k]=UW(x,z);return hG(inA(a,b)?GA:GB,a,b)*k}   // takes drawn coordinates; heights in the miniatures are scaled too
 const yAt=(x,z)=>Math.max(0,hAt(x,z))*EX*U;
 const hash=i=>{i=Math.imul(i^0x9e3779b9,0x85ebca6b);i^=i>>>13;i=Math.imul(i,0xc2b2ae35);return((i^i>>>16)>>>0)/4294967296};
 
@@ -225,12 +227,12 @@ function build(D){
  GA.H=new Int16Array(D['heightA.bin']);GA.C=new Uint8Array(D['classA.bin']);GB.H=new Int16Array(D['heightB.bin']);GB.C=new Uint8Array(D['classB.bin']);H=1;
  // terrain: detailed city grid A on top of the peninsula grid B (B leaves out the cells A covers)
  const PAL=[0xcdb98a,0xd6ccb8,0x2f7a37,0x6f9a4c,0x93bd63,0xc9b98f,0xa9c06a,0x5e8f6a,0xf0dca3,0x6cc85a,0x9fb08f,0xb7b4ad,0xd9cfbd];const c=new THREE.Color(),hill=new THREE.Color(0x7fa05a);
- for(const g of[GA,GB]){const NX=g.nx,NZ=g.nz,n=NX*NZ,pos=new Float32Array(n*3),col=new Float32Array(n*3),isB=g===GB;
+ for(const g of[GA,GB]){const NX=g.nx,NZ=g.nz,n=NX*NZ,pos=new Float32Array(n*3),col=new Float32Array(n*3),isB=g===GB,RG=new Uint8Array(n);
   for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const k=j*NX+i,x=g.x0+i*g.step,z=g.z0+j*g.step,h=g.H[k]/10,cl=g.C[k];
-   pos[k*3]=wx(x)*U;pos[k*3+1]=(h>0?h*EX:h*3)*U-(isB&&inA(x,z)?.4:0);pos[k*3+2]=wz(z)*U;c.setHex(PAL[cl]);
+   const[dx0,dz0]=W(x,z),q=sk(x,z);if(isB)RG[k]=reg(x,z);pos[k*3]=dx0*U;pos[k*3+1]=(h>0?h*EX:h*3)*q*U-(isB&&inA(x,z)?.4:0);pos[k*3+2]=dz0*U;c.setHex(PAL[cl]);
    if(cl===2||cl===3)c.offsetHSL(0,0,-Math.min(.08,h/6000));if(cl===1&&h>120)c.lerp(hill,Math.min(.7,(h-120)/200));
    c.offsetHSL(0,0,(hash(k)-.5)*.025);col[k*3]=c.r;col[k*3+1]=c.g;col[k*3+2]=c.b}
-  const idx=[];for(let j=0;j<NZ-1;j++)for(let i=0;i<NX-1;i++){if(isB){const x=g.x0+i*g.step,z=g.z0+j*g.step;if(inA(x,z)&&inA(x+g.step,z+g.step))continue}const a=j*NX+i;idx.push(a,a+NX,a+1,a+1,a+NX,a+NX+1)}
+  const idx=[];for(let j=0;j<NZ-1;j++)for(let i=0;i<NX-1;i++){if(isB){const x=g.x0+i*g.step,z=g.z0+j*g.step;if(inA(x,z)&&inA(x+g.step,z+g.step))continue}const a=j*NX+i;if(isB&&!(RG[a]===RG[a+1]&&RG[a]===RG[a+NX]&&RG[a]===RG[a+NX+1]))continue;idx.push(a,a+NX,a+1,a+1,a+NX,a+NX+1)}
   const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.BufferAttribute(pos,3));tg.setAttribute('color',new THREE.BufferAttribute(col,3));tg.setIndex(new THREE.BufferAttribute(new Uint32Array(idx),1));tg.computeVertexNormals();
   scene.add(new THREE.Mesh(tg,new THREE.MeshLambertMaterial({vertexColors:true})))}
  const sea=new THREE.Mesh(new THREE.PlaneGeometry(60000,60000),new THREE.MeshLambertMaterial({color:0x3496d4}));sea.rotation.x=-Math.PI/2;sea.position.set(400,.05,1000);scene.add(sea);
@@ -238,20 +240,22 @@ function build(D){
  const B=new DataView(D['buildings.bin']);const NB=B.byteLength/8;
  const icon=(()=>{const l=[],h=[];for(let i=0;i<NB;i+=5){l.push(Math.max(B.getUint8(i*8+4),B.getUint8(i*8+5))/2);h.push(B.getUint8(i*8+7)/2)}const med=a=>a.sort((x,y)=>x-y)[a.length>>1];return{l:med(l),h:med(h)}})();
  const LD=JSON.parse(new TextDecoder().decode(D['landmarks.json']));
- for(const L of Object.values(LD))if(L.confirmed){const cx=L.x,cz=L.z;L.x=wx(cx);L.z=wz(cz);   // squash positions (and the airport's parts) like the map
-  const sq=q=>[wx(cx+q[0])-L.x,wz(cz+q[1])-L.z];for(const k of['runway','taxi','apron'])if(L[k])L[k]=L[k].map(l=>l.map(sq));if(L.bld)L.bld.forEach(o=>o.ring=o.ring.map(sq))}
+ for(const L of Object.values(LD))if(L.confirmed){const cx=L.x,cz=L.z;[L.x,L.z]=W(cx,cz);L.hk=sk(cx,cz);   // miniature positions (and the airport's parts) like the map
+  const sq=q=>{const r=W(cx+q[0],cz+q[1]);return[r[0]-L.x,r[1]-L.z]};for(const k of['runway','taxi','apron'])if(L[k])L[k]=L[k].map(l=>l.map(sq));if(L.bld)L.bld.forEach(o=>o.ring=o.ring.map(sq))}
  LM=Landmarks.build({scene,places:PLACES,data:LD,yAt,U,EX,icon});window.FT={LM,select:(id,f)=>select(id,f),st,cam};
 
  // roads
  const R=new Int16Array(D['roads.bin']);const RW=[13,11,9,8,5.5,4],RC=[0xf4efe4,0x5a5f66,0x5a5f66,0x666b72,0x777b80,0x8a8d90];
  const rv=[],rc=[],ri=[];const cars=[];let o=0;
- while(o<R.length){const cl=R[o],len=R[o+1];o+=2;const raw=[];for(let k=0;k<len;k++)raw.push([wx(R[o+2*k]*CU),wz(R[o+2*k+1]*CU)]);o+=len*2;
+ const lines=[];while(o<R.length){const cl=R[o],len=R[o+1];o+=2;let raw=[],rr=-1;
+  for(let k=0;k<len;k++){const x=R[o+2*k]*CU,z=R[o+2*k+1]*CU,r=reg(x,z);if(r!==rr&&raw.length){lines.push([cl,rr,raw]);raw=[]}rr=r;raw.push(W(x,z))}if(raw.length)lines.push([cl,rr,raw]);o+=len*2}
+ for(const[cl,rr,raw]of lines){if(raw.length<2)continue;
   const pts=[raw[0]];for(let k=1;k<raw.length;k++){const[a,b]=raw[k-1],[e,f]=raw[k];const s=Math.ceil(Math.hypot(e-a,f-b)/20);for(let t=1;t<=s;t++)pts.push([a+(e-a)*t/s,b+(f-b)*t/s])}
-  const base=rv.length/3,w=RW[cl]/2;c.setHex(RC[cl]);
+  const base=rv.length/3,w=RW[cl]/2*(rr?SQ:1);c.setHex(RC[cl]);
   pts.forEach((p,k)=>{const nx=pts[Math.min(k+1,pts.length-1)],pv=pts[Math.max(k-1,0)];const dx=nx[0]-pv[0],dz=nx[1]-pv[1],L=Math.hypot(dx,dz)||1;const ox=-dz/L*w,oz=dx/L*w;
    const y=yAt(p[0],p[1])+.25+(5-cl)*.01;rv.push((p[0]+ox)*U,y,(p[1]+oz)*U,(p[0]-ox)*U,y,(p[1]-oz)*U);rc.push(c.r,c.g,c.b,c.r,c.g,c.b);
    if(k)ri.push(base+2*k-2,base+2*k,base+2*k-1,base+2*k-1,base+2*k,base+2*k+1)});
-  if(cl<=2&&pts.length>10)cars.push(pts)}
+  if(cl<=2&&pts.length>10&&!rr)cars.push(pts)}
  const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(rv,3));rg.setAttribute('color',new THREE.Float32BufferAttribute(rc,3));rg.setIndex(ri);
  const rn=new Float32Array(rv.length);for(let k=1;k<rn.length;k+=3)rn[k]=1;rg.setAttribute('normal',new THREE.BufferAttribute(rn,3));
  const roads=new THREE.Mesh(rg,new THREE.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));scene.add(roads);
@@ -261,22 +265,22 @@ function build(D){
  const wallG=new THREE.BoxGeometry(1,1,1).translate(0,.5,0);wallG.setIndex(Array.from(wallG.index.array).filter((_,k)=>k<12||k>=24));
  const hipG=new THREE.ConeGeometry(Math.SQRT1_2,.35,4,1,true).rotateY(Math.PI/4).translate(0,1.175,0);
  const flatG=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2).translate(0,1,0);
- const keep=[];let nh=0;for(let i=0;i<NB;i++){const h=B.getUint8(i*8+7);if(LM.covers(wx(B.getInt16(i*8,true)*CU),wz(B.getInt16(i*8+2,true)*CU)))continue;if(LITE&&h<=16&&B.getUint8(i*8+4)*B.getUint8(i*8+5)<200)continue;keep.push(i);if(h<=16)nh++}
+ const keep=[];let nh=0;for(let i=0;i<NB;i++){const h=B.getUint8(i*8+7);if(LM.covers(...W(B.getInt16(i*8,true)*CU,B.getInt16(i*8+2,true)*CU)))continue;if(LITE&&h<=16&&B.getUint8(i*8+4)*B.getUint8(i*8+5)<200)continue;keep.push(i);if(h<=16)nh++}
  const white=()=>new THREE.MeshLambertMaterial({color:0xffffff});
  const walls=new THREE.InstancedMesh(wallG,white(),keep.length),hips=new THREE.InstancedMesh(hipG,white(),nh),flats=new THREE.InstancedMesh(flatG,white(),keep.length-nh);
  const WC=[0xf3eee4,0xe9dcc3,0xd9e4ec,0xf1d6b8,0xe7c9c1,0xdfe8d2,0xf6f1d0,0xcfd6dd,0xe8e2d6],HC=[0x9a5534,0xa86a43,0x8f8a84,0xa9adb1,0x7d4a33,0xb7793f,0x9c9fa3],FC=[0xc9c6c0,0xdedbd5,0xb9b6b0,0xe8e6e1];
  const wa=walls.instanceMatrix.array,ha=hips.instanceMatrix.array,fa=flats.instanceMatrix.array;let ih=0,iff=0;
  const put=(arr,k,cs,sn,sx,sy,sz,x,y,z,qx=1,qz=1)=>{const o=k*16;arr[o]=cs*sx*qx;arr[o+1]=0;arr[o+2]=-sn*sx*qz;arr[o+3]=0;arr[o+4]=0;arr[o+5]=sy;arr[o+6]=0;arr[o+7]=0;arr[o+8]=sn*sz*qx;arr[o+9]=0;arr[o+10]=cs*sz*qz;arr[o+11]=0;arr[o+12]=x;arr[o+13]=y;arr[o+14]=z;arr[o+15]=1};
- keep.forEach((i,iw)=>{const x0=B.getInt16(i*8,true)*CU,z0=B.getInt16(i*8+2,true)*CU,qx=kx(x0),qz=kz(z0),x=wx(x0),z=wz(z0),w=B.getUint8(i*8+4)/2,d=B.getUint8(i*8+5)/2,a=-B.getUint8(i*8+6)/255*Math.PI,hm=B.getUint8(i*8+7)/2;
-  const cs=Math.cos(a),sn=Math.sin(a),y=yAt(x,z)-.4,sy=hm*EX*U+.4,r=hash(i);
+ keep.forEach((i,iw)=>{const x0=B.getInt16(i*8,true)*CU,z0=B.getInt16(i*8+2,true)*CU,q=sk(x0,z0),qx=q,qz=q,[x,z]=W(x0,z0),w=B.getUint8(i*8+4)/2,d=B.getUint8(i*8+5)/2,a=-B.getUint8(i*8+6)/255*Math.PI,hm=B.getUint8(i*8+7)/2;
+  const cs=Math.cos(a),sn=Math.sin(a),y=yAt(x,z)-.4*q,sy=(hm*EX*U+.4)*q,r=hash(i);
   put(wa,iw,cs,sn,w*U,sy,d*U,x*U,y,z*U,qx,qz);c.setHex(WC[Math.floor(r*WC.length)]);walls.setColorAt(iw,c);
   if(hm<=8){put(ha,ih,cs,sn,w*U,sy,d*U,x*U,y,z*U,qx,qz);c.setHex(HC[Math.floor(hash(i+7)*HC.length)]);hips.setColorAt(ih++,c)}
   else{put(fa,iff,cs,sn,w*U,sy,d*U,x*U,y,z*U,qx,qz);c.setHex(FC[Math.floor(hash(i+7)*FC.length)]);flats.setColorAt(iff++,c)}});
  for(const m of[walls,hips,flats])m.frustumCulled=false;scene.add(walls,hips,flats);
 
  // trees: mapped trees + forest cover
- const T=new Int16Array(D['trees.bin']);const tp=[];for(let k=0;k<T.length;k+=LITE?4:2){const x=T[k]*CU,z=T[k+1]*CU;if(hash(k+77)<kx(x)*kz(z))tp.push([wx(x),wz(z),.7])}
- for(const g of[GA,GB])for(let j=0;j<g.nz;j++)for(let i=0;i<g.nx;i++){const k=j*g.nx+i,cl=g.C[k],p=cl===2?.9:cl===7?.6:cl===3?.35:cl===9?.08:0;if(!p)continue;const isB=g===GB;if(isB&&inA(g.x0+i*g.step,g.z0+j*g.step))continue;const tx0=g.x0+(i+hash(k)-.5)*g.step,tz0=g.z0+(j+hash(k+9)-.5)*g.step;if(hash(k*3+1+(isB?7e5:0))<p*(LITE?.5:1)*(isB?.55:1)*kx(tx0)*kz(tz0))tp.push([wx(tx0),wz(tz0),(cl===2?1.5:1)*(isB?1.5:1)])}
+ const T=new Int16Array(D['trees.bin']);const tp=[];for(let k=0;k<T.length;k+=LITE?4:2){const x=T[k]*CU,z=T[k+1]*CU,q=sk(x,z);if(q===1||hash(k+77)<.15)tp.push([...W(x,z),.7*q])}
+ for(const g of[GA,GB])for(let j=0;j<g.nz;j++)for(let i=0;i<g.nx;i++){const k=j*g.nx+i,cl=g.C[k],p=cl===2?.9:cl===7?.6:cl===3?.35:cl===9?.08:0;if(!p)continue;const isB=g===GB;if(isB&&inA(g.x0+i*g.step,g.z0+j*g.step))continue;const tx0=g.x0+(i+hash(k)-.5)*g.step,tz0=g.z0+(j+hash(k+9)-.5)*g.step;if(hash(k*3+1+(isB?7e5:0))<p*(LITE?.5:1)*(isB?.55:1)*(reg(tx0,tz0)?.15:1))tp.push([...W(tx0,tz0),(cl===2?1.5:1)*(isB?1.5:1)*sk(tx0,tz0)])}
  for(let k=tp.length-1;k>=0;k--)if(LM.covers(tp[k][0],tp[k][1]))tp.splice(k,1);
  const tg2=new THREE.ConeGeometry(.5,1.3,5,1,true).translate(0,.65,0);const trees=new THREE.InstancedMesh(tg2,white(),tp.length);const ta=trees.instanceMatrix.array;
  tp.forEach((t,k)=>{const s=(6+hash(k+3)*6)*t[2]*U;put(ta,k,1,0,s*1.6,s*2.2,s*1.6,t[0]*U,yAt(t[0],t[1])-.1,t[1]*U);c.setHSL(.29+hash(k)*.06,.5,.2+hash(k+5)*.12);trees.setColorAt(k,c)});trees.frustumCulled=false;scene.add(trees);
@@ -295,7 +299,7 @@ function build(D){
  const CC=[0xd62828,0xffffff,0xffb703,0x0072c6,0x222222,0xf4f4f4];const carG=new THREE.BoxGeometry(.45,.2,.2);
  for(let k=0;k<140;k++){const p=cars[Math.floor(hash(k+11)*cars.length)];const m=new THREE.Mesh(carG,lam(CC[k%6]));scene.add(m);movers.push({m,p,t:hash(k)*p.length,s:(.25+hash(k+2)*.25)*(k%2?1:-1)})}
  const boat=(c,big)=>{const g=new THREE.Group();const h=new THREE.Mesh(new THREE.BoxGeometry(big?6:2.4,big?1.2:.6,big?2:1),lam(c));g.add(h);if(big){const s=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.2,1.6),lam(0xffffff));s.position.set(-1.2,1,0);g.add(s)}scene.add(g);return g};
- const lane=(a,b,big,c,sp)=>boats.push({g:boat(c,big),a:[wx(mx(a[1]))*U,wz(mz(a[0]))*U],b:[wx(mx(b[1]))*U,wz(mz(b[0]))*U],sp,t:hash(boats.length)});
+ const lane=(a,b,big,c,sp)=>boats.push({g:boat(c,big),a:W(mx(a[1]),mz(a[0])).map(v=>v*U),b:W(mx(b[1]),mz(b[0])).map(v=>v*U),sp,t:hash(boats.length)});
  lane([8.4865,-13.2030],[8.5150,-13.1880],true,0xf4f4f4,.00006);lane([8.4945,-13.2760],[8.5150,-13.2700],false,0xffb703,.00016);
  lane([8.4945,-13.2120],[8.5120,-13.2300],true,0x23395b,.00003);lane([8.1700,-13.1700],[8.1420,-13.1880],false,0xd62828,.00008);lane([8.1680,-13.1720],[8.1360,-13.2000],false,0x1eb53a,.00006);
  [[8.470,-13.2950],[8.455,-13.2930],[8.4985,-13.2500],[8.500,-13.2200],[8.4950,-13.1950]].forEach((p,k)=>lane(p,[p[0]+.004,p[1]-.003],false,[0xd62828,0x1eb53a,0x0072c6,0xffb703,0xffffff][k],.00012));
@@ -305,11 +309,11 @@ const movers=[],boats=[],clouds=[];let LM=null;
 
 // ---- labels
 const labels=document.getElementById('labels');
-PLACES.forEach(p=>{p.x=wx(mx(p.lon));p.z=wz(mz(p.lat))});
+PLACES.forEach(p=>{[p.x,p.z]=W(mx(p.lon),mz(p.lat))});
 const pins=PLACES.map(p=>{const b=document.createElement('button');b.className='pin'+(p.ev?' ev':'');b.style.setProperty('--c',COL[p.t]);
  const ic=document.createElement('span');ic.className='ic';ic.textContent=emo(p);const s=document.createElement('span');s.className='nm';s.textContent=p.name;b.append(s,ic);if(p.ev){const n=document.createElement('i');n.textContent=p.ev.length;b.append(n);p.badge=n}
  b.setAttribute('aria-label',p.name+(p.ev?`, ${p.ev.length} events`:''));b.addEventListener('click',e=>{e.stopPropagation();select(p.id,true)});b.addEventListener('pointerdown',e=>e.stopPropagation());labels.append(b);return b});
-const tags=[...TAGS.map(t=>[...t,'']),...WTAGS.map(t=>[...t,'w'])].map(([t,lat,lon,w])=>{const d=document.createElement('div');d.className='tag '+w;d.textContent=t;labels.append(d);return{d,w,x:wx(mx(lon)),z:wz(mz(lat))}});
+const tags=[...TAGS.map(t=>[...t,'']),...WTAGS.map(t=>[...t,'w'])].map(([t,lat,lon,w])=>{const d=document.createElement('div');d.className='tag '+w;d.textContent=t;labels.append(d);const[x,z]=W(mx(lon),mz(lat));return{d,w,x,z}});
 
 // ---- camera control
 const NARROW=map.clientWidth<map.clientHeight*1.1;const MAPSCALE=5;   // the whole map is drawn this many times smaller than before; pins and labels keep their pixel size
@@ -317,7 +321,7 @@ const MINZ=.2/MAPSCALE;const st={tx:NARROW?250:450,tz:NARROW?800:1050,th:-0.3,ph
 function resize(){const w=map.clientWidth,h=map.clientHeight;renderer.setSize(w,h,false);const a=w/h;cam.left=-VIEW*a/2;cam.right=VIEW*a/2;cam.top=VIEW/2;cam.bottom=-VIEW/2;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(map);resize();
 let cy=0,cyT=performance.now();function place(){const r=2500,now=performance.now();if(H){const g=yAt(st.tx/U,st.tz/U);cy=anim?g:cy+(g-cy)*Math.min(1,(now-cyT)/110)}cyT=now;cam.position.set(st.tx+r*Math.sin(st.ph)*Math.sin(st.th),cy+r*Math.cos(st.ph),st.tz+r*Math.sin(st.ph)*Math.cos(st.th));cam.zoom=st.zm;cam.lookAt(st.tx,cy,st.tz);cam.updateProjectionMatrix()}
-const clampSt=()=>{st.zm=Math.min(40,Math.max(MINZ,st.zm));st.ph=Math.min(1.3,Math.max(.3,st.ph));st.tx=Math.min(wx(GB.x1)*U,Math.max(-870,st.tx));st.tz=Math.min(4440,Math.max(wz(GB.z0)*U,st.tz))};
+const clampSt=()=>{st.zm=Math.min(40,Math.max(MINZ,st.zm));st.ph=Math.min(1.3,Math.max(.3,st.ph));st.tx=Math.min(Math.max(XE+(GB.x1-XE)*SQ,AXN+(GB.x1-AXN)*SQ)*U,Math.max(-870,st.tx));st.tz=Math.min(4440,Math.max((ZE+(GB.z0-ZE)*SQ)*U,st.tz))};
 function pan(dx,dy){const u=VIEW/(st.zm*map.clientHeight);const c=Math.cos(st.th),s=Math.sin(st.th);const gx=-dx*u,gy=-dy*u/Math.cos(st.ph);st.tx+=gx*c+gy*s;st.tz+=-gx*s+gy*c;clampSt()}
 function flyTo(o,ms=1000){const a={...st};const t0=performance.now();if(matchMedia('(prefers-reduced-motion: reduce)').matches)ms=1;
  const za=Math.log(a.zm),zb=o.zm?Math.log(o.zm):za;anim=now=>{let k=Math.min(1,(now-t0)/ms);k=k<.5?2*k*k:1-(-2*k+2)**2/2;for(const key in o)if(key!=='zm')st[key]=a[key]+(o[key]-a[key])*k;st.zm=Math.exp(za+(zb-za)*k);if(k>=1)anim=null}}
@@ -364,7 +368,7 @@ const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=
 function renderCard(){const p=PLACES.find(q=>q.id===cur);card.hidden=!p;card.innerHTML='';if(!p)return;
  const x=el('button','x','×');x.setAttribute('aria-label','Close');x.addEventListener('click',()=>select(null));
  card.append(x,el('div','em',emo(p)),el('h2','',p.name),el('div','kind',KIND[p.t]),el('p','',p.d));if(p.a)card.append(el('div','geo','📍 '+p.a));
- card.append(el('div','geo',fmt(p.lat,'N','S')+', '+fmt(p.lon,'E','W')+(H?' · '+Math.round(Math.max(0,hAt(p.x,p.z)))+' m above sea':'')));
+ card.append(el('div','geo',fmt(p.lat,'N','S')+', '+fmt(p.lon,'E','W')+(H?' · '+Math.round(Math.max(0,hAt(p.x,p.z)/UW(p.x,p.z)[2]))+' m above sea':'')));
  if(p.ev){const ul=el('ul','evs');evOf(p).forEach(e=>{const li=el('li',fday?(e.on?'on':'off'):'');const b=el('b','',e.w),sp=el('span','',e.t);
    sp.append(el('small','',(CATNAME[e.cat]||'')+(fday?(e.on?' · on this day':fixedDay(e.w)?' · not on this day':' · date varies'):'')));li.append(b,sp);ul.append(li)});card.append(ul);
   card.append(el('div','note','Sample listings for illustration. Check dates and times locally before you go.'))}
