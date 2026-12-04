@@ -4,8 +4,7 @@
  * building on this map, 1 unit up = its height (both medians of the OSM building layer, passed in
  * as `icon`). The whole model is then multiplied by LANDMARK_SCALE, so a model 1 unit long is
  * LANDMARK_SCALE times the generic building. The National Stadium is the exception: it is built at
- * its real OSM size, which is already larger than that, and so is the airport (runway, taxiways, aprons and
- * terminals from OSM, laid on the terrain).
+ * its real OSM size, which is already larger than that.
  *
  * Parts are merged into one mesh per model (plus a simpler LOD mesh without the small details),
  * all sharing a single vertex-coloured material and one set of primitive templates.
@@ -341,43 +340,24 @@ const MODELS = {
     for (let i = 0; i < 5; i++) palm(b, -.55 + i * .27, .22);
   },
 };
-MODELS.airport = function (b, L) {   // true size, in metres, every part laid on the terrain (L.gy)
-  const gy = L.gy;
-  const strip = (line, wid, col, lift) => {     // a paved strip along an OSM centreline, in pieces of at most 80 m
-    for (let k = 0; k + 1 < line.length; k++) {
-      const [ax, az] = line[k], [bx, bz] = line[k + 1], len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(len / 80));
-      for (let i = 0; i < n; i++) {
-        const x0 = ax + (bx - ax) * i / n, z0 = az + (bz - az) * i / n, x1 = ax + (bx - ax) * (i + 1) / n, z1 = az + (bz - az) * (i + 1) / n;
-        const hs = [gy(x0, z0), gy(x1, z1)], top = Math.max(...hs) + lift, bot = Math.min(...hs) - 3;
-        b.add('box', (x0 + x1) / 2, bot, (z0 + z1) / 2, len / n + wid * .5, top - bot, wid, col, Math.atan2(-(z1 - z0), x1 - x0));
-      }
-    }
-  };
-  for (const ring of L.apron) { const r = ring.slice(0, -1), hs = r.map(q => gy(q[0], q[1])); b.prism(r, Math.min(...hs) - 3, Math.max(...hs) + .5, C.concrete, 0xc4c1b9); }
-  for (const l of L.taxi) strip(l, 23, 0x6d7279, .7);          // ⚠ taxiway width assumed (OSM has none)
-  for (const l of L.runway) strip(l, 45, C.asphalt, .9);       // ⚠ runway width assumed (OSM has none)
-  // centreline dashes along the main runway
-  const main = L.runway.reduce((a, l) => { const len = l.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - l[i][0], q[1] - l[i][1]), 0); return len > a[1] ? [l, len] : a; }, [null, 0])[0];
-  b.det = true;
-  for (let k = 0; main && k + 1 < main.length; k++) {
-    const [ax, az] = main[k], [bx, bz] = main[k + 1], len = Math.hypot(bx - ax, bz - az), ry = Math.atan2(-(bz - az), bx - ax);
-    for (let d = 60; d < len - 60; d += 60) { const x = ax + (bx - ax) * d / len, z = az + (bz - az) * d / len; b.add('box', x, gy(x, z) + .9, z, 30, .3, 1.2, C.line, ry); }
-  }
-  b.det = false;
-  // terminals and cargo shed on their OSM outlines; ⚠ heights assumed (OSM has none)
-  const H = { 'Freetown International Airport': 16, 'Lungi Old Terminal': 10, 'Sky Handling Cargo Terminal': 10 };
-  for (const o of L.bld) {
-    const hs = o.ring.map(q => gy(q[0], q[1])), y0 = Math.min(...hs) - 2, y1 = Math.max(...hs) + (H[o.name] || 8);
-    const isNew = o.name === 'Freetown International Airport';
-    b.prism(o.ring, y0, y1, isNew ? C.glass : C.white, isNew ? C.white : C.roofgrey);
-    if (isNew) b.prism(o.ring.map(q => [q[0] * .985, q[1] * .985]), y1, y1 + 1.2, C.white, C.pale);   // roof parapet
-  }
-  const all = [...L.runway.flat(), ...L.apron.flat(), ...L.bld.flatMap(o => o.ring)];
-  b.bb = [Math.min(...all.map(q => q[0])), Math.max(...all.map(q => q[0])), Math.min(...all.map(q => q[1])), Math.max(...all.map(q => q[1])), Math.max(...L.bld.flatMap(o => o.ring.map(q => gy(q[0], q[1])))) + 18];
-  b.cover = L.bld.map(o => o.ring).concat(L.apron);    // generic OSM buildings to hide: only those on these outlines
+MODELS.airport = function (b, L) {   // terminal on its OSM outline; tower, runway and plane are illustrative
+  b.add('box', .05, 0, .25, 2.0, .015, 1.6, C.grass);                                                     // airfield
+  b.add('box', .05, .015, .2, 1.7, .01, .95, C.concrete);                                                  // apron
+  b.prism(L.poly, .025, .75, C.glass, C.white);                                                            // terminal (OSM outline)
+  b.prism(L.poly.map(([x, z]) => [x * .97, z * .97]), .75, .82, C.white, C.pale);                         // roof edge
+  b.add('box', .05, .015, .88, 1.9, .012, .17, C.asphalt);                                                // runway
+  b.det = true; for (let i = 0; i < 9; i++) b.add('box', -.75 + i * .2, .027, .88, .1, .004, .015, C.line); b.det = false;
+  b.add('cyl', -.75, 0, -.3, .1, 1.1, .1, C.white); b.add('cyl', -.75, 1.1, -.3, .2, .14, .2, C.glass);    // control tower
+  b.add('cone', -.75, 1.24, -.3, .22, .08, .22, C.white);
+  const px = .72, pz = .15;                                                                              // airliner on the apron
+  b.add('cyl', px, .05, pz, .07, .55, .07, C.white, 0, 0, Math.PI / 2);
+  b.add('cone', px - .275, .05, pz, .07, .08, .07, C.white, 0, 0, Math.PI / 2);
+  b.add('box', px - .02, .07, pz, .12, .012, .62, C.grey);                                                 // wings
+  b.add('box', px + .24, .1, pz, .07, .12, .012, C.red);                                                   // tail fin
+  b.add('box', px + .24, .085, pz, .06, .01, .22, C.grey);                                                 // tailplane
 };
-const REAL = { stadium: true, airport: true };   // built in metres at true size
-const GROUND = { airport: true };                // parts follow the terrain themselves: no plinth, base at sea level
+const REAL = { stadium: true };   // built in metres at true size
+const GROUND = {};               // models whose parts follow the terrain themselves (none at present)
 const inPoly = (x, z, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 
 // ---------- placement ----------

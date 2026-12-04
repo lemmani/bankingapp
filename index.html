@@ -206,9 +206,7 @@ let H=null;
 function hG(g,x,z){const fx=(x-g.x0)/g.step,fz=(z-g.z0)/g.step;let i=Math.floor(fx),j=Math.floor(fz);i=Math.max(0,Math.min(g.nx-2,i));j=Math.max(0,Math.min(g.nz-2,j));const tx=Math.min(1,Math.max(0,fx-i)),tz=Math.min(1,Math.max(0,fz-j));const k=j*g.nx+i,h=g.H;
  return (h[k]*(1-tx)*(1-tz)+h[k+1]*tx*(1-tz)+h[k+g.nx]*(1-tx)*tz+h[k+g.nx+1]*tx*tz)/10}
 const inA=(x,z)=>x>=GA.x0&&x<=GA.x1&&z>=GA.z0&&z<=GA.z1;
-let PAD=null;   // the airport's own ground (OSM aerodrome outline), outside the map grids
-const inRing=(x,z,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++)if((r[i][1]>z)!==(r[j][1]>z)&&x<(r[j][0]-r[i][0])*(z-r[i][1])/(r[j][1]-r[i][1])+r[i][0])c=!c;return c};
-function hAt(x,z){if(PAD&&z<GB.z0)return inRing(x-PAD.x,z-PAD.z,PAD.aero)?PAD.h:-6;return hG(inA(x,z)?GA:GB,x,z)}
+function hAt(x,z){if(z<GB.z0)return -6;return hG(inA(x,z)?GA:GB,x,z)}   // north of the grids (Lungi): open water
 const yAt=(x,z)=>Math.max(0,hAt(x,z))*EX*U;
 const hash=i=>{i=Math.imul(i^0x9e3779b9,0x85ebca6b);i^=i>>>13;i=Math.imul(i,0xc2b2ae35);return((i^i>>>16)>>>0)/4294967296};
 
@@ -242,9 +240,6 @@ function build(D){
  const B=new DataView(D['buildings.bin']);const NB=B.byteLength/8;
  const icon=(()=>{const l=[],h=[];for(let i=0;i<NB;i+=5){l.push(Math.max(B.getUint8(i*8+4),B.getUint8(i*8+5))/2);h.push(B.getUint8(i*8+7)/2)}const med=a=>a.sort((x,y)=>x-y)[a.length>>1];return{l:med(l),h:med(h)}})();
  const LD=JSON.parse(new TextDecoder().decode(D['landmarks.json']));
- if(LD.airport&&LD.airport.aero){const a=LD.airport;PAD={x:a.x,z:a.z,aero:a.aero,h:6};
-  const slab=(ring,top,col)=>{const sh=new THREE.Shape(ring.map(q=>new THREE.Vector2(q[0]*U,-q[1]*U)));const g=new THREE.ExtrudeGeometry(sh,{depth:top+.6,bevelEnabled:false}).rotateX(-Math.PI/2).translate(a.x*U,-.6,a.z*U);scene.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:col})))};
-  slab(a.shore,.35,0xf0dca3);slab(a.aero,PAD.h*EX*U,0x93bd63)}   // sandy edge, then the grass airfield
  LM=Landmarks.build({scene,places:PLACES,data:LD,yAt,U,EX,icon});window.FT={LM,select:(id,f)=>select(id,f),st,cam};
 
  // roads

@@ -29,9 +29,6 @@ SEL = {
  'banana': ('land', 'Dublin Island'),
  'airport': ('building', 'Freetown International Airport'),
 }
-# the airport model is built at true size from these OSM features inside the aerodrome outline
-AERODROME = 'Lungi International Airport'
-AIR_BLD = ['Freetown International Airport', 'Lungi Old Terminal', 'Sky Handling Cargo Terminal']
 # where an OSM feature is a large area, the model goes on a point inside it rather than its centroid
 INSIDE = {'lumley': (8.47386, -13.28340), 'banana': (8.13730, -13.19240)}
 # what the best non-OSM candidate is for places OSM does not have (reported, not used to move anything)
@@ -90,35 +87,10 @@ def main(src, out):
                 ring = shapely.simplify(gm, 0.6).exterior.coords[:-1]
                 e['poly'] = [[round(((px - c.x) * ct - (pz - c.y) * st) / L, 4), round(((px - c.x) * st + (pz - c.y) * ct) / L, 4)] for px, pz in ring]
         res[pid] = e
-    if 'airport' in res: res['airport'].update(airport(src, res['airport']))
     for pid, s in CAND.items():
         res[pid] = {'id': pid, 'confirmed': False, 'candidate': s}
     json.dump(res, open(out, 'w'), indent=0)
     for v in res.values(): print(v)
-
-def airport(src, e):
-    """Runway, taxiways, aprons and terminal outlines, in metres relative to the model centre (no rotation)."""
-    cx, cz = e['x'], e['z']
-    rel = lambda g: [[round(x - cx, 1), round(z - cz, 1)] for x, z in np.asarray(g.coords)]
-    infra = pq.read_table(f'{src}/infrastructure.parquet', columns=['id', 'names', 'class', 'geometry']).to_pylist()
-    aero = [shapely.from_wkb(r['geometry']) for r in infra if (r['names'] or {}).get('primary') == AERODROME][0]
-    out = {'noRot': True, 'rot': 0, 'runway': [], 'taxi': [], 'apron': [], 'bld': [],
-           'src': f'OSM building "Freetown International Airport" inside OSM aerodrome "{AERODROME}"'}
-    for r in infra:
-        g = shapely.from_wkb(r['geometry'])
-        if not aero.contains(g.centroid): continue
-        if r['class'] in ('runway', 'stopway') and g.geom_type == 'LineString': out['runway'].append(rel(P(g)))
-        elif r['class'] == 'taxiway' and g.geom_type == 'LineString': out['taxi'].append(rel(P(g)))
-        elif r['class'] == 'apron' and g.geom_type == 'Polygon': out['apron'].append(rel(shapely.simplify(P(g), 2).exterior))
-    for r in pq.read_table(f'{src}/building.parquet', columns=['names', 'geometry']).to_pylist():
-        n = (r['names'] or {}).get('primary')
-        if n in AIR_BLD:
-            g = shapely.from_wkb(r['geometry'])
-            if aero.contains(g.centroid): out['bld'].append({'name': n, 'ring': rel(shapely.simplify(P(g), .6).exterior)[:-1]})
-    # the airfield's own ground (the map grids stop south of it): the OSM aerodrome outline and a sandy edge 90 m wide
-    am = shapely.simplify(P(aero), 15)
-    out['aero'] = rel(am.exterior)[:-1]; out['shore'] = rel(shapely.simplify(am.buffer(90, quad_segs=4), 15).exterior)[:-1]
-    return out
 
 if __name__ == '__main__':
     main(sys.argv[1], sys.argv[2])
