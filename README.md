@@ -1,0 +1,22 @@
+# Freetown 3D Map
+
+An interactive 3D map of Freetown, Sierra Leone, built with three.js. It shows the city's real terrain, streets, buildings and coastline, plus low-poly 3D models of the beaches, parks, landmarks, ferries and event venues, and Lungi airport across the estuary. Tap a model or its pin to fly there and see what's on.
+
+Live site: https://lemmani.github.io/freetown-3d-map/
+
+## Run it locally
+
+- Mac/Linux: run `start-mac-linux.command`. Windows: run `start-windows.bat`. Both serve this folder at http://localhost:8000.
+- Or run `python3 -m http.server 8000` in this folder and open http://localhost:8000.
+- Opening `index.html` directly also works: the data is bundled in `data/bundle.js` (regenerate it with `python3 tools/bundle.py`).
+
+## What's where
+
+- `index.html`: the app (map, camera, pins, place list).
+- `landmarks.js`: the 3D landmark models. `LANDMARK_SCALE` at the top sets their size.
+- `LANDMARKS.md`: how each model is placed and sized, with sources.
+- `data/`: terrain, buildings, roads, trees and landmark locations.
+- `tools/`: scripts that rebuild `data/` (see `tools/README.md`).
+- `lib/three.min.js`: three.js.
+
+Map data © OpenStreetMap contributors via Overture Maps (ODbL). Elevation: AWS Terrain Tiles.
