@@ -41,17 +41,31 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,syste
 .pin:hover .ic,.pin.on .ic{transform:scale(1.18)}
 .pin i{position:absolute;right:-7px;top:-6px;background:#fff;color:var(--pin);font:800 11px/18px Overpass;min-width:18px;height:18px;border-radius:9px;pointer-events:none;text-align:center;font-style:normal;box-shadow:0 1px 4px #0004}
 .pin.mini .ic{width:22px;height:22px;border-width:1.5px}.pin.mini .ic svg{width:12px;height:12px}.pin.mini i{display:none}
-.pin.ev .ic{animation:bob 2.4s ease-in-out infinite}
+.pin.ev .ic{position:relative;width:44px;height:44px;border-width:3px;animation:bob 2.6s ease-in-out infinite;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 35%,transparent),0 0 22px 6px color-mix(in srgb,var(--c) 55%,transparent),0 6px 12px #0005}
+.pin.ev .ic svg{width:24px;height:24px}
+.pin.ev .ic::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid var(--c);animation:ring 2s ease-out infinite;pointer-events:none}
+.pin.ev::after{content:"";width:22px;height:6px;margin-top:3px;border-radius:50%;background:#0004;filter:blur(2px);animation:shadow 2.6s ease-in-out infinite}
+.pin.ev.mini .ic{width:28px;height:28px;border-width:2px}.pin.ev.mini .ic svg{width:15px;height:15px}
+@keyframes ring{0%{transform:scale(1);opacity:.85}100%{transform:scale(2.2);opacity:0}}
+@keyframes shadow{50%{transform:scale(.75);opacity:.6}}
 .pin .nm b{display:block;font-weight:600}.pin .nm small{display:block;font-weight:500;font-size:12px;line-height:1.3;margin-top:3px;opacity:.95}
 .evs a,.evs .go{display:inline-block;margin-top:4px;font:inherit;font-size:12px;font-weight:700;color:var(--pin);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}.evs .go{display:block}
-@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes bob{50%{transform:translateY(-6px)}}
 .tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:800;font-size:12px;color:#2b3a33;text-shadow:0 0 3px #fff,0 0 6px #fff;letter-spacing:.02em}
 .tag.w{color:#fff;font-style:italic;font-weight:600;font-size:15px;text-shadow:0 1px 4px #0058a0}
 .topnav{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:3100;display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;background:var(--panel);box-shadow:0 6px 24px #0003,0 1px 3px #0002;max-width:calc(100% - 20px)}
-.dd{position:relative;display:flex;align-items:center;gap:6px;height:42px;padding:0 34px 0 14px;border-radius:999px;background:light-dark(#eef4f0,#1a2f23);font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}
-.dd::after{content:"";position:absolute;right:15px;top:17px;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);pointer-events:none}
-.dd select{appearance:none;-webkit-appearance:none;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;padding:0;max-width:190px;text-overflow:ellipsis}
-.dd select:focus-visible{outline:none}.dd:focus-within{outline:3px solid var(--blue);outline-offset:1px}
+.dd{position:relative;min-width:0}
+.ddb{position:relative;display:flex;align-items:center;gap:7px;width:100%;height:42px;padding:0 36px 0 14px;border-radius:999px;border:1.5px solid light-dark(#c9d8ce,#2f4a3a);background:light-dark(#eef4f0,#1a2f23);color:var(--ink);font:700 15px Overpass,sans-serif;cursor:pointer;white-space:nowrap}
+.ddb:hover{border-color:var(--ink)}.ddb:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.ddb::after{content:"";position:absolute;right:16px;top:14px;width:7px;height:7px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);transition:transform .15s}
+.ddb[aria-expanded=true]::after{transform:translateY(4px) rotate(225deg)}
+.ddl{overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.ddm{position:absolute;top:calc(100% + 10px);left:0;min-width:max(100%,240px);max-height:min(60vh,440px);overflow-y:auto;padding:6px;border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:0 12px 32px #0005,0 1px 3px #0003;z-index:5}
+.ddm button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-radius:9px;background:none;color:var(--ink);font:600 15px Overpass,sans-serif;text-align:left;cursor:pointer}
+.ddm button:hover,.ddm button:focus-visible{background:light-dark(#eef4f0,#1a2f23);outline:none}
+.ddm button[aria-selected=true]{background:var(--ink);color:var(--panel)}
+.ddm button span{flex:1}.ddm button b{min-width:24px;height:22px;padding:0 6px;border-radius:11px;background:var(--pin);color:#fff;font-size:12px;display:grid;place-items:center}
+.ddm hr{border:0;border-top:1px solid light-dark(#dde7e0,#2a4234);margin:5px 4px}
 .allbtn{display:flex;align-items:center;gap:8px;height:42px;padding:0 8px 0 16px;border-radius:999px;border:0;background:var(--ink);color:var(--panel);font:800 15px Overpass,sans-serif;cursor:pointer;white-space:nowrap}
 .allbtn b{display:grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border-radius:14px;background:var(--pin);color:#fff;font-size:14px}
 .allbtn[aria-pressed=false]{background:light-dark(#eef4f0,#1a2f23);color:var(--ink)}
@@ -79,12 +93,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,syste
 @media(max-width:700px){
  .hud{display:none}
  .topnav{top:10px;left:8px;right:8px;transform:none;max-width:none;justify-content:space-between;gap:4px;padding:5px}
- .dd{padding:0 26px 0 10px;font-size:14px;flex:1}.dd::after{right:11px}.dd select{max-width:none;width:100%}
+ .dd{flex:1}.ddb{padding:0 26px 0 10px;font-size:14px;gap:5px}.ddb::after{right:11px}.ddl{max-width:none}
+ .dd .ddm{position:fixed;top:66px;left:8px;right:8px;min-width:0}
  .allbtn{padding:0 6px 0 12px;font-size:14px}
  .card{left:8px;right:64px;width:auto;bottom:30px;max-height:46%}
  .src{font-size:9px;right:64px}
 }
-@media(prefers-reduced-motion:reduce){.pin.ev .ic{animation:none}}
+@media(prefers-reduced-motion:reduce){.pin.ev .ic,.pin.ev::after{animation:none}.pin.ev .ic::after{animation:none;opacity:0}}
 </style>
 </head>
 <body>
@@ -101,8 +116,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,syste
    <button id="home" aria-label="Reset view">⌂</button>
   </div>
   <nav class="topnav" aria-label="Filter events">
-   <label class="dd"><span aria-hidden="true">📅</span><select id="fdate" aria-label="Date"></select></label>
-   <label class="dd"><span aria-hidden="true">🏷️</span><select id="fcat" aria-label="Category"></select></label>
+   <div class="dd"><button class="ddb" aria-haspopup="listbox" aria-expanded="false"><span aria-hidden="true">📅</span><span class="ddl"></span></button><div class="ddm" role="listbox" aria-label="Date" hidden></div><select id="fdate" hidden></select></div>
+   <div class="dd"><button class="ddb" aria-haspopup="listbox" aria-expanded="false"><span aria-hidden="true">🏷️</span><span class="ddl"></span></button><div class="ddm" role="listbox" aria-label="Category" hidden></div><select id="fcat" hidden></select></div>
    <button class="allbtn" id="fall" aria-pressed="true">All <b id="fcount">0</b></button>
   </nav>
   <div class="card" id="card" hidden></div>
@@ -386,23 +401,38 @@ const onD=(d0,d1)=>fday?d0<=fday&&fday<=d1:d1>=TODAY;
 const catOK=e=>fcat==='all'||!!PLACECAT[fcat]||e.c===fcat;
 const evOf=p=>(p.ev||[]).filter(o=>onD(o.d0,o.d1)&&catOK(o.e));
 const dayEvents=()=>EVENTS.filter(e=>onD(e.d,e.e)&&catOK(e)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
-const show=p=>PLACECAT[fcat]?(fcat==='pen'?!!p.r:p.t===fcat):(fday||fcat!=='all')?evOf(p).length>0:true;
+const show=p=>PLACECAT[fcat]?(fcat==='pen'?!!p.r:p.t===fcat):evOf(p).length>0;
 const showModel=p=>PLACECAT[fcat]?show(p):true;
 const dayLabel=(d,k)=>(k===0?'Today · ':k===1?'Tomorrow · ':'')+DAYS[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()];
-(()=>{const t=new Date();t.setHours(12,0,0,0);const o=[new Option('Any date','')];
+(()=>{const t=new Date();t.setHours(12,0,0,0);const o=[new Option('All upcoming','')];
  const last=EVENTS.reduce((m,e)=>e.e>m?e.e:m,'');
  for(let k=0;k<400;k++){const d=new Date(t);d.setDate(t.getDate()+k);const v=ymd(d);if(k>=14&&v>last)break;o.push(new Option(dayLabel(d,k),v))}
  fdate.append(...o);fdate.selectedIndex=1;fday=fdate.value;fcatSel.append(...CATS.map(([v,l])=>new Option(l,v)))})();
 const when=o=>(fday?'':range(o.d0,o.d1)+' · ')+o.e.n+(o.e.t?' · '+o.e.t:'');
-function applyFilter(){const n=dayEvents().length;fcount.textContent=n;fall.setAttribute('aria-pressed',fcat==='all');fcatSel.value=fcat;
+function applyFilter(){const n=dayEvents().length;fcount.textContent=n;fall.setAttribute('aria-pressed',fcat==='all'&&!fday);fcatSel.value=fcat;DD.forEach(d=>d.sync());
  fall.setAttribute('aria-label','All events: '+n+(fday?' on '+fdate.options[fdate.selectedIndex].text:' from today'));
  PLACES.forEach(p=>{if(!p.badge)return;const os=evOf(p),k=os.length;p.badge.textContent=k;p.badge.style.display=k?'':'none';p.pin.classList.toggle('ev',k>0);
   p.nmEv.replaceChildren(...os.slice(0,4).map(o=>el('small','',when(o))),...(k>4?[el('small','','+ '+(k-4)+' more')]:[]));
   p.pin.setAttribute('aria-label',p.name+(k?', '+k+(k>1?' events':' event')+(fday?' on this day':' coming up'):''))});
  if(cur&&cur!=='@day'&&!show(PLACES.find(q=>q.id===cur)))select(null);else renderCard()}
-fdate.addEventListener('change',()=>{fday=fdate.value||null;applyFilter()});
+fdate.addEventListener('change',()=>{fday=fdate.value||null;applyFilter();if(cur==='@day')renderCard()});
+// dropdown menus drawn by the page (the native lists were hard to see); the hidden selects keep the value
+const nOn=v=>EVENTS.filter(e=>v?e.d<=v&&v<=e.e:e.e>=TODAY).length;
+const DD=[...document.querySelectorAll('.dd')].map(dd=>{const sel=dd.querySelector('select'),btn=dd.querySelector('.ddb'),lab=dd.querySelector('.ddl'),menu=dd.querySelector('.ddm');
+ const close=()=>{menu.hidden=true;btn.setAttribute('aria-expanded','false')};
+ const open=()=>{DD.forEach(d=>d.close());menu.replaceChildren();[...sel.options].forEach((o,i)=>{
+   if(sel===fcatSel&&o.value==='landmark')menu.append(document.createElement('hr'));
+   const b=document.createElement('button');b.setAttribute('role','option');b.setAttribute('aria-selected',i===sel.selectedIndex);const t=document.createElement('span');t.textContent=o.text;b.append(t);
+   if(sel===fdate){const k=nOn(o.value);if(k){const c=document.createElement('b');c.textContent=k;b.append(c)}}
+   b.addEventListener('click',()=>{sel.selectedIndex=i;close();sel.dispatchEvent(new Event('change'));btn.focus()});menu.append(b)});
+  menu.hidden=false;btn.setAttribute('aria-expanded','true');(menu.querySelector('[aria-selected=true]')||menu.firstChild).focus()};
+ btn.addEventListener('click',()=>menu.hidden?open():close());
+ menu.addEventListener('keydown',e=>{const it=[...menu.querySelectorAll('button')],k=it.indexOf(document.activeElement);
+  if(e.key==='Escape'){close();btn.focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();(it[k+(e.key==='ArrowDown'?1:-1)]||it[k]).focus()}});
+ return{close,sync:()=>{lab.textContent=sel.selectedIndex>=0?sel.options[sel.selectedIndex].text:''}}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.dd'))DD.forEach(d=>d.close())},true);
 fcatSel.addEventListener('change',()=>{fcat=fcatSel.value;applyFilter();if(fcat==='pen')flyTo({tx:120,tz:2250,zm:NARROW?.2:.26,th:-0.3,ph:0.9},1400)});
-fall.addEventListener('click',()=>{fcat='all';select('@day')});
+fall.addEventListener('click',()=>{fcat='all';fdate.value='';fday=null;applyFilter();select('@day')});
 for(const e of[card,document.querySelector('.topnav'),document.querySelector('.src')]){e.addEventListener('pointerdown',ev=>ev.stopPropagation());e.addEventListener('wheel',ev=>ev.stopPropagation(),{passive:true})}
 const fmt=(v,a,b)=>Math.abs(v).toFixed(4)+'°'+(v<0?b:a);
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
