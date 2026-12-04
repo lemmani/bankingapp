@@ -467,7 +467,7 @@ function frame(now){const dt=Math.min(50,now-prev)/16.7;prev=now;if(anim)anim(no
   c.m.position.set((x-Math.sin(ang)*o)*U,yAt(x,z)+.35,(z+Math.cos(ang)*o)*U);c.m.rotation.y=-ang});
   boats.forEach(b=>{b.t+=b.sp*dt*16.7;const k=(Math.sin(b.t*Math.PI*2)+1)/2;b.g.position.set(b.a[0]+(b.b[0]-b.a[0])*k,.3,b.a[1]+(b.b[1]-b.a[1])*k);b.g.rotation.y=-Math.atan2(b.b[1]-b.a[1],b.b[0]-b.a[0])});
   clouds.forEach(c=>{c.position.x+=.12*dt;if(c.position.x>900)c.position.x=-900})}
- if(LM)LM.update(show,st.zm,p=>p.hot,now,reduce);renderer.render(scene,cam);
+ if(LM)LM.update(()=>true,st.zm,p=>p.hot,now,reduce);renderer.render(scene,cam);
  const w=map.clientWidth,h=map.clientHeight,taken=[];
  const scr=PLACES.map((p,i)=>{v.set(p.x*U,H?Math.max(p.top||0,yAt(p.x,p.z))+1:0,p.z*U).project(cam);return{i,x:(v.x+1)/2*w,y:(1-v.y)/2*h-(p.lift||0)*38,pr:(p.id===cur?100:0)+(p.badge&&p.badge.style.display!=='none'?10:0)}}).sort((a,b)=>b.pr-a.pr||a.y-b.y);
  pins.forEach((b,i)=>b.style.display=show(PLACES[i])?'':'none');
