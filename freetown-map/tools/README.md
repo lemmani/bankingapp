@@ -12,3 +12,9 @@ Run from this folder (Python 3 with pyarrow, shapely, numpy, pillow):
 5. `python3 pack.py` converts the binary files to base64 `.txt` for hosting.
 
 Map data © OpenStreetMap contributors via Overture Maps (ODbL). Elevation: AWS Terrain Tiles.
+
+## Current pipeline (two terrain grids + landmarks)
+
+- `build2.py <out_dir>` builds the terrain grids, buildings, roads and trees. Run it from a folder holding `ov2/*.parquet` (the Overture extract, from `ov.py` with bbox -13.32, 8.06, -13.08, 8.515), `tiles/` (terrarium z14) and `tiles13/` (terrarium z13). It writes `heightA/B`, `classA/B`, `buildings`, `roads`, `trees` and `meta.json`.
+- `landmarks.py <ov2_dir> data/landmarks.json` locates every place on OSM-derived Overture features. It records the centroid, rotation and footprint for each one, and marks places found only in non-OSM sources as unconfirmed. See `../LANDMARKS.md`.
+- The 3D models themselves are in `../landmarks.js`.

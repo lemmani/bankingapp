@@ -62,7 +62,7 @@ h1{font-size:26px;line-height:1.1;margin:0 0 4px;font-weight:800;text-wrap:balan
 .note{font-size:13px;color:var(--mute);margin-top:10px}
 .list{list-style:none;margin:0;padding:6px 0}
 .item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 20px;min-height:52px;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer}
-.item:hover{background:light-dark(#eef4f0,#1a2f23)}
+.item:hover,.item.on{background:light-dark(#eef4f0,#1a2f23)}.item.on strong{color:var(--pin)}
 .dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c)}
 .item strong{display:block;font-size:15px;line-height:1.25}
 .item small{display:block;color:var(--mute);font-size:13px}
@@ -107,6 +107,7 @@ h1{font-size:26px;line-height:1.1;margin:0 0 4px;font-weight:800;text-wrap:balan
    <button class="chip" data-f="event" aria-pressed="false">Event venues</button>
    <button class="chip" data-f="landmark" aria-pressed="false">Landmarks</button>
    <button class="chip" data-f="transport" aria-pressed="false">Ferries &amp; port</button>
+   <button class="chip" data-f="pen" aria-pressed="false">Beaches &amp; islands</button>
   </div>
   <div class="scrollp">
    <div class="card" id="card"></div>
@@ -121,6 +122,7 @@ h1{font-size:26px;line-height:1.1;margin:0 0 4px;font-weight:800;text-wrap:balan
  </aside>
 </div>
 <script src="lib/three.min.js"></script>
+<script src="landmarks.js"></script>
 <script>
 {
 const COL={event:'#ff5a3c',landmark:'#0072c6',transport:'#6b4bbd'};
@@ -128,7 +130,6 @@ const KIND={event:'Event venue · recreation',landmark:'Landmark',transport:'Tra
 // real coordinates (lat, lon)
 const PLACES=[
  {id:'lumley',name:'Lumley Beach',t:'event',lat:8.47386,lon:-13.28340,v:'lumley',d:'Freetown\'s long Atlantic beach, lined with bars and grills. The city\'s favourite place for weekend crowds, sunset football and open-air parties.',ev:[['Every Sun','Beach football and sunset sound systems'],['Fri nights','Live music at the beach bars'],['31 Dec','New Year\'s Eve beach party and fireworks']]},
- {id:'aberdeen',name:'Aberdeen beach resorts',t:'event',lat:8.4922,lon:-13.2901,d:'Hotel and resort strip at Aberdeen, around the Radisson Blu Mammy Yoko and Family Kingdom, used for concerts, weddings and shows.',ev:[['Sat nights','Poolside DJ nights'],['Dec','Year-end fashion and music showcase']]},
  {id:'golf',name:'Freetown Golf Club',t:'event',lat:8.46297,lon:-13.27717,v:'golf',d:'Seaside golf course behind Lumley Beach, home to club tournaments and charity days.',ev:[['Monthly','Members\' medal competition'],['Apr','Independence charity golf day']]},
  {id:'stadium',name:'National Stadium',t:'event',lat:8.47960,lon:-13.24900,v:'stadium',d:'The Siaka Stevens Stadium at Brookfields: home of the national football team and the city\'s biggest venue for matches, rallies and concerts.',ev:[['27 Apr','Independence Day celebrations'],['Match days','Leone Stars home internationals'],['Weekends','Premier League club fixtures']]},
  {id:'amuse',name:'Freetown Amusement Park',t:'event',lat:8.48693,lon:-13.23247,v:'amuse',d:'Public park and fairground in central Freetown, a short walk east of the Cotton Tree.',ev:[['Weekends','Family rides and food stalls'],['Eid & Christmas','Holiday funfair']]},
@@ -136,6 +137,19 @@ const PLACES=[
  {id:'attouga',name:'Attouga Stadium',t:'event',lat:8.48575,lon:-13.21106,v:'attouga',d:'Mini-stadium in the East End, used for local league and community football.',ev:[['Weekends','Community league matches']]},
  {id:'leicester',name:'Leicester Peak',t:'event',lat:8.44963,lon:-13.22382,d:'A 594 m hilltop above the city with sweeping views of Freetown, the harbour and the Atlantic. A popular hike.',ev:[['Sat mornings','Group hike to the summit'],['Dry season','Sunset photography walks']]},
  {id:'tacugama',name:'Tacugama Chimpanzee Sanctuary',t:'event',lat:8.41998,lon:-13.20628,d:'Rainforest sanctuary inside the Western Area Peninsula National Park, caring for rescued chimpanzees, with guided walks and eco-lodges.',ev:[['Daily','Guided sanctuary tours'],['Weekends','Forest hikes and night walks']]},
+ {id:'hq',f:'hq',name:'HQ Clubhouse',t:'event',lat:8.47311,lon:-13.28275,a:'Lumley Beach Road',d:'Bar, restaurant and event venue on Lumley Beach Road.'},
+ {id:'chapter',f:'chapter',name:'Chapter One',t:'event',lat:8.47463,lon:-13.28325,a:'Lumley Beach Road',ap:1,d:'Lounge and event venue on Lumley Beach Road.'},
+ {id:'kabbana',f:'kabbana',name:'Kabbana',t:'event',lat:8.47410,lon:-13.28300,a:'Beach Road, Lumley Beach',ap:1,d:'Beach club on Lumley Beach, off Beach Road.'},
+ {id:'radisson',f:'radisson',name:'Radisson Blu Mammy Yoko Hotel & Garden',t:'event',lat:8.49225,lon:-13.29008,a:'Lumley Beach Road, Aberdeen',d:'Beachfront hotel at the Aberdeen end of Lumley Beach Road, whose garden is used for weddings, concerts and conferences.'},
+ {id:'bintumani',f:'bintumani',name:'Bintumani Hotel & Car Park',t:'event',lat:8.49710,lon:-13.28866,a:'Aberdeen',d:'Large hotel on the Aberdeen headland; its car park is used for open-air concerts and events.'},
+ {id:'lead',f:'lead',name:'The Lead Hotel',t:'event',lat:8.49470,lon:-13.29524,a:'Aberdeen',d:'Hotel at Aberdeen, near Cape Sierra Leone.'},
+ {id:'aqua',f:'aqua',name:'Freetown Aqua Sports Club',t:'event',lat:8.49450,lon:-13.29350,a:'Aberdeen',ap:1,d:'Water-sports and social club on the Aberdeen waterfront at Man of War Bay.'},
+ {id:'kona',f:'kona',name:'The Kona',t:'event',lat:8.48765,lon:-13.28558,a:'Aberdeen',d:'Lounge and restaurant at Aberdeen.'},
+ {id:'sugarland',f:'sugarland',name:'Sugarland Beach',t:'event',lat:8.42133,lon:-13.28196,a:'Goderich',d:'Beach at Goderich, south of Lumley along the peninsula road.'},
+ {id:'countrylodge',f:'countrylodge',name:'The Country Lodge Hotel',t:'event',lat:8.45681,lon:-13.25624,a:'Hill Station',d:'Hilltop hotel at Hill Station with views over the city.'},
+ {id:'swiss',f:'swiss',name:'The Swiss Hotel',t:'event',lat:8.46184,lon:-13.26926,a:'Spur Road',d:'Hotel on Spur Road.'},
+ {id:'view',f:'view',name:'The View Hotel, Restaurant & Sky Lounge',t:'event',lat:8.49041,lon:-13.23532,a:'Wallace Johnson Street',d:'Hotel on Wallace Johnson Street in central Freetown with a restaurant and rooftop sky lounge.'},
+ {id:'hello',f:'hello',name:'Hello Sierra Leone Creative Tourism Hub',t:'event',lat:8.47999,lon:-13.23619,a:'Pademba Road',d:'Creative tourism hub on Pademba Road for Sierra Leonean arts, crafts and culture.'},
  {id:'cotton',name:'Cotton Tree site',t:'landmark',lat:8.48725,lon:-13.23567,d:'The heart of the city. The centuries-old Cotton Tree, Freetown\'s symbol, fell in a storm in May 2023; its roundabout remains the city\'s best-known meeting point.'},
  {id:'state',name:'State House',t:'landmark',lat:8.48652,lon:-13.23414,d:'Seat of the President, on the slope just south of the Cotton Tree.'},
  {id:'parliament',name:'Parliament',t:'landmark',lat:8.48058,lon:-13.23301,d:'The Parliament of Sierra Leone, on Tower Hill overlooking the city centre.'},
@@ -147,14 +161,21 @@ const PLACES=[
  {id:'quay',name:'Queen Elizabeth II Quay',t:'transport',lat:8.49250,lon:-13.21263,v:'quay',d:'Freetown\'s deep-water port at Cline Town, where container ships load and unload.'},
  {id:'kissyferry',name:'Kissy Ferry Terminal',t:'transport',lat:8.48516,lon:-13.20284,d:'Car and passenger ferry across the Sierra Leone River estuary to Tagrin, for Lungi International Airport.'},
  {id:'seacoach',name:'Aberdeen water-taxi jetty',t:'transport',lat:8.49315,lon:-13.27406,d:'Jetty by Aberdeen Bridge; fast boats cross the estuary to Lungi for the airport.'},
+ {id:'theplace',f:'theplace',r:1,name:'The Place Resort',t:'event',lat:8.30990,lon:-13.19381,a:'Tokeh Beach',d:'Beach resort on Tokeh Beach, about 20 km south of central Freetown.'},
+ {id:'island',f:'island',r:1,name:'Island Resort',t:'event',lat:8.39747,lon:-13.26805,a:'Lakka Beach',d:'Resort on Lakka Beach.'},
+ {id:'oceanview',f:'oceanview',r:1,name:'OceanView Country Club & Resort',t:'event',lat:8.35000,lon:-13.23450,a:'Sussex',ap:1,d:'Country club and resort at Sussex.'},
+ {id:'francos',f:'francos',r:1,name:'Franco\'s Resort',t:'event',lat:8.34734,lon:-13.23197,a:'Sussex',d:'Beach resort at Sussex.'},
+ {id:'kent',f:'kent',r:1,name:'Kent boat departure',t:'transport',lat:8.17531,lon:-13.16278,a:'Kent',d:'Fishing village at the southern tip of the peninsula, where boats leave for the Banana Islands.'},
+ {id:'banana',f:'banana',r:1,name:'Banana Islands',t:'event',lat:8.13730,lon:-13.19240,a:'Dublin village, reached from Kent',d:'Small islands off Kent (Dublin, Ricketts and Mes-Meheux) reached by boat; known for beaches, snorkelling and historic ruins.'},
 ];
-const TAGS=[['Aberdeen',8.4955,-13.2867],['Lumley',8.4560,-13.2714],['Wilberforce',8.4754,-13.2636],['Hill Station',8.4594,-13.2539],['Congo Town',8.4842,-13.2571],['Murray Town',8.4916,-13.2653],['Kingtom',8.4874,-13.2449],['Brookfields',8.4778,-13.2461],['Tower Hill',8.4851,-13.2324],['Mount Aureol',8.4781,-13.2205],['Cline Town',8.4882,-13.2091],['Kissy',8.4686,-13.1893],['Wellington',8.4476,-13.1706],['New England',8.4676,-13.2366],['Goderich',8.4330,-13.2889],['Regent',8.4355,-13.2185],['Western Area Peninsula National Park',8.4170,-13.2450]];
+const TAGS=[['Lakka',8.3981,-13.2656],['Hamilton',8.3827,-13.2595],['Sussex',8.3500,-13.2300],['Tokeh',8.3085,-13.1880],['York',8.2857,-13.1789],['Bureh Town',8.2062,-13.1572],['Kent',8.1738,-13.1570],['Dublin',8.1300,-13.2000],['Ricketts',8.1009,-13.2362],['Hastings',8.3873,-13.1387],['Aberdeen',8.4955,-13.2867],['Lumley',8.4560,-13.2714],['Wilberforce',8.4754,-13.2636],['Hill Station',8.4594,-13.2539],['Congo Town',8.4842,-13.2571],['Murray Town',8.4916,-13.2653],['Kingtom',8.4874,-13.2449],['Brookfields',8.4778,-13.2461],['Tower Hill',8.4851,-13.2324],['Mount Aureol',8.4781,-13.2205],['Cline Town',8.4882,-13.2091],['Kissy',8.4686,-13.1893],['Wellington',8.4476,-13.1706],['New England',8.4676,-13.2366],['Goderich',8.4330,-13.2889],['Regent',8.4355,-13.2185],['Western Area Peninsula National Park',8.4170,-13.2450]];
 const WTAGS=[['Atlantic Ocean',8.445,-13.2975],['Sierra Leone River',8.5015,-13.2400],['Aberdeen Creek',8.4855,-13.2790]];
 // projection: metres from the Cotton Tree, x east, z south; 1 scene unit = 10 m
 const LAT0=8.48725,LON0=-13.23567,KX=111320*Math.cos(LAT0*Math.PI/180),KZ=110574,U=.1,EX=1.6;
 const mx=lon=>(lon-LON0)*KX,mz=lat=>-(lat-LAT0)*KZ;
-const META={x0:-7302.993,z0:-1962.6885,step:30,nx:503,nz:369};
-const FILES=[['height.txt',494952],['class.txt',247476],['buildings.txt',2558648],['roads.txt',348984],['trees.txt',481864],['venues.json',2589]];
+const GA={"x0": -7302.993009776922, "z0": -1962.6885000001398, "step": 30, "nx": 503, "nz": 369},GB={"x0": -8734.304771078007, "z0": -2515.5585000000297, "step": 60, "nx": 432, "nz": 784};for(const g of[GA,GB]){g.x1=g.x0+(g.nx-1)*g.step;g.z1=g.z0+(g.nz-1)*g.step}
+const CU=2;// building, road and tree coordinates are stored in 2 m units
+const FILES=[["heightA.txt", 494952], ["classA.txt", 247476], ["heightB.txt", 903168], ["classB.txt", 451584], ["buildings.txt", 3894368], ["roads.txt", 535424], ["trees.txt", 556000], ["venues.json", 2589], ["landmarks.json", 9388]];
 
 const map=document.getElementById('map'),lbar=document.getElementById('lbar');
 async function load(){const total=FILES.reduce((s,f)=>s+f[1],0);let got=0;const out={};
@@ -163,9 +184,11 @@ async function load(){const total=FILES.reduce((s,f)=>s+f[1],0);let got=0;const 
   const buf=new Uint8Array(len);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}
   if(n.endsWith('.txt')){const s=atob(new TextDecoder().decode(buf).trim());const b=new Uint8Array(s.length);for(let k=0;k<s.length;k++)b[k]=s.charCodeAt(k);out[n.replace('.txt','.bin')]=b.buffer}else out[n]=buf.buffer}));return out}
 
-let H,NX,NZ;
-function hAt(x,z){const fx=(x-META.x0)/META.step,fz=(z-META.z0)/META.step;let i=Math.floor(fx),j=Math.floor(fz);i=Math.max(0,Math.min(NX-2,i));j=Math.max(0,Math.min(NZ-2,j));const tx=Math.min(1,Math.max(0,fx-i)),tz=Math.min(1,Math.max(0,fz-j));const k=j*NX+i;
- return (H[k]*(1-tx)*(1-tz)+H[k+1]*tx*(1-tz)+H[k+NX]*(1-tx)*tz+H[k+NX+1]*tx*tz)/10}
+let H=null;
+function hG(g,x,z){const fx=(x-g.x0)/g.step,fz=(z-g.z0)/g.step;let i=Math.floor(fx),j=Math.floor(fz);i=Math.max(0,Math.min(g.nx-2,i));j=Math.max(0,Math.min(g.nz-2,j));const tx=Math.min(1,Math.max(0,fx-i)),tz=Math.min(1,Math.max(0,fz-j));const k=j*g.nx+i,h=g.H;
+ return (h[k]*(1-tx)*(1-tz)+h[k+1]*tx*(1-tz)+h[k+g.nx]*(1-tx)*tz+h[k+g.nx+1]*tx*tz)/10}
+const inA=(x,z)=>x>=GA.x0&&x<=GA.x1&&z>=GA.z0&&z<=GA.z1;
+function hAt(x,z){return hG(inA(x,z)?GA:GB,x,z)}
 const yAt=(x,z)=>Math.max(0,hAt(x,z))*EX*U;
 const hash=i=>{i=Math.imul(i^0x9e3779b9,0x85ebca6b);i^=i>>>13;i=Math.imul(i,0xc2b2ae35);return((i^i>>>16)>>>0)/4294967296};
 
@@ -183,23 +206,27 @@ const sun=new THREE.DirectionalLight(0xfff1dc,.6);sun.position.set(-400,600,250)
 const M={};const lam=c=>M[c]||(M[c]=new THREE.MeshLambertMaterial({color:c}));
 
 function build(D){
- H=new Int16Array(D['height.bin']);NX=META.nx;NZ=META.nz;const C=new Uint8Array(D['class.bin']);
- // terrain
- const PAL=[0xcdb98a,0xd6ccb8,0x2f7a37,0x6f9a4c,0x93bd63,0xc9b98f,0xa9c06a,0x5e8f6a,0xf0dca3,0x6cc85a,0x9fb08f,0xb7b4ad,0xd9cfbd];
- const n=NX*NZ,pos=new Float32Array(n*3),col=new Float32Array(n*3),c=new THREE.Color();
- for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const k=j*NX+i,x=META.x0+i*META.step,z=META.z0+j*META.step,h=H[k]/10;
-  pos[k*3]=x*U;pos[k*3+1]=(h>0?h*EX:h*3)*U;pos[k*3+2]=z*U;c.setHex(PAL[C[k]]);
-  if(C[k]===2||C[k]===3)c.offsetHSL(0,0,-Math.min(.08,h/6000));if(C[k]===1&&h>120)c.lerp(new THREE.Color(0x7fa05a),Math.min(.7,(h-120)/200));
-  c.offsetHSL(0,0,(hash(k)-.5)*.025);col[k*3]=c.r;col[k*3+1]=c.g;col[k*3+2]=c.b}
- const idx=new Uint32Array((NX-1)*(NZ-1)*6);let q=0;for(let j=0;j<NZ-1;j++)for(let i=0;i<NX-1;i++){const a=j*NX+i;idx.set([a,a+NX,a+1,a+1,a+NX,a+NX+1],q);q+=6}
- const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.BufferAttribute(pos,3));tg.setAttribute('color',new THREE.BufferAttribute(col,3));tg.setIndex(new THREE.BufferAttribute(idx,1));tg.computeVertexNormals();
- scene.add(new THREE.Mesh(tg,new THREE.MeshLambertMaterial({vertexColors:true})));
- const sea=new THREE.Mesh(new THREE.PlaneGeometry(6000,5000),new THREE.MeshLambertMaterial({color:0x3496d4}));sea.rotation.x=-Math.PI/2;sea.position.set(0,.05,350);scene.add(sea);
+ GA.H=new Int16Array(D['heightA.bin']);GA.C=new Uint8Array(D['classA.bin']);GB.H=new Int16Array(D['heightB.bin']);GB.C=new Uint8Array(D['classB.bin']);H=1;
+ // terrain: detailed city grid A on top of the peninsula grid B (B leaves out the cells A covers)
+ const PAL=[0xcdb98a,0xd6ccb8,0x2f7a37,0x6f9a4c,0x93bd63,0xc9b98f,0xa9c06a,0x5e8f6a,0xf0dca3,0x6cc85a,0x9fb08f,0xb7b4ad,0xd9cfbd];const c=new THREE.Color(),hill=new THREE.Color(0x7fa05a);
+ for(const g of[GA,GB]){const NX=g.nx,NZ=g.nz,n=NX*NZ,pos=new Float32Array(n*3),col=new Float32Array(n*3),isB=g===GB;
+  for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const k=j*NX+i,x=g.x0+i*g.step,z=g.z0+j*g.step,h=g.H[k]/10,cl=g.C[k];
+   pos[k*3]=x*U;pos[k*3+1]=(h>0?h*EX:h*3)*U-(isB&&inA(x,z)?.4:0);pos[k*3+2]=z*U;c.setHex(PAL[cl]);
+   if(cl===2||cl===3)c.offsetHSL(0,0,-Math.min(.08,h/6000));if(cl===1&&h>120)c.lerp(hill,Math.min(.7,(h-120)/200));
+   c.offsetHSL(0,0,(hash(k)-.5)*.025);col[k*3]=c.r;col[k*3+1]=c.g;col[k*3+2]=c.b}
+  const idx=[];for(let j=0;j<NZ-1;j++)for(let i=0;i<NX-1;i++){if(isB){const x=g.x0+i*g.step,z=g.z0+j*g.step;if(inA(x,z)&&inA(x+g.step,z+g.step))continue}const a=j*NX+i;idx.push(a,a+NX,a+1,a+1,a+NX,a+NX+1)}
+  const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.BufferAttribute(pos,3));tg.setAttribute('color',new THREE.BufferAttribute(col,3));tg.setIndex(new THREE.BufferAttribute(new Uint32Array(idx),1));tg.computeVertexNormals();
+  scene.add(new THREE.Mesh(tg,new THREE.MeshLambertMaterial({vertexColors:true})))}
+ const sea=new THREE.Mesh(new THREE.PlaneGeometry(9000,10000),new THREE.MeshLambertMaterial({color:0x3496d4}));sea.rotation.x=-Math.PI/2;sea.position.set(400,.05,2100);scene.add(sea);
+ // landmark models (landmarks.js), sized from the median generic building in the OSM layer
+ const B=new DataView(D['buildings.bin']);const NB=B.byteLength/8;
+ const icon=(()=>{const l=[],h=[];for(let i=0;i<NB;i+=5){l.push(Math.max(B.getUint8(i*8+4),B.getUint8(i*8+5))/2);h.push(B.getUint8(i*8+7)/2)}const med=a=>a.sort((x,y)=>x-y)[a.length>>1];return{l:med(l),h:med(h)}})();
+ LM=Landmarks.build({scene,places:PLACES,data:JSON.parse(new TextDecoder().decode(D['landmarks.json'])),yAt,U,EX,icon});window.FT={LM,select:(id,f)=>select(id,f),st,cam};
 
  // roads
  const R=new Int16Array(D['roads.bin']);const RW=[13,11,9,8,5.5,4],RC=[0xf4efe4,0x5a5f66,0x5a5f66,0x666b72,0x777b80,0x8a8d90];
  const rv=[],rc=[],ri=[];const cars=[];let o=0;
- while(o<R.length){const cl=R[o],len=R[o+1];o+=2;const raw=[];for(let k=0;k<len;k++)raw.push([R[o+2*k],R[o+2*k+1]]);o+=len*2;
+ while(o<R.length){const cl=R[o],len=R[o+1];o+=2;const raw=[];for(let k=0;k<len;k++)raw.push([R[o+2*k]*CU,R[o+2*k+1]*CU]);o+=len*2;
   const pts=[raw[0]];for(let k=1;k<raw.length;k++){const[a,b]=raw[k-1],[e,f]=raw[k];const s=Math.ceil(Math.hypot(e-a,f-b)/20);for(let t=1;t<=s;t++)pts.push([a+(e-a)*t/s,b+(f-b)*t/s])}
   const base=rv.length/3,w=RW[cl]/2;c.setHex(RC[cl]);
   pts.forEach((p,k)=>{const nx=pts[Math.min(k+1,pts.length-1)],pv=pts[Math.max(k-1,0)];const dx=nx[0]-pv[0],dz=nx[1]-pv[1],L=Math.hypot(dx,dz)||1;const ox=-dz/L*w,oz=dx/L*w;
@@ -211,17 +238,17 @@ function build(D){
  const roads=new THREE.Mesh(rg,new THREE.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));scene.add(roads);
 
  // buildings: walls + hip roofs (houses) + flat roofs (taller blocks)
- const B=new DataView(D['buildings.bin']);const NB=B.byteLength/8;
+
  const wallG=new THREE.BoxGeometry(1,1,1).translate(0,.5,0);wallG.setIndex(Array.from(wallG.index.array).filter((_,k)=>k<12||k>=24));
  const hipG=new THREE.ConeGeometry(Math.SQRT1_2,.35,4,1,true).rotateY(Math.PI/4).translate(0,1.175,0);
  const flatG=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2).translate(0,1,0);
- const keep=[];let nh=0;for(let i=0;i<NB;i++){const h=B.getUint8(i*8+7);if(LITE&&h<=16&&B.getUint8(i*8+4)*B.getUint8(i*8+5)<200)continue;keep.push(i);if(h<=16)nh++}
+ const keep=[];let nh=0;for(let i=0;i<NB;i++){const h=B.getUint8(i*8+7);if(LM.covers(B.getInt16(i*8,true)*CU,B.getInt16(i*8+2,true)*CU))continue;if(LITE&&h<=16&&B.getUint8(i*8+4)*B.getUint8(i*8+5)<200)continue;keep.push(i);if(h<=16)nh++}
  const white=()=>new THREE.MeshLambertMaterial({color:0xffffff});
  const walls=new THREE.InstancedMesh(wallG,white(),keep.length),hips=new THREE.InstancedMesh(hipG,white(),nh),flats=new THREE.InstancedMesh(flatG,white(),keep.length-nh);
  const WC=[0xf3eee4,0xe9dcc3,0xd9e4ec,0xf1d6b8,0xe7c9c1,0xdfe8d2,0xf6f1d0,0xcfd6dd,0xe8e2d6],HC=[0x9a5534,0xa86a43,0x8f8a84,0xa9adb1,0x7d4a33,0xb7793f,0x9c9fa3],FC=[0xc9c6c0,0xdedbd5,0xb9b6b0,0xe8e6e1];
  const wa=walls.instanceMatrix.array,ha=hips.instanceMatrix.array,fa=flats.instanceMatrix.array;let ih=0,iff=0;
  const put=(arr,k,cs,sn,sx,sy,sz,x,y,z)=>{const o=k*16;arr[o]=cs*sx;arr[o+1]=0;arr[o+2]=-sn*sx;arr[o+3]=0;arr[o+4]=0;arr[o+5]=sy;arr[o+6]=0;arr[o+7]=0;arr[o+8]=sn*sz;arr[o+9]=0;arr[o+10]=cs*sz;arr[o+11]=0;arr[o+12]=x;arr[o+13]=y;arr[o+14]=z;arr[o+15]=1};
- keep.forEach((i,iw)=>{const x=B.getInt16(i*8,true),z=B.getInt16(i*8+2,true),w=B.getUint8(i*8+4)/2,d=B.getUint8(i*8+5)/2,a=-B.getUint8(i*8+6)/255*Math.PI,hm=B.getUint8(i*8+7)/2;
+ keep.forEach((i,iw)=>{const x=B.getInt16(i*8,true)*CU,z=B.getInt16(i*8+2,true)*CU,w=B.getUint8(i*8+4)/2,d=B.getUint8(i*8+5)/2,a=-B.getUint8(i*8+6)/255*Math.PI,hm=B.getUint8(i*8+7)/2;
   const cs=Math.cos(a),sn=Math.sin(a),y=yAt(x,z)-.4,sy=hm*EX*U+.4,r=hash(i);
   put(wa,iw,cs,sn,w*U,sy,d*U,x*U,y,z*U);c.setHex(WC[Math.floor(r*WC.length)]);walls.setColorAt(iw,c);
   if(hm<=8){put(ha,ih,cs,sn,w*U,sy,d*U,x*U,y,z*U);c.setHex(HC[Math.floor(hash(i+7)*HC.length)]);hips.setColorAt(ih++,c)}
@@ -229,10 +256,10 @@ function build(D){
  for(const m of[walls,hips,flats])m.frustumCulled=false;scene.add(walls,hips,flats);
 
  // trees: mapped trees + forest cover
- const T=new Int16Array(D['trees.bin']);const tp=[];for(let k=0;k<T.length;k+=LITE?4:2)tp.push([T[k],T[k+1],.7]);
- for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const k=j*NX+i,cl=C[k],p=cl===2?.9:cl===7?.6:cl===3?.35:cl===9?.08:0;if(p&&hash(k*3+1)<p*(LITE?.5:1))tp.push([META.x0+(i+hash(k)-.5)*META.step,META.z0+(j+hash(k+9)-.5)*META.step,cl===2?1.5:1])}
+ const T=new Int16Array(D['trees.bin']);const tp=[];for(let k=0;k<T.length;k+=LITE?4:2)tp.push([T[k]*CU,T[k+1]*CU,.7]);
+ for(const g of[GA,GB])for(let j=0;j<g.nz;j++)for(let i=0;i<g.nx;i++){const k=j*g.nx+i,cl=g.C[k],p=cl===2?.9:cl===7?.6:cl===3?.35:cl===9?.08:0;if(!p)continue;const isB=g===GB;if(isB&&inA(g.x0+i*g.step,g.z0+j*g.step))continue;if(hash(k*3+1+(isB?7e5:0))<p*(LITE?.5:1)*(isB?.55:1))tp.push([g.x0+(i+hash(k)-.5)*g.step,g.z0+(j+hash(k+9)-.5)*g.step,(cl===2?1.5:1)*(isB?1.5:1)])}
+ for(let k=tp.length-1;k>=0;k--)if(LM.covers(tp[k][0],tp[k][1]))tp.splice(k,1);
  const tg2=new THREE.ConeGeometry(.5,1.3,5,1,true).translate(0,.65,0);const trees=new THREE.InstancedMesh(tg2,white(),tp.length);const ta=trees.instanceMatrix.array;
- for(let k=tp.length-1;k>=0;k--)if(Math.hypot(tp[k][0]+1468.5,tp[k][1]-845.5)<125)tp.splice(k,1);
  tp.forEach((t,k)=>{const s=(6+hash(k+3)*6)*t[2]*U;put(ta,k,1,0,s*1.6,s*2.2,s*1.6,t[0]*U,yAt(t[0],t[1])-.1,t[1]*U);c.setHSL(.29+hash(k)*.06,.5,.2+hash(k+5)*.12);trees.setColorAt(k,c)});trees.frustumCulled=false;scene.add(trees);
 
  // venue outlines (real polygons) draped on terrain
@@ -242,14 +269,8 @@ function build(D){
  const og=new THREE.BufferGeometry();og.setAttribute('position',new THREE.Float32BufferAttribute(ov,3));og.setIndex(oi);
  scene.add(new THREE.Mesh(og,new THREE.MeshBasicMaterial({color:0xff5a3c,transparent:true,opacity:.75,side:THREE.DoubleSide,depthWrite:false})));
 
- // stadium bowl (real centre, size and orientation of the stadium outline)
- {const sx=-1468.5,sz=845.5,g=new THREE.Group();g.position.set(sx*U,yAt(sx,sz),sz*U);g.rotation.y=-82.8*Math.PI/180;
-  const prof=[[.66,.15],[.7,.3],[.98,1],[1.04,1],[1.06,0]].map(([r,y])=>new THREE.Vector2(r,y));
-  const ring=new THREE.Mesh(new THREE.LatheGeometry(prof,48),new THREE.MeshLambertMaterial({color:0xb9bec4,side:THREE.DoubleSide}));ring.scale.set(11.6,3,8.1);g.add(ring);
-  const pitch=new THREE.Mesh(new THREE.CircleGeometry(1,48).rotateX(-Math.PI/2),lam(0x3fae4a));pitch.scale.set(11.6*.7,1,8.1*.7);pitch.position.y=.5;g.add(pitch);
-  const line=new THREE.Mesh(new THREE.PlaneGeometry(.08,1).rotateX(-Math.PI/2),lam(0xffffff));line.scale.set(1,1,8.1*1.3);line.position.y=.52;g.add(line);scene.add(g)}
- // lighthouse
- {const x=mx(-13.2963),z=mz(8.4986),g=new THREE.Group();g.position.set(x*U,yAt(x,z),z*U);const t=new THREE.Mesh(new THREE.CylinderGeometry(.5,.8,4.5,12),lam(0xffffff));t.position.y=2.25;g.add(t);const r=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,1,12),lam(0xd62828));r.position.y=5;g.add(r);scene.add(g)}
+
+
 
  // moving things
  const CC=[0xd62828,0xffffff,0xffb703,0x0072c6,0x222222,0xf4f4f4];const carG=new THREE.BoxGeometry(.45,.2,.2);
@@ -257,11 +278,11 @@ function build(D){
  const boat=(c,big)=>{const g=new THREE.Group();const h=new THREE.Mesh(new THREE.BoxGeometry(big?6:2.4,big?1.2:.6,big?2:1),lam(c));g.add(h);if(big){const s=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.2,1.6),lam(0xffffff));s.position.set(-1.2,1,0);g.add(s)}scene.add(g);return g};
  const lane=(a,b,big,c,sp)=>boats.push({g:boat(c,big),a:[mx(a[1])*U,mz(a[0])*U],b:[mx(b[1])*U,mz(b[0])*U],sp,t:hash(boats.length)});
  lane([8.4865,-13.2030],[8.5150,-13.1880],true,0xf4f4f4,.00006);lane([8.4945,-13.2760],[8.5150,-13.2700],false,0xffb703,.00016);
- lane([8.4945,-13.2120],[8.5120,-13.2300],true,0x23395b,.00003);
+ lane([8.4945,-13.2120],[8.5120,-13.2300],true,0x23395b,.00003);lane([8.1700,-13.1700],[8.1420,-13.1880],false,0xd62828,.00008);lane([8.1680,-13.1720],[8.1360,-13.2000],false,0x1eb53a,.00006);
  [[8.470,-13.2950],[8.455,-13.2930],[8.4985,-13.2500],[8.500,-13.2200],[8.4950,-13.1950]].forEach((p,k)=>lane(p,[p[0]+.004,p[1]-.003],false,[0xd62828,0x1eb53a,0x0072c6,0xffb703,0xffffff][k],.00012));
- for(let k=0;k<12;k++){const g=new THREE.Group();for(let s=0;s<4;s++){const m=new THREE.Mesh(new THREE.SphereGeometry(10+hash(k*5+s)*8,10,8),new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.9}));m.position.set(s*12-18,hash(k+s)*5,(hash(k*7+s)-.5)*12);g.add(m)}g.position.set(-800+hash(k*13)*1600,170+hash(k)*30,-250+hash(k*3)*1100);scene.add(g);clouds.push(g)}
+ for(let k=0;k<22;k++){const g=new THREE.Group();for(let s=0;s<4;s++){const m=new THREE.Mesh(new THREE.SphereGeometry(10+hash(k*5+s)*8,10,8),new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.9}));m.position.set(s*12-18,hash(k+s)*5,(hash(k*7+s)-.5)*12);g.add(m)}g.position.set(-850+hash(k*13)*2500,170+hash(k)*30,-250+hash(k*3)*4600);scene.add(g);clouds.push(g)}
 }
-const movers=[],boats=[],clouds=[];
+const movers=[],boats=[],clouds=[];let LM=null;
 
 // ---- labels
 const labels=document.getElementById('labels');
@@ -275,8 +296,8 @@ const tags=[...TAGS.map(t=>[...t,'']),...WTAGS.map(t=>[...t,'w'])].map(([t,lat,l
 const NARROW=map.clientWidth<map.clientHeight*1.1;const st={tx:NARROW?-90:-215,tz:NARROW?230:150,th:-0.3,ph:0.9,zm:NARROW?.6:1};const HOME={...st};let anim=null;
 function resize(){const w=map.clientWidth,h=map.clientHeight;renderer.setSize(w,h,false);const a=w/h;cam.left=-VIEW*a/2;cam.right=VIEW*a/2;cam.top=VIEW/2;cam.bottom=-VIEW/2;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(map);resize();
-let cy=0;function place(){const r=2500;if(H)cy+=(yAt(st.tx/U,st.tz/U)-cy)*.15;cam.position.set(st.tx+r*Math.sin(st.ph)*Math.sin(st.th),cy+r*Math.cos(st.ph),st.tz+r*Math.sin(st.ph)*Math.cos(st.th));cam.zoom=st.zm;cam.lookAt(st.tx,cy,st.tz);cam.updateProjectionMatrix()}
-const clampSt=()=>{st.zm=Math.min(40,Math.max(.45,st.zm));st.ph=Math.min(1.3,Math.max(.3,st.ph));st.tx=Math.min(780,Math.max(-730,st.tx));st.tz=Math.min(910,Math.max(-200,st.tz))};
+let cy=0,cyT=performance.now();function place(){const r=2500,now=performance.now();if(H){const g=yAt(st.tx/U,st.tz/U);cy=anim?g:cy+(g-cy)*Math.min(1,(now-cyT)/110)}cyT=now;cam.position.set(st.tx+r*Math.sin(st.ph)*Math.sin(st.th),cy+r*Math.cos(st.ph),st.tz+r*Math.sin(st.ph)*Math.cos(st.th));cam.zoom=st.zm;cam.lookAt(st.tx,cy,st.tz);cam.updateProjectionMatrix()}
+const clampSt=()=>{st.zm=Math.min(40,Math.max(.2,st.zm));st.ph=Math.min(1.3,Math.max(.3,st.ph));st.tx=Math.min(1700,Math.max(-870,st.tx));st.tz=Math.min(4440,Math.max(-250,st.tz))};
 function pan(dx,dy){const u=VIEW/(st.zm*map.clientHeight);const c=Math.cos(st.th),s=Math.sin(st.th);const gx=-dx*u,gy=-dy*u/Math.cos(st.ph);st.tx+=gx*c+gy*s;st.tz+=-gx*s+gy*c;clampSt()}
 function flyTo(o,ms=1000){const a={...st};const t0=performance.now();if(matchMedia('(prefers-reduced-motion: reduce)').matches)ms=1;
  const za=Math.log(a.zm),zb=o.zm?Math.log(o.zm):za;anim=now=>{let k=Math.min(1,(now-t0)/ms);k=k<.5?2*k*k:1-(-2*k+2)**2/2;for(const key in o)if(key!=='zm')st[key]=a[key]+(o[key]-a[key])*k;st.zm=Math.exp(za+(zb-za)*k);if(k>=1)anim=null}}
@@ -288,30 +309,36 @@ map.addEventListener('pointermove',e=>{const q=P.get(e.pointerId);if(!q)return;
  else{q.x=e.clientX;q.y=e.clientY;const[a,b]=[...P.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2,an=Math.atan2(b.y-a.y,b.x-a.x);
   if(last){st.zm*=d/last.d;pan(cx-last.cx,cy-last.cy);st.th+=an-last.an;clampSt()}last={d,cx,cy,an}}});
 const up=e=>{P.delete(e.pointerId);last=null;if(!P.size)map.classList.remove('drag')};
-map.addEventListener('pointerup',up);map.addEventListener('pointercancel',up);
+map.addEventListener('pointerup',up);
+let tap=null;map.addEventListener('pointerdown',e=>{tap=P.size===1?{x:e.clientX,y:e.clientY,t:performance.now()}:null});
+const ndc=e=>{const r=renderer.domElement.getBoundingClientRect();return new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1)};
+map.addEventListener('pointerup',e=>{if(!tap||!LM)return;const d=Math.hypot(e.clientX-tap.x,e.clientY-tap.y),t=performance.now()-tap.t;tap=null;if(d>6||t>600)return;
+ const id=LM.pick(ndc(e),cam);if(id){select(id,true);const b=list.querySelector(`.item[data-id="${id}"]`);if(b)b.scrollIntoView({block:'nearest',behavior:'smooth'})}});
+map.addEventListener('pointermove',e=>{if(!LM||P.size||e.pointerType!=='mouse')return;map.style.cursor=LM.pick(ndc(e),cam)?'pointer':''});map.addEventListener('pointercancel',up);
 map.addEventListener('wheel',e=>{e.preventDefault();anim=null;st.zm*=Math.exp(-e.deltaY*.0015);clampSt()},{passive:false});
 const btn=(id,f)=>document.getElementById(id).addEventListener('click',f);
-btn('zin',()=>flyTo({zm:Math.min(40,st.zm*1.6)},300));btn('zout',()=>flyTo({zm:Math.max(.45,st.zm/1.6)},300));
+btn('zin',()=>flyTo({zm:Math.min(40,st.zm*1.6)},300));btn('zout',()=>flyTo({zm:Math.max(.2,st.zm/1.6)},300));
 btn('rl',()=>flyTo({th:st.th+Math.PI/4},400));btn('rr',()=>flyTo({th:st.th-Math.PI/4},400));btn('home',()=>{flyTo(HOME);select(null)});
 
 // ---- panel
 let filter='all',cur=null;
 const card=document.getElementById('card'),list=document.getElementById('list');
-const show=p=>filter==='all'||p.t===filter;
-function renderList(){list.innerHTML='';PLACES.filter(show).forEach(p=>{const li=document.createElement('li');const b=document.createElement('button');b.className='item';b.style.setProperty('--c',COL[p.t]);
+const show=p=>filter==='all'||(filter==='pen'?!!p.r:p.t===filter);
+function renderList(){list.innerHTML='';PLACES.filter(show).forEach(p=>{const li=document.createElement('li');const b=document.createElement('button');b.className='item'+(p.id===cur?' on':'');b.dataset.id=p.id;b.style.setProperty('--c',COL[p.t]);
  b.innerHTML='<i class="dot"></i><div><strong></strong><small></small></div>'+(p.ev?'<em></em>':'');b.querySelector('strong').textContent=p.name;b.querySelector('small').textContent=KIND[p.t];if(p.ev)b.querySelector('em').textContent=p.ev.length+' events';
  b.addEventListener('click',()=>select(p.id,true));li.append(b);list.append(li)})}
 const fmt=(v,a,b)=>Math.abs(v).toFixed(4)+'°'+(v<0?b:a);
 function renderCard(){const p=PLACES.find(q=>q.id===cur);
  if(!p){const n=PLACES.filter(q=>q.ev).length,e=PLACES.reduce((s,q)=>s+(q.ev?q.ev.length:0),0);
-  card.innerHTML=`<div class="kind">Freetown, Sierra Leone</div><h2>${n} event venues, ${e} things on</h2><p>Every pin sits on its real location. Tap one, or a place below, to fly there. Coral outlines trace the real grounds of the stadium, golf course, beach and parks.</p>`;return}
- card.innerHTML='<div class="kind"></div><h2></h2><p></p><div class="geo"></div>';card.querySelector('.kind').textContent=KIND[p.t];card.querySelector('h2').textContent=p.name;card.querySelector('p').textContent=p.d;
+  card.innerHTML=`<div class="kind">Freetown, Sierra Leone</div><h2>${n} event venues, ${e} things on</h2><p>Each place has its own 3D model, placed on its OpenStreetMap location where OSM has one. Tap a model, a pin or a place below to fly there. Coral outlines trace the real grounds of the stadium, golf course, beach and parks.</p>`;return}
+ card.innerHTML='<div class="kind"></div><h2></h2><p></p><div class="geo"></div>';card.querySelector('.kind').textContent=KIND[p.t];card.querySelector('h2').textContent=p.name;card.querySelector('p').textContent=p.d;if(p.a){const a=document.createElement('div');a.className='geo';a.textContent='📍 '+p.a;card.querySelector('p').after(a)}
  card.querySelector('.geo').textContent=fmt(p.lat,'N','S')+', '+fmt(p.lon,'E','W')+(H?' · '+Math.round(Math.max(0,hAt(p.x,p.z)))+' m above sea':'');
  if(p.ev){const ul=document.createElement('ul');ul.className='evs';p.ev.forEach(([w,t])=>{const li=document.createElement('li');const b=document.createElement('b'),s=document.createElement('span');b.textContent=w;s.textContent=t;li.append(b,s);ul.append(li)});card.append(ul);
-  const n=document.createElement('div');n.className='note';n.textContent='Sample listings for illustration. Check dates and times locally before you go.';card.append(n)}}
-function select(id,fly){cur=id;pins.forEach((b,i)=>b.classList.toggle('on',PLACES[i].id===id));renderCard();
- const p=PLACES.find(q=>q.id===id);if(p&&fly){flyTo({tx:p.x*U,tz:p.z*U,zm:Math.max(st.zm,11)});if(innerWidth<=860)card.scrollIntoView({behavior:'smooth',block:'nearest'})}}
-document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{filter=c.dataset.f;document.querySelectorAll('.chip').forEach(d=>d.setAttribute('aria-pressed',d===c));renderList()}));
+  const n=document.createElement('div');n.className='note';n.textContent='Sample listings for illustration. Check dates and times locally before you go.';card.append(n)}
+ const it=LM&&LM.items.find(q=>q.p===p);if(it){const s=document.createElement('div');s.className='note';s.textContent=it.confirmed?'Location: '+it.src.replace(/ \(Overture [^)]*\)/,'')+', OpenStreetMap.':'Location not yet confirmed in OpenStreetMap: the marker is unchanged and the model sits on it.';card.append(s)}}
+function select(id,fly){cur=id;pins.forEach((b,i)=>b.classList.toggle('on',PLACES[i].id===id));list.querySelectorAll('.item').forEach(b=>b.classList.toggle('on',b.dataset.id===id));renderCard();
+ const p=PLACES.find(q=>q.id===id);if(p&&fly){const it=LM&&LM.items.find(q=>q.p===p);flyTo({tx:p.x*U,tz:p.z*U,zm:it?Math.min(30,Math.max(5,900/(1.4*Math.max(...it.ext)))):Math.max(st.zm,11)});if(innerWidth<=860)card.scrollIntoView({behavior:'smooth',block:'nearest'})}}
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{filter=c.dataset.f;document.querySelectorAll('.chip').forEach(d=>d.setAttribute('aria-pressed',d===c));renderList();if(filter==='pen')flyTo({tx:120,tz:2250,zm:NARROW?.2:.26,th:-0.3,ph:0.9},1400)}));
 renderList();renderCard();
 
 // ---- loop
@@ -322,9 +349,9 @@ function frame(now){const dt=Math.min(50,now-prev)/16.7;prev=now;if(anim)anim(no
   c.m.position.set((x-Math.sin(ang)*o)*U,yAt(x,z)+.35,(z+Math.cos(ang)*o)*U);c.m.rotation.y=-ang});
   boats.forEach(b=>{b.t+=b.sp*dt*16.7;const k=(Math.sin(b.t*Math.PI*2)+1)/2;b.g.position.set(b.a[0]+(b.b[0]-b.a[0])*k,.3,b.a[1]+(b.b[1]-b.a[1])*k);b.g.rotation.y=-Math.atan2(b.b[1]-b.a[1],b.b[0]-b.a[0])});
   clouds.forEach(c=>{c.position.x+=.12*dt;if(c.position.x>900)c.position.x=-900})}
- renderer.render(scene,cam);
+ if(LM)LM.update(show,st.zm);renderer.render(scene,cam);
  const w=map.clientWidth,h=map.clientHeight,taken=[];
- const scr=PLACES.map((p,i)=>{v.set(p.x*U,H?yAt(p.x,p.z)+2:0,p.z*U).project(cam);return{i,x:(v.x+1)/2*w,y:(1-v.y)/2*h,pr:(p.id===cur?100:0)+(p.ev?10:0)}}).sort((a,b)=>b.pr-a.pr||a.y-b.y);
+ const scr=PLACES.map((p,i)=>{v.set(p.x*U,H?Math.max(p.top||0,yAt(p.x,p.z))+1:0,p.z*U).project(cam);return{i,x:(v.x+1)/2*w,y:(1-v.y)/2*h-(p.lift||0)*38,pr:(p.id===cur?100:0)+(p.ev?10:0)}}).sort((a,b)=>b.pr-a.pr||a.y-b.y);
  pins.forEach((b,i)=>b.style.display=show(PLACES[i])?'':'none');
  scr.forEach(s=>{const p=PLACES[s.i],b=pins[s.i];if(!show(p))return;if(!b._w&&!b.classList.contains('mini'))b._w=b.firstChild.offsetWidth;const bw=b._w||120;const r={l:s.x-bw/2-4,r:s.x+bw/2+4,t:s.y-44,b:s.y-16};
   const hh=hit(r,taken);b.classList.toggle('mini',hh&&p.id!==cur);if(!hh)taken.push(r);
