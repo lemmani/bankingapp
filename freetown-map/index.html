@@ -120,7 +120,7 @@ h1{font-size:26px;line-height:1.1;margin:0 0 4px;font-weight:800;text-wrap:balan
   <div class="src">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> via <a href="https://overturemaps.org">Overture Maps</a>. Elevation: AWS Terrain Tiles. Heights exaggerated 1.6×; building heights estimated where unmapped.</div>
  </aside>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="lib/three.min.js"></script>
 <script>
 {
 const COL={event:'#ff5a3c',landmark:'#0072c6',transport:'#6b4bbd'};
@@ -169,8 +169,13 @@ function hAt(x,z){const fx=(x-META.x0)/META.step,fz=(z-META.z0)/META.step;let i=
 const yAt=(x,z)=>Math.max(0,hAt(x,z))*EX*U;
 const hash=i=>{i=Math.imul(i^0x9e3779b9,0x85ebca6b);i^=i>>>13;i=Math.imul(i,0xc2b2ae35);return((i^i>>>16)>>>0)/4294967296};
 
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(2,devicePixelRatio));map.prepend(renderer.domElement);
+// phones and low-memory devices get a lighter city: fewer small houses and trees, lower pixel ratio
+const LITE=matchMedia('(pointer: coarse)').matches||innerWidth<700||(navigator.deviceMemory||8)<=4;
+const fail=msg=>{const l=document.getElementById('loading');if(l){document.getElementById('lmsg').textContent=msg;l.querySelector('.bar').style.display='none'}};
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:!LITE,alpha:true,powerPreference:'default'})}catch(e){fail('This device or browser has 3D graphics (WebGL) turned off, so the map cannot be drawn.');throw e}
+renderer.setPixelRatio(Math.min(LITE?1.5:2,devicePixelRatio));map.prepend(renderer.domElement);
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();const l=document.createElement('div');l.id='loading';l.innerHTML='<div id="lmsg"></div><div class="bar"></div>';map.append(l);fail('The 3D map ran out of graphics memory on this device. Reload the page to try again.')});
 const scene=new THREE.Scene();
 const VIEW=900;const cam=new THREE.OrthographicCamera(-1,1,1,-1,-4000,8000);
 scene.add(new THREE.HemisphereLight(0xffffff,0x6d7f66,.58));
@@ -210,24 +215,25 @@ function build(D){
  const wallG=new THREE.BoxGeometry(1,1,1).translate(0,.5,0);wallG.setIndex(Array.from(wallG.index.array).filter((_,k)=>k<12||k>=24));
  const hipG=new THREE.ConeGeometry(Math.SQRT1_2,.35,4,1,true).rotateY(Math.PI/4).translate(0,1.175,0);
  const flatG=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2).translate(0,1,0);
- let nh=0;for(let i=0;i<NB;i++)if(B.getUint8(i*8+7)<=16)nh++;
+ const keep=[];let nh=0;for(let i=0;i<NB;i++){const h=B.getUint8(i*8+7);if(LITE&&h<=16&&B.getUint8(i*8+4)*B.getUint8(i*8+5)<200)continue;keep.push(i);if(h<=16)nh++}
  const white=()=>new THREE.MeshLambertMaterial({color:0xffffff});
- const walls=new THREE.InstancedMesh(wallG,white(),NB),hips=new THREE.InstancedMesh(hipG,white(),nh),flats=new THREE.InstancedMesh(flatG,white(),NB-nh);
+ const walls=new THREE.InstancedMesh(wallG,white(),keep.length),hips=new THREE.InstancedMesh(hipG,white(),nh),flats=new THREE.InstancedMesh(flatG,white(),keep.length-nh);
  const WC=[0xf3eee4,0xe9dcc3,0xd9e4ec,0xf1d6b8,0xe7c9c1,0xdfe8d2,0xf6f1d0,0xcfd6dd,0xe8e2d6],HC=[0x9a5534,0xa86a43,0x8f8a84,0xa9adb1,0x7d4a33,0xb7793f,0x9c9fa3],FC=[0xc9c6c0,0xdedbd5,0xb9b6b0,0xe8e6e1];
  const wa=walls.instanceMatrix.array,ha=hips.instanceMatrix.array,fa=flats.instanceMatrix.array;let ih=0,iff=0;
  const put=(arr,k,cs,sn,sx,sy,sz,x,y,z)=>{const o=k*16;arr[o]=cs*sx;arr[o+1]=0;arr[o+2]=-sn*sx;arr[o+3]=0;arr[o+4]=0;arr[o+5]=sy;arr[o+6]=0;arr[o+7]=0;arr[o+8]=sn*sz;arr[o+9]=0;arr[o+10]=cs*sz;arr[o+11]=0;arr[o+12]=x;arr[o+13]=y;arr[o+14]=z;arr[o+15]=1};
- for(let i=0;i<NB;i++){const x=B.getInt16(i*8,true),z=B.getInt16(i*8+2,true),w=B.getUint8(i*8+4)/2,d=B.getUint8(i*8+5)/2,a=-B.getUint8(i*8+6)/255*Math.PI,hm=B.getUint8(i*8+7)/2;
+ keep.forEach((i,iw)=>{const x=B.getInt16(i*8,true),z=B.getInt16(i*8+2,true),w=B.getUint8(i*8+4)/2,d=B.getUint8(i*8+5)/2,a=-B.getUint8(i*8+6)/255*Math.PI,hm=B.getUint8(i*8+7)/2;
   const cs=Math.cos(a),sn=Math.sin(a),y=yAt(x,z)-.4,sy=hm*EX*U+.4,r=hash(i);
-  put(wa,i,cs,sn,w*U,sy,d*U,x*U,y,z*U);c.setHex(WC[Math.floor(r*WC.length)]);walls.setColorAt(i,c);
+  put(wa,iw,cs,sn,w*U,sy,d*U,x*U,y,z*U);c.setHex(WC[Math.floor(r*WC.length)]);walls.setColorAt(iw,c);
   if(hm<=8){put(ha,ih,cs,sn,w*U,sy,d*U,x*U,y,z*U);c.setHex(HC[Math.floor(hash(i+7)*HC.length)]);hips.setColorAt(ih++,c)}
-  else{put(fa,iff,cs,sn,w*U,sy,d*U,x*U,y,z*U);c.setHex(FC[Math.floor(hash(i+7)*FC.length)]);flats.setColorAt(iff++,c)}}
- scene.add(walls,hips,flats);
+  else{put(fa,iff,cs,sn,w*U,sy,d*U,x*U,y,z*U);c.setHex(FC[Math.floor(hash(i+7)*FC.length)]);flats.setColorAt(iff++,c)}});
+ for(const m of[walls,hips,flats])m.frustumCulled=false;scene.add(walls,hips,flats);
 
  // trees: mapped trees + forest cover
- const T=new Int16Array(D['trees.bin']);const tp=[];for(let k=0;k<T.length;k+=2)tp.push([T[k],T[k+1],.7]);
- for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const k=j*NX+i,cl=C[k],p=cl===2?.9:cl===7?.6:cl===3?.35:cl===9?.08:0;if(p&&hash(k*3+1)<p)tp.push([META.x0+(i+hash(k)-.5)*META.step,META.z0+(j+hash(k+9)-.5)*META.step,cl===2?1.5:1])}
+ const T=new Int16Array(D['trees.bin']);const tp=[];for(let k=0;k<T.length;k+=LITE?4:2)tp.push([T[k],T[k+1],.7]);
+ for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const k=j*NX+i,cl=C[k],p=cl===2?.9:cl===7?.6:cl===3?.35:cl===9?.08:0;if(p&&hash(k*3+1)<p*(LITE?.5:1))tp.push([META.x0+(i+hash(k)-.5)*META.step,META.z0+(j+hash(k+9)-.5)*META.step,cl===2?1.5:1])}
  const tg2=new THREE.ConeGeometry(.5,1.3,5,1,true).translate(0,.65,0);const trees=new THREE.InstancedMesh(tg2,white(),tp.length);const ta=trees.instanceMatrix.array;
- tp.forEach((t,k)=>{const s=(6+hash(k+3)*6)*t[2]*U;put(ta,k,1,0,s*1.6,s*2.2,s*1.6,t[0]*U,yAt(t[0],t[1])-.1,t[1]*U);c.setHSL(.29+hash(k)*.06,.5,.2+hash(k+5)*.12);trees.setColorAt(k,c)});scene.add(trees);
+ for(let k=tp.length-1;k>=0;k--)if(Math.hypot(tp[k][0]+1468.5,tp[k][1]-845.5)<125)tp.splice(k,1);
+ tp.forEach((t,k)=>{const s=(6+hash(k+3)*6)*t[2]*U;put(ta,k,1,0,s*1.6,s*2.2,s*1.6,t[0]*U,yAt(t[0],t[1])-.1,t[1]*U);c.setHSL(.29+hash(k)*.06,.5,.2+hash(k+5)*.12);trees.setColorAt(k,c)});trees.frustumCulled=false;scene.add(trees);
 
  // venue outlines (real polygons) draped on terrain
  const V=JSON.parse(new TextDecoder().decode(D['venues.json']));const ov=[],oi=[];
@@ -326,8 +332,9 @@ function frame(now){const dt=Math.min(50,now-prev)/16.7;prev=now;if(anim)anim(no
  tags.forEach(t=>{v.set(t.x*U,H&&!t.w?yAt(t.x,t.z):0,t.z*U).project(cam);const x=(v.x+1)/2*w,y=(1-v.y)/2*h;const tw=t.d.offsetWidth,r={l:x-tw/2,r:x+tw/2,t:y-9,b:y+9};
   const vis=(t.w||st.zm>1.6)&&!hit(r,taken)&&x>-50&&x<w+50;t.d.style.visibility=vis?'visible':'hidden';if(vis)taken.push(r);t.d.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`});
  requestAnimationFrame(frame)}
-load().then(D=>{build(D);document.getElementById('loading').remove();renderCard();requestAnimationFrame(frame)})
- .catch(e=>{document.getElementById('lmsg').textContent='Could not load the map data. Reload to try again.';console.error(e)});
+load().catch(e=>{fail('Could not download the map data. Check your connection and reload.');throw e})
+ .then(D=>{try{build(D)}catch(e){fail('This device could not build the 3D city ('+(e&&e.message||e)+'). Try a desktop browser.');throw e}document.getElementById('loading').remove();renderCard();requestAnimationFrame(frame)})
+ .catch(e=>console.error(e));
 }
 </script>
 </body>
