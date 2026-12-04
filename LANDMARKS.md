@@ -4,11 +4,11 @@ Every place in the app has a custom low-poly 3D model built in `landmarks.js`, r
 
 ## How it works
 
-- **Size.** `LANDMARK_SCALE = 5`, a constant at the top of `landmarks.js`. Models are authored in "icon units":
+- **Size.** `LANDMARK_SCALE = 10`, a constant at the top of `landmarks.js`. Models are authored in "icon units":
   - one unit across is the long side of the standard generic building, and one unit up is its height;
   - both are medians of the OSM building layer, measured at load time: 9.5 m and 4.0 m;
-  - so a model one unit long is 5 × 9.5 = 47.5 m long.
-  - **Exception:** the National Stadium is built at its real OSM size (238 × 168 m), which is already larger than 5×.
+  - so a model one unit long is 10 × 9.5 = 95 m long.
+  - **Exception:** the National Stadium is built at its real OSM size (238 × 168 m), not scaled by the constant.
 - **Placement.**
   - Each model's centre goes on the centroid of its OSM feature, and its rotation matches the long side of the OSM outline (oriented bounding box).
   - The base sits at the highest terrain point under the footprint, using the same elevation data and 1.6× exaggeration as the map. A stone plinth fills the gap down the slope, so nothing floats or sinks.
@@ -116,11 +116,17 @@ None of these markers has been moved.
 
 ## Overlaps
 
-At LANDMARK_SCALE 5, only one pair of models overlaps:
+At LANDMARK_SCALE 10, seven pairs of models overlap. Every model stays at its true position, and in each pair the icon of the place without events is lifted one row:
 
-- **Lumley Beach and Kabbana.** The Kabbana model sits on the north end of the beach strip. Both stay at their positions, and Kabbana's label is lifted one row because Lumley Beach has events.
+- Lumley Beach / HQ Clubhouse
+- Lumley Beach / Chapter One
+- Lumley Beach / Kabbana
+- HQ Clubhouse / Kabbana
+- Chapter One / Kabbana
+- Big Market / St George's Cathedral
+- The View / St George's Cathedral
 
-Chapter One and Kabbana markers are 60 m apart; their models are close but the overlap test finds no overlap. HQ Clubhouse is about 170 m south.
+(At scale 5 only Lumley Beach / Kabbana overlapped.)
 
 ## Changed for today's state
 

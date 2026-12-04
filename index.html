@@ -32,13 +32,17 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,syste
 .tools button{width:44px;height:44px;border-radius:8px;border:0;background:#fffffff0;color:#10241a;font:800 20px Overpass,sans-serif;box-shadow:0 2px 8px #0003;cursor:pointer}
 .tools button:focus-visible,.chip:focus-visible,.item:focus-visible,.pin:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 #labels{position:absolute;inset:0;pointer-events:none}
-.pin{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;border:0;background:none;padding:0;font:inherit}
-.pin span{display:block;white-space:nowrap;color:#fff;font-weight:600;font-size:13px;padding:4px 9px 3px;border-radius:4px;background:var(--c);box-shadow:0 3px 10px #0004}
-.pin::after{content:"";display:block;width:2px;height:16px;margin:0 auto;background:var(--c)}
-.pin i{position:absolute;right:-8px;top:-9px;background:#fff;color:var(--pin);font:800 11px/18px Overpass;min-width:18px;height:18px;border-radius:9px;text-align:center;font-style:normal;box-shadow:0 1px 4px #0004}
-.pin.mini span{font-size:0;padding:5px;border-radius:50%}.pin.mini i{display:none}.pin.mini::after{height:10px}
-.pin.on span{outline:3px solid #fff}
-.pin.ev span{animation:bob 2.4s ease-in-out infinite}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;border:0;background:none;padding:0;font:inherit;display:flex;flex-direction:column;align-items:center}
+.pin .ic{width:36px;height:36px;border-radius:50%;background:var(--c);border:2px solid #fff;display:grid;place-items:center;box-shadow:0 3px 10px #0005;transition:transform .15s}
+.pin .ic svg{width:20px;height:20px;fill:#fff}
+.pin .nm{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff;font-weight:600;font-size:13px;padding:5px 10px 4px;border-radius:5px;background:var(--c);box-shadow:0 3px 10px #0004;opacity:0;pointer-events:none;transition:opacity .12s}
+.pin:hover,.pin:focus-visible,.pin.on{z-index:1000!important}
+.pin:hover .nm,.pin:focus-visible .nm,.pin.on .nm{opacity:1}
+.pin:hover .ic,.pin.on .ic{transform:scale(1.18)}
+.pin::after{content:"";display:block;width:2px;height:12px;margin:0 auto;background:var(--c)}
+.pin i{position:absolute;right:-7px;top:-6px;background:#fff;color:var(--pin);font:800 11px/18px Overpass;min-width:18px;height:18px;border-radius:9px;text-align:center;font-style:normal;box-shadow:0 1px 4px #0004}
+.pin.mini .ic{width:22px;height:22px;border-width:1.5px}.pin.mini .ic svg{width:12px;height:12px}.pin.mini i{display:none}.pin.mini::after{height:8px}
+.pin.ev .ic{animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-3px)}}
 .tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:800;font-size:12px;color:#2b3a33;text-shadow:0 0 3px #fff,0 0 6px #fff;letter-spacing:.02em}
 .tag.w{color:#fff;font-style:italic;font-weight:600;font-size:15px;text-shadow:0 1px 4px #0058a0}
@@ -68,7 +72,7 @@ h1{font-size:26px;line-height:1.1;margin:0 0 4px;font-weight:800;text-wrap:balan
 .item small{display:block;color:var(--mute);font-size:13px}
 .item em{margin-left:auto;flex:none;font-style:normal;font-size:12px;font-weight:800;color:var(--pin);white-space:nowrap}
 .legend{display:flex;gap:14px;flex-wrap:wrap;padding:10px 20px 4px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
-.legend span{display:flex;align-items:center;gap:6px}
+.legend span{display:flex;align-items:center;gap:6px}.item .lic{width:26px;height:26px}.item .lic svg{width:15px;height:15px}.lic{width:20px;height:20px;border-radius:50%;background:var(--c);display:grid;place-items:center;flex:none}.lic svg{width:12px;height:12px;fill:#fff}
 .src{padding:0 20px 10px;font-size:12px;color:var(--mute)}
 .src a{color:inherit}
 #loading{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;font-weight:600;color:#10241a;z-index:5}
@@ -80,7 +84,7 @@ h1{font-size:26px;line-height:1.1;margin:0 0 4px;font-weight:800;text-wrap:balan
  .scrollp{overflow:visible}
  .sub{display:none}
 }
-@media(prefers-reduced-motion:reduce){.pin.ev span{animation:none}}
+@media(prefers-reduced-motion:reduce){.pin.ev .ic{animation:none}}
 </style>
 </head>
 <body>
@@ -114,9 +118,10 @@ h1{font-size:26px;line-height:1.1;margin:0 0 4px;font-weight:800;text-wrap:balan
    <ul class="list" id="list"></ul>
   </div>
   <div class="legend">
-   <span><i class="dot" style="--c:#ff5a3c"></i>Events &amp; recreation</span>
-   <span><i class="dot" style="--c:#0072c6"></i>Landmark</span>
-   <span><i class="dot" style="--c:#6b4bbd"></i>Transport</span>
+   <span><i class="lic" style="--c:#ff5a3c" data-k="event"></i>Event venue</span>
+   <span><i class="lic" style="--c:#ff5a3c" data-k="beach"></i>Beach &amp; island</span>
+   <span><i class="lic" style="--c:#0072c6" data-k="landmark"></i>Landmark</span>
+   <span><i class="lic" style="--c:#6b4bbd" data-k="transport"></i>Ferry &amp; port</span>
   </div>
   <div class="src">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> via <a href="https://overturemaps.org">Overture Maps</a>. Elevation: AWS Terrain Tiles. Heights exaggerated 1.6×; building heights estimated where unmapped.</div>
  </aside>
@@ -126,6 +131,13 @@ h1{font-size:26px;line-height:1.1;margin:0 0 4px;font-weight:800;text-wrap:balan
 <script>
 {
 const COL={event:'#ff5a3c',landmark:'#0072c6',transport:'#6b4bbd'};
+// one icon per kind of place (event venue, beach & island, landmark, ferry & port)
+const ICON={event:'M12 2l2.9 6.3 6.9.7-5.2 4.7 1.5 6.8L12 17l-6.1 3.5 1.5-6.8L2.2 9l6.9-.7z',
+ beach:'M12 3a6 6 0 0 1 6 6H6a6 6 0 0 1 6-6zM2 13.5c2 0 2.5 1.5 5 1.5s3-1.5 5-1.5 2.5 1.5 5 1.5 3-1.5 5-1.5V16c-2 0-2.5 1.5-5 1.5s-3-1.5-5-1.5-2.5 1.5-5 1.5-3-1.5-5-1.5zm0 4.5c2 0 2.5 1.5 5 1.5s3-1.5 5-1.5 2.5 1.5 5 1.5 3-1.5 5-1.5v2.5c-2 0-2.5 1.5-5 1.5s-3-1.5-5-1.5-2.5 1.5-5 1.5-3-1.5-5-1.5z',
+ landmark:'M12 1.5 2 6.5V9h20V6.5zM4 10.5h3v7H4zm6.5 0h3v7h-3zm6.5 0h3v7h-3zM2 19h20v3H2z',
+ transport:'M11 2h2v3h3v4.2l3.5 1.2-2 6.6H6.5l-2-6.6L8 9.2V5h3zM10 7v1.6l2-.7 2 .7V7zM3 19.5c1.5 0 2.2 1.2 4.5 1.2s3-1.2 4.5-1.2 2.2 1.2 4.5 1.2 3-1.2 4.5-1.2V22c-1.5 0-2.2-1-4.5-1s-3 1-4.5 1-2.2-1-4.5-1-3 1-4.5 1z'};
+const kindOf=p=>p.r&&p.t==='event'?'beach':p.t;
+const svgIcon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
 const KIND={event:'Event venue · recreation',landmark:'Landmark',transport:'Transport'};
 // real coordinates (lat, lon)
 const PLACES=[
@@ -292,7 +304,7 @@ const movers=[],boats=[],clouds=[];let LM=null;
 const labels=document.getElementById('labels');
 PLACES.forEach(p=>{p.x=mx(p.lon);p.z=mz(p.lat)});
 const pins=PLACES.map(p=>{const b=document.createElement('button');b.className='pin'+(p.ev?' ev':'');b.style.setProperty('--c',COL[p.t]);
- const s=document.createElement('span');s.textContent=p.name;b.append(s);if(p.ev){const n=document.createElement('i');n.textContent=p.ev.length;b.append(n)}
+ const ic=document.createElement('span');ic.className='ic';ic.innerHTML=svgIcon(kindOf(p));const s=document.createElement('span');s.className='nm';s.textContent=p.name;b.append(s,ic);if(p.ev){const n=document.createElement('i');n.textContent=p.ev.length;b.append(n)}
  b.setAttribute('aria-label',p.name+(p.ev?`, ${p.ev.length} events`:''));b.addEventListener('click',e=>{e.stopPropagation();select(p.id,true)});b.addEventListener('pointerdown',e=>e.stopPropagation());labels.append(b);return b});
 const tags=[...TAGS.map(t=>[...t,'']),...WTAGS.map(t=>[...t,'w'])].map(([t,lat,lon,w])=>{const d=document.createElement('div');d.className='tag '+w;d.textContent=t;labels.append(d);return{d,w,x:mx(lon),z:mz(lat)}});
 
@@ -329,7 +341,7 @@ let filter='all',cur=null;
 const card=document.getElementById('card'),list=document.getElementById('list');
 const show=p=>filter==='all'||(filter==='pen'?!!p.r:p.t===filter);
 function renderList(){list.innerHTML='';PLACES.filter(show).forEach(p=>{const li=document.createElement('li');const b=document.createElement('button');b.className='item'+(p.id===cur?' on':'');b.dataset.id=p.id;b.style.setProperty('--c',COL[p.t]);
- b.innerHTML='<i class="dot"></i><div><strong></strong><small></small></div>'+(p.ev?'<em></em>':'');b.querySelector('strong').textContent=p.name;b.querySelector('small').textContent=KIND[p.t];if(p.ev)b.querySelector('em').textContent=p.ev.length+' events';
+ b.innerHTML='<i class="lic">'+svgIcon(kindOf(p))+'</i><div><strong></strong><small></small></div>'+(p.ev?'<em></em>':'');b.querySelector('strong').textContent=p.name;b.querySelector('small').textContent=KIND[p.t];if(p.ev)b.querySelector('em').textContent=p.ev.length+' events';
  b.addEventListener('click',()=>select(p.id,true));li.append(b);list.append(li)})}
 const fmt=(v,a,b)=>Math.abs(v).toFixed(4)+'°'+(v<0?b:a);
 function renderCard(){const p=PLACES.find(q=>q.id===cur);
@@ -343,7 +355,7 @@ function renderCard(){const p=PLACES.find(q=>q.id===cur);
 function select(id,fly){cur=id;pins.forEach((b,i)=>b.classList.toggle('on',PLACES[i].id===id));list.querySelectorAll('.item').forEach(b=>b.classList.toggle('on',b.dataset.id===id));renderCard();
  const p=PLACES.find(q=>q.id===id);if(p&&fly){const it=LM&&LM.items.find(q=>q.p===p);flyTo({tx:p.x*U,tz:p.z*U,zm:it?Math.min(30,Math.max(5,900/(1.4*Math.max(...it.ext)))):Math.max(st.zm,11)});if(innerWidth<=860)card.scrollIntoView({behavior:'smooth',block:'nearest'})}}
 document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{filter=c.dataset.f;document.querySelectorAll('.chip').forEach(d=>d.setAttribute('aria-pressed',d===c));renderList();if(filter==='pen')flyTo({tx:120,tz:2250,zm:NARROW?.2:.26,th:-0.3,ph:0.9},1400)}));
-renderList();renderCard();
+document.querySelectorAll('.legend .lic').forEach(e=>e.innerHTML=svgIcon(e.dataset.k));renderList();renderCard();
 
 // ---- loop
 const v=new THREE.Vector3();let prev=performance.now();const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -357,9 +369,9 @@ function frame(now){const dt=Math.min(50,now-prev)/16.7;prev=now;if(anim)anim(no
  const w=map.clientWidth,h=map.clientHeight,taken=[];
  const scr=PLACES.map((p,i)=>{v.set(p.x*U,H?Math.max(p.top||0,yAt(p.x,p.z))+1:0,p.z*U).project(cam);return{i,x:(v.x+1)/2*w,y:(1-v.y)/2*h-(p.lift||0)*38,pr:(p.id===cur?100:0)+(p.ev?10:0)}}).sort((a,b)=>b.pr-a.pr||a.y-b.y);
  pins.forEach((b,i)=>b.style.display=show(PLACES[i])?'':'none');
- scr.forEach(s=>{const p=PLACES[s.i],b=pins[s.i];if(!show(p))return;if(!b._w&&!b.classList.contains('mini'))b._w=b.firstChild.offsetWidth;const bw=b._w||120;const r={l:s.x-bw/2-4,r:s.x+bw/2+4,t:s.y-44,b:s.y-16};
+ scr.forEach(s=>{const p=PLACES[s.i],b=pins[s.i];if(!show(p))return;const r={l:s.x-21,r:s.x+21,t:s.y-52,b:s.y-12};
   const hh=hit(r,taken);b.classList.toggle('mini',hh&&p.id!==cur);if(!hh)taken.push(r);
-  b.style.transform=`translate(${s.x}px,${s.y}px) translate(-50%,-100%)`;b.style.zIndex=hh?1:100+s.pr});
+  b.style.transform=`translate(${s.x}px,${s.y}px) translate(-50%,-100%)`;b.style.zIndex=p.id===cur?1000:hh?1:100+s.pr});
  tags.forEach(t=>{v.set(t.x*U,H&&!t.w?yAt(t.x,t.z):0,t.z*U).project(cam);const x=(v.x+1)/2*w,y=(1-v.y)/2*h;const tw=t.d.offsetWidth,r={l:x-tw/2,r:x+tw/2,t:y-9,b:y+9};
   const vis=(t.w||st.zm>1.6)&&!hit(r,taken)&&x>-50&&x<w+50;t.d.style.visibility=vis?'visible':'hidden';if(vis)taken.push(r);t.d.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`});
  requestAnimationFrame(frame)}
