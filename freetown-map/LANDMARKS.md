@@ -116,17 +116,28 @@ None of these markers has been moved.
 
 ## Overlaps
 
-At LANDMARK_SCALE 10, seven pairs of models overlap. Every model stays at its true position, and in each pair the icon of the place without events is lifted one row:
+At LANDMARK_SCALE 25, 18 pairs of models overlap. Every model stays at its true position, and in each pair the icon of the place without events is lifted one row:
 
 - Lumley Beach / HQ Clubhouse
 - Lumley Beach / Chapter One
 - Lumley Beach / Kabbana
+- Freetown Amusement Park / Cotton Tree site
+- Freetown Amusement Park / State House
+- Big Market / The View Hotel, Restaurant & Sky Lounge
+- Big Market / Cotton Tree site
+- Big Market / St George's Cathedral
+- HQ Clubhouse / Chapter One
 - HQ Clubhouse / Kabbana
 - Chapter One / Kabbana
-- Big Market / St George's Cathedral
-- The View / St George's Cathedral
+- The Lead Hotel / Freetown Aqua Sports Club
+- The View Hotel, Restaurant & Sky Lounge / St George's Cathedral
+- The View Hotel, Restaurant & Sky Lounge / Freetown Central Mosque
+- Hello Sierra Leone Creative Tourism Hub / Parliament
+- Cotton Tree site / State House
+- Cotton Tree site / St George's Cathedral
+- OceanView Country Club & Resort / Franco's Resort
 
-(At scale 5 only Lumley Beach / Kabbana overlapped.)
+(At scale 10 seven pairs overlapped; at scale 5 only Lumley Beach / Kabbana.)
 
 ## Changed for today's state
 
