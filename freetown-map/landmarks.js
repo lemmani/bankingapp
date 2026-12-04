@@ -342,38 +342,38 @@ const MODELS = {
   },
 };
 MODELS.airport = function (b, L) {   // true size, in metres, every part laid on the terrain (L.gy)
-  const gy = L.gy;
+  const gy = L.gy, sc = L.hk || 1;     // k < 1 when the airport is drawn as part of a miniature
   const strip = (line, wid, col, lift) => {     // a paved strip along an OSM centreline, in pieces of at most 80 m
     for (let k = 0; k + 1 < line.length; k++) {
       const [ax, az] = line[k], [bx, bz] = line[k + 1], len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(len / 80));
       for (let i = 0; i < n; i++) {
         const x0 = ax + (bx - ax) * i / n, z0 = az + (bz - az) * i / n, x1 = ax + (bx - ax) * (i + 1) / n, z1 = az + (bz - az) * (i + 1) / n;
-        const hs = [gy(x0, z0), gy(x1, z1)], top = Math.max(...hs) + lift, bot = Math.min(...hs) - 3;
+        const hs = [gy(x0, z0), gy(x1, z1)], top = Math.max(...hs) + lift * sc, bot = Math.min(...hs) - 3 * sc;
         b.add('box', (x0 + x1) / 2, bot, (z0 + z1) / 2, len / n + wid * .5, top - bot, wid, col, Math.atan2(-(z1 - z0), x1 - x0));
       }
     }
   };
-  for (const ring of L.apron) { const r = ring.slice(0, -1), hs = r.map(q => gy(q[0], q[1])); b.prism(r, Math.min(...hs) - 3, Math.max(...hs) + .5, C.concrete, 0xc4c1b9); }
-  for (const l of L.taxi) strip(l, 23, 0x6d7279, .7);          // ⚠ taxiway width assumed (OSM has none)
-  for (const l of L.runway) strip(l, 45, C.asphalt, .9);       // ⚠ runway width assumed (OSM has none)
+  for (const ring of L.apron) { const r = ring.slice(0, -1), hs = r.map(q => gy(q[0], q[1])); b.prism(r, Math.min(...hs) - 3 * sc, Math.max(...hs) + .5 * sc, C.concrete, 0xc4c1b9); }
+  for (const l of L.taxi) strip(l, 23 * sc, 0x6d7279, .7);          // ⚠ taxiway width assumed (OSM has none)
+  for (const l of L.runway) strip(l, 45 * sc, C.asphalt, .9);       // ⚠ runway width assumed (OSM has none)
   // centreline dashes along the main runway
   const main = L.runway.reduce((a, l) => { const len = l.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - l[i][0], q[1] - l[i][1]), 0); return len > a[1] ? [l, len] : a; }, [null, 0])[0];
   b.det = true;
   for (let k = 0; main && k + 1 < main.length; k++) {
     const [ax, az] = main[k], [bx, bz] = main[k + 1], len = Math.hypot(bx - ax, bz - az), ry = Math.atan2(-(bz - az), bx - ax);
-    for (let d = 60; d < len - 60; d += 60) { const x = ax + (bx - ax) * d / len, z = az + (bz - az) * d / len; b.add('box', x, gy(x, z) + .9, z, 30, .3, 1.2, C.line, ry); }
+    for (let d = 60 * sc; d < len - 60 * sc; d += 60 * sc) { const x = ax + (bx - ax) * d / len, z = az + (bz - az) * d / len; b.add('box', x, gy(x, z) + .9 * sc, z, 30 * sc, .3 * sc, 1.2 * sc, C.line, ry); }
   }
   b.det = false;
   // terminals and cargo shed on their OSM outlines; ⚠ heights assumed (OSM has none)
   const H = { 'Freetown International Airport': 16, 'Lungi Old Terminal': 10, 'Sky Handling Cargo Terminal': 10 };
   for (const o of L.bld) {
-    const hs = o.ring.map(q => gy(q[0], q[1])), y0 = Math.min(...hs) - 2, y1 = Math.max(...hs) + (H[o.name] || 8);
+    const hs = o.ring.map(q => gy(q[0], q[1])), y0 = Math.min(...hs) - 2 * sc, y1 = Math.max(...hs) + (H[o.name] || 8) * sc;
     const isNew = o.name === 'Freetown International Airport';
     b.prism(o.ring, y0, y1, isNew ? C.glass : C.white, isNew ? C.white : C.roofgrey);
-    if (isNew) b.prism(o.ring.map(q => [q[0] * .985, q[1] * .985]), y1, y1 + 1.2, C.white, C.pale);   // roof parapet
+    if (isNew) b.prism(o.ring.map(q => [q[0] * .985, q[1] * .985]), y1, y1 + 1.2 * sc, C.white, C.pale);   // roof parapet
   }
   const all = [...L.runway.flat(), ...L.apron.flat(), ...L.bld.flatMap(o => o.ring)];
-  b.bb = [Math.min(...all.map(q => q[0])), Math.max(...all.map(q => q[0])), Math.min(...all.map(q => q[1])), Math.max(...all.map(q => q[1])), Math.max(...L.bld.flatMap(o => o.ring.map(q => gy(q[0], q[1])))) + 18];
+  b.bb = [Math.min(...all.map(q => q[0])), Math.max(...all.map(q => q[0])), Math.min(...all.map(q => q[1])), Math.max(...all.map(q => q[1])), Math.max(...L.bld.flatMap(o => o.ring.map(q => gy(q[0], q[1])))) + 18 * sc];
   b.cover = L.bld.map(o => o.ring).concat(L.apron);    // generic OSM buildings to hide: only those on these outlines
 };
 const REAL = { stadium: true, airport: true };   // built in metres at true size
