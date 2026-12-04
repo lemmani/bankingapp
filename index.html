@@ -187,9 +187,9 @@ const WTAGS=[['Atlantic Ocean',8.445,-13.2975],['Sierra Leone River',8.5015,-13.
 // projection: metres from the Cotton Tree, x east, z south; 1 scene unit = 10 m
 const LAT0=8.48725,LON0=-13.23567,KX=111320*Math.cos(LAT0*Math.PI/180),KZ=110574,U=.1,EX=1.6;
 const mx=lon=>(lon-LON0)*KX,mz=lat=>-(lat-LAT0)*KZ;
-const GA={"x0": -7302.993009776922, "z0": -1962.6885000001398, "step": 30, "nx": 503, "nz": 369},GB={"x0": -8734.304771078007, "z0": -2515.5585000000297, "step": 60, "nx": 432, "nz": 784};for(const g of[GA,GB]){g.x1=g.x0+(g.nx-1)*g.step;g.z1=g.z0+(g.nz-1)*g.step}
+const GA={"x0": -7302.993009776922, "z0": -1962.6885000001398, "step": 30, "nx": 503, "nz": 369},GB={"x0": -8734.304771078007, "z0": -19654.52849999996, "step": 60, "nx": 432, "nz": 1069};for(const g of[GA,GB]){g.x1=g.x0+(g.nx-1)*g.step;g.z1=g.z0+(g.nz-1)*g.step}
 const CU=2;// building, road and tree coordinates are stored in 2 m units
-const FILES=[["heightA.txt", 494952], ["classA.txt", 247476], ["heightB.txt", 903168], ["classB.txt", 451584], ["buildings.txt", 3894368], ["roads.txt", 535424], ["trees.txt", 556000], ["venues.json", 2589], ["landmarks.json", 17554]];
+const FILES=[["heightA.txt", 494952], ["classA.txt", 247476], ["heightB.txt", 1231488], ["classB.txt", 615744], ["buildings.txt", 4178348], ["roads.txt", 590860], ["trees.txt", 556008], ["venues.json", 2589], ["landmarks.json", 10134]];
 
 const map=document.getElementById('map'),lbar=document.getElementById('lbar');
 const unpack=(n,text,out)=>{if(n.endsWith('.txt')){const s=atob(text.trim());const b=new Uint8Array(s.length);for(let k=0;k<s.length;k++)b[k]=s.charCodeAt(k);out[n.replace('.txt','.bin')]=b.buffer}else out[n]=new TextEncoder().encode(text).buffer};
@@ -206,7 +206,7 @@ let H=null;
 function hG(g,x,z){const fx=(x-g.x0)/g.step,fz=(z-g.z0)/g.step;let i=Math.floor(fx),j=Math.floor(fz);i=Math.max(0,Math.min(g.nx-2,i));j=Math.max(0,Math.min(g.nz-2,j));const tx=Math.min(1,Math.max(0,fx-i)),tz=Math.min(1,Math.max(0,fz-j));const k=j*g.nx+i,h=g.H;
  return (h[k]*(1-tx)*(1-tz)+h[k+1]*tx*(1-tz)+h[k+g.nx]*(1-tx)*tz+h[k+g.nx+1]*tx*tz)/10}
 const inA=(x,z)=>x>=GA.x0&&x<=GA.x1&&z>=GA.z0&&z<=GA.z1;
-function hAt(x,z){if(z<GB.z0)return -6;return hG(inA(x,z)?GA:GB,x,z)}   // north of the grids (Lungi): open water
+function hAt(x,z){return hG(inA(x,z)?GA:GB,x,z)}
 const yAt=(x,z)=>Math.max(0,hAt(x,z))*EX*U;
 const hash=i=>{i=Math.imul(i^0x9e3779b9,0x85ebca6b);i^=i>>>13;i=Math.imul(i,0xc2b2ae35);return((i^i>>>16)>>>0)/4294967296};
 
@@ -316,7 +316,7 @@ const NARROW=map.clientWidth<map.clientHeight*1.1;const st={tx:NARROW?-90:-215,t
 function resize(){const w=map.clientWidth,h=map.clientHeight;renderer.setSize(w,h,false);const a=w/h;cam.left=-VIEW*a/2;cam.right=VIEW*a/2;cam.top=VIEW/2;cam.bottom=-VIEW/2;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(map);resize();
 let cy=0,cyT=performance.now();function place(){const r=2500,now=performance.now();if(H){const g=yAt(st.tx/U,st.tz/U);cy=anim?g:cy+(g-cy)*Math.min(1,(now-cyT)/110)}cyT=now;cam.position.set(st.tx+r*Math.sin(st.ph)*Math.sin(st.th),cy+r*Math.cos(st.ph),st.tz+r*Math.sin(st.ph)*Math.cos(st.th));cam.zoom=st.zm;cam.lookAt(st.tx,cy,st.tz);cam.updateProjectionMatrix()}
-const clampSt=()=>{st.zm=Math.min(40,Math.max(.2,st.zm));st.ph=Math.min(1.3,Math.max(.3,st.ph));st.tx=Math.min(1700,Math.max(-870,st.tx));st.tz=Math.min(4440,Math.max(-1600,st.tz))};
+const clampSt=()=>{st.zm=Math.min(40,Math.max(.2,st.zm));st.ph=Math.min(1.3,Math.max(.3,st.ph));st.tx=Math.min(1700,Math.max(-870,st.tx));st.tz=Math.min(4440,Math.max(-1960,st.tz))};
 function pan(dx,dy){const u=VIEW/(st.zm*map.clientHeight);const c=Math.cos(st.th),s=Math.sin(st.th);const gx=-dx*u,gy=-dy*u/Math.cos(st.ph);st.tx+=gx*c+gy*s;st.tz+=-gx*s+gy*c;clampSt()}
 function flyTo(o,ms=1000){const a={...st};const t0=performance.now();if(matchMedia('(prefers-reduced-motion: reduce)').matches)ms=1;
  const za=Math.log(a.zm),zb=o.zm?Math.log(o.zm):za;anim=now=>{let k=Math.min(1,(now-t0)/ms);k=k<.5?2*k*k:1-(-2*k+2)**2/2;for(const key in o)if(key!=='zm')st[key]=a[key]+(o[key]-a[key])*k;st.zm=Math.exp(za+(zb-za)*k);if(k>=1)anim=null}}
