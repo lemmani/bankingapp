@@ -65,6 +65,7 @@ Legend:
 | Fourah Bay College | 8.477687, -13.21982 | OSM building "Fourah Bay College" | Modernist blocks on the OSM outline with vertical sun-shading fins, lawn, on Mount Aureol. ⚠ Fin pattern schematic | [Docomomo Journal article](https://docomomojournal.com/index.php/journal/article/download/573/475), [USL – FBC overview](https://usl.edu.sl/fbc/overview) |
 | Queen Elizabeth II Quay | 8.492499, -13.212632 | OSM land use "Queen Elizabeth II Quay" | Quay apron, coloured container stacks, two quay cranes, ship alongside. ⚠ Crane type not verified | [Wikipedia](https://en.wikipedia.org/wiki/Queen_Elizabeth_II_Quay), [Offshore Energy](https://offshore-energy.biz/2018/11/28/sierra-leone-freetown-terminal-ready-for-giants) |
 | Kissy Ferry Terminal | 8.485162, -13.202841 | OSM infrastructure (ferry terminal) "Kissi Ferry Terminal" | Waiting hall, ramp/pier, car ferry | [Politico SL](https://politicosl.com/node/9478) (waiting halls), [Logistics Cluster](https://dlca.logcluster.org/node/4387) |
+| Freetown International Airport (Lungi) | 8.617809, -13.186813 | OSM building "Freetown International Airport" inside OSM aerodrome "Lungi International Airport" | Built at true size from OSM: runway and stopways (OSM centreline, 3,198 m), 17 taxiways, 4 aprons, the new terminal, the two "Lungi Old Terminal" buildings and the "Sky Handling Cargo Terminal", each laid on the terrain. ⚠ Runway width 45 m, taxiway width 23 m and building heights (new terminal 16 m, others 10 m) are assumed, because OSM gives none. No control tower: the only source for one is a non-OSM Overture place | OpenStreetMap features via Overture Maps 2026-11-18.0 |
 | Aberdeen water-taxi jetty | 8.493154, -13.274061 | OSM infrastructure (pier) "Sea Coach Jetty" | Small terminal, timber jetty, two fast boats. ⚠ Building form not verified | OSM only |
 | Banana Islands | 8.1373, -13.1924 | OSM land "Dublin Island" (point on the island, at Dublin village) | Whitewashed St Luke's church (2011), ruined walls of the 1881 church, jetty with the "Welcome to Dublin" banner frame (no text), boats, palms | [Wikipedia – Banana Islands](https://en.wikipedia.org/wiki/Banana_Islands), [Silver Travel Advisor](https://silvertraveladvisor.com/reviews/a-tour-of-dublin-but-not-in-ireland) |
 
@@ -113,6 +114,10 @@ None of these markers has been moved.
 | Franco's Resort | 8.34734, -13.23197 | Overture place "Franco's Beach" |
 | Kent boat departure | 8.17531, -13.16278 | OSM "Kent Beach Parking", a car park rather than a jetty |
 | Cape Sierra Leone Lighthouse | 8.4986, -13.2963 (current marker) | No OSM lighthouse. Nearby OSM features: a radar tower (8.49799, -13.29630, 68 m away) and "Cape Light House Jetty" (8.49821, -13.29563) |
+
+## Map extent
+
+The map now runs north across the estuary to Lungi (8.665° N) and east to Waterloo (-13.02°). The new area uses the 60 m terrain grid and the same OSM-derived Overture layers. Waterloo, Lungi, Jui and Grafton name tags come from Overture divisions (OSM localities). The whole map is drawn 5× smaller than before (`MAPSCALE = 5` in `index.html`); the pins and labels keep their screen size.
 
 ## Overlaps
 
