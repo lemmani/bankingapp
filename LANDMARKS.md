@@ -69,22 +69,22 @@ Legend:
 | Banana Islands | 8.1373, -13.1924 | OSM land "Dublin Island" (point on the island, at Dublin village) | Whitewashed St Luke's church (2011), ruined walls of the 1881 church, jetty with the "Welcome to Dublin" banner frame (no text), boats, palms | [Wikipedia – Banana Islands](https://en.wikipedia.org/wiki/Banana_Islands), [Silver Travel Advisor](https://silvertraveladvisor.com/reviews/a-tour-of-dublin-but-not-in-ireland) |
 | Freetown International Airport (Lungi) | 8.617809, -13.186813 | OSM building "Freetown International Airport" (Overture 7da921f4-07b6-47f4-a055-c705e6c17ade) | Terminal on its OSM outline, glass walls and white roof, on an apron and grass airfield. ⚠ Control tower, runway strip and parked airliner are illustrative, not placed from data. The map includes the north shore (land, buildings and roads to latitude 8.665), so the model sits on the Lungi peninsula | OSM only |
 
-### Not confirmed in OSM (17): models sit on the unchanged markers
+### Not confirmed in OSM (17): models sit on the markers
 
 | Place | Marker (model centre) | Features modelled | References |
 |---|---|---|---|
 | HQ Clubhouse | 8.47311, -13.28275 | ⚠ Generic two-level beach lounge (no references found) | None found |
 | Chapter One | 8.47463, -13.28325 | ⚠ Generic lounge | None found |
-| Kabbana | 8.47410, -13.28300 | ⚠ Generic lounge | None found |
+| Kabbana | 8.47463, -13.28325 (moved) | ⚠ Generic lounge | None found |
 | Freetown Aqua Sports Club | 8.49450, -13.29350 | ⚠ Generic clubhouse, slipway, sailing dinghies | None found |
 | The Kona | 8.48765, -13.28558 | ⚠ Generic lounge | None found |
-| Sugarland Beach | 8.42133, -13.28196 | ⚠ Generic beach strip with huts and palms | None found |
+| Sugarland Beach | 8.42718, -13.28442 (moved) | ⚠ Generic beach strip with huts and palms | None found |
 | The Country Lodge Hotel | 8.45681, -13.25624 | Hilltop hotel with outdoor pool. ⚠ Massing not verified | [Lonely Planet](https://www.lonelyplanet.com/pois/1303323), [Rainbow Tours](https://www.rainbowtours.co.uk/sierra-leone/hotels/country-lodge) |
 | The Swiss Hotel | 8.46184, -13.26926 | Mid-rise hotel with the on-site Swiss Cafe awning. ⚠ Storeys not verified. Pool left out because sources conflict | [Hotels.com](https://uk.hotels.com/ho457433/the-swiss-hotel-freetown-sierra-leone), [Booking.com](https://bookitbutton.booking.com/hotel/sl/swiss-spirit-amp-suites-freetown.en-gb.html) |
 | The View Hotel, Restaurant & Sky Lounge | 8.49041, -13.23532 | Hotel tower with a top-floor terrace lounge (canopy, glazed bar, railings). ⚠ Storeys not verified | [Wanderlog](https://wanderlog.com/place/details/6262966/the-view-hotel-restaurant--sky-lounge) (top-floor terrace) |
 | Hello Sierra Leone Creative Tourism Hub | 8.47999, -13.23619 | ⚠ Generic two-storey building with blank signboard | No source links Hello Sierra Leone to a hub on Pademba Road ([Fambul directory](https://fambul.com/directory/hellosierraleone)) |
 | Youyi Building | 8.47606, -13.24806 | Tall office slab of at least 8 floors (ministries are listed on the 8th floor), window bands. ⚠ Exact height and colours not verified | [Wikipedia – Brookfields](https://en.wikipedia.org/wiki/Brookfields), [Govserv listing](https://www.govserv.org/SL/Freetown/103414285943742/Ministry-of-Trade-and-Industry-Sierra-Leone) |
-| Cape Sierra Leone Lighthouse | 8.4986, -13.2963 | Round white tower with three red bands and a red lantern; abandoned | [Lighthouses of Sierra Leone](https://www.ibiblio.org/lighthouse/sle.htm), [Wikipedia list](https://en.wikipedia.org/wiki/List_of_lighthouses_in_Sierra_Leone) |
+| Cape Sierra Leone Lighthouse | 8.49843, -13.29643 (moved) | Round white tower with three red bands and a red lantern; abandoned | [Lighthouses of Sierra Leone](https://www.ibiblio.org/lighthouse/sle.htm), [Wikipedia list](https://en.wikipedia.org/wiki/List_of_lighthouses_in_Sierra_Leone) |
 | The Place Resort | 8.30990, -13.19381 | Chalet rows in a garden, main thatched pavilion, outdoor pool, palms. The resort has 50 chalets; the model shows 10 | [Visit Sierra Leone](https://www.visitsierraleone.org/?p=135157), [Hotels.com](https://sg.hotels.com/ho454073/the-place-resort-at-tokeh-beach-freetown-sierra-leone) |
 | Island Resort | 8.39747, -13.26805 | Six huts on a rocky shelf just off the beach, palms | "Formerly Hard Rock, six huts on a rocky shelf off the beach" came from a web search summary whose exact page I couldn't pin down. ⚠ Treat as unverified. See also [Tourism SL – Lakka Beach](https://tourismsierraleone.com/attractions/lakka-beach/) |
 | OceanView Country Club & Resort | 8.35000, -13.23450 | ⚠ Generic resort | None found |
@@ -93,16 +93,16 @@ Legend:
 
 ## Needs confirmation
 
-None of these markers has been moved.
+Three markers were moved to the best candidate: Kabbana, Sugarland Beach and the Cape lighthouse. The others are unchanged.
 
 | Place | Best candidate | Source |
 |---|---|---|
 | HQ Clubhouse | 8.47311, -13.28275 | Overture place "HQ Clubhouse Freetown" (not OSM) |
 | Chapter One | 8.47463, -13.28325 | Overture place "Chapter One SL" (not OSM) |
-| Kabbana | 8.47463, -13.28325 | Overture place "Kabbana SL", the **same point as Chapter One**. The current marker (8.47410, -13.28300) is an earlier approximation of mine, not from a source |
+| Kabbana | 8.47463, -13.28325 | Overture place "Kabbana SL", the **same point as Chapter One**. **Moved here** from 8.47410, -13.28300, an earlier approximation of mine. The two pins now overlap |
 | Freetown Aqua Sports Club | None | Nothing found anywhere. The current marker is an earlier approximation of mine. Nearest OSM feature is "Hoverport" ferry terminal (8.49404, -13.29297) |
 | The Kona | 8.48765, -13.28558 | Overture place "The Kona" |
-| Sugarland Beach | 8.42718, -13.28442 | Overture place "Sugarland Beach". This is about 700 m north of the current marker, whose source I can't trace |
+| Sugarland Beach | 8.42718, -13.28442 | Overture place "Sugarland Beach". **Moved here** from 8.42133, -13.28196 (about 700 m south), whose source I couldn't trace |
 | The Country Lodge Hotel | 8.45681, -13.25624 | Overture place |
 | The Swiss Hotel | 8.46184, -13.26926 | Overture place |
 | The View Hotel | 8.49041, -13.23532 | Overture place |
@@ -113,7 +113,25 @@ None of these markers has been moved.
 | OceanView Country Club & Resort | None at Sussex | The only "Ocean View" hotel found (8.44912, -13.27906) is at Lumley, not Sussex. The current marker is an earlier approximation of mine |
 | Franco's Resort | 8.34734, -13.23197 | Overture place "Franco's Beach" |
 | Kent boat departure | 8.17531, -13.16278 | OSM "Kent Beach Parking", a car park rather than a jetty |
-| Cape Sierra Leone Lighthouse | 8.4986, -13.2963 (current marker) | No OSM lighthouse. Nearby OSM features: a radar tower (8.49799, -13.29630, 68 m away) and "Cape Light House Jetty" (8.49821, -13.29563) |
+| Cape Sierra Leone Lighthouse | 8.49843, -13.29643 (**moved here** from 8.4986, -13.2963) | Coordinates from Wikipedia and the Chance Heritage Trust; on land. No OSM lighthouse. Nearby OSM features: a radar tower (8.49799, -13.29630, 68 m away) and "Cape Light House Jetty" (8.49821, -13.29563) |
+
+## Added places (pins only, no 3D model)
+
+| Place | Marker | Source |
+|---|---|---|
+| Gigibontà | 8.468661, -13.281044 | Overture place (casual eatery). Listings put it on Lumley Beach Road, "in the middle of Lumley beach" |
+| The Warehouse (by Evoque) | 8.488424, -13.28922 | Overture place "The Warehouse" (dance club), on Lumley Beach Road |
+| FCC Building (New City Hall) | 8.49043, -13.235264 | Overture place "Freetown City Council", on Wallace Johnson Street. Its address, 17 Wallace Johnson Street, is also listed for The View Hotel |
+| JMBICC Conference Centre | 8.6187, -13.1848 | [jmbicc.com](https://jmbicc.com). At Lungi, next to the airport |
+
+### Not placed: location not found
+
+| Place | What I found |
+|---|---|
+| Wan Wan Wan | 79 Rue de la Paix, IMATT, off Samsumana Drive (Fambul, Wanderlog). No coordinates, and the street isn't in the map data |
+| Gigi Bonta Beach Bar | The only point found (8.487257, -13.229411) is in central Freetown, not on a beach |
+| Lyly's | Only "Lily's Sierra" found, at two points on Lumley Beach Road: 8.47352, -13.2828 and 8.479356, -13.284922 |
+| Murray Town Field | Not found. Possibly Monjasa Park in Murray Town; its location wasn't found either |
 
 ## Overlaps
 

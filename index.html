@@ -35,13 +35,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,syste
 .pin{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;border:0;background:none;padding:0;font:inherit;display:flex;flex-direction:column;align-items:center}
 .pin .ic{width:36px;height:36px;border-radius:50%;background:var(--c);border:2px solid #fff;display:grid;place-items:center;box-shadow:0 3px 10px #0005;transition:transform .15s}
 .pin .ic svg{width:20px;height:20px;fill:#fff;pointer-events:none}
-.pin .nm{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff;font-weight:600;font-size:13px;padding:5px 10px 4px;border-radius:5px;background:var(--c);box-shadow:0 3px 10px #0004;opacity:0;pointer-events:none;transition:opacity .12s}
+.pin .nm{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(300px,80vw);text-align:center;color:#fff;font-weight:600;font-size:13px;padding:5px 10px 4px;border-radius:5px;background:var(--c);box-shadow:0 3px 10px #0004;opacity:0;pointer-events:none;transition:opacity .12s}
 .pin:hover,.pin:focus-visible,.pin.on{z-index:1000!important}
 .pin:hover .nm,.pin:focus-visible .nm,.pin.on .nm{opacity:1}
 .pin:hover .ic,.pin.on .ic{transform:scale(1.18)}
 .pin i{position:absolute;right:-7px;top:-6px;background:#fff;color:var(--pin);font:800 11px/18px Overpass;min-width:18px;height:18px;border-radius:9px;pointer-events:none;text-align:center;font-style:normal;box-shadow:0 1px 4px #0004}
 .pin.mini .ic{width:22px;height:22px;border-width:1.5px}.pin.mini .ic svg{width:12px;height:12px}.pin.mini i{display:none}
 .pin.ev .ic{animation:bob 2.4s ease-in-out infinite}
+.pin .nm b{display:block;font-weight:600}.pin .nm small{display:block;font-weight:500;font-size:12px;line-height:1.3;margin-top:3px;opacity:.95}
+.evs a,.evs .go{display:inline-block;margin-top:4px;font:inherit;font-size:12px;font-weight:700;color:var(--pin);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}.evs .go{display:block}
 @keyframes bob{50%{transform:translateY(-3px)}}
 .tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:800;font-size:12px;color:#2b3a33;text-shadow:0 0 3px #fff,0 0 6px #fff;letter-spacing:.02em}
 .tag.w{color:#fff;font-style:italic;font-weight:600;font-size:15px;text-shadow:0 1px 4px #0058a0}
@@ -63,7 +65,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,syste
 .card p{margin:8px 0 0;font-size:15px}
 .card .geo{font-size:13px;color:var(--mute);margin-top:6px}
 .evs{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
-.evs li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.evs li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .evs li.off{opacity:.5}.evs li.on{border-color:var(--pin);background:light-dark(#fff3f0,#2a1d19)}
 .evs b{color:var(--pin);font-size:13px;line-height:1.3}
 .evs span{font-size:14px;line-height:1.35}.evs small{display:block;color:var(--mute);font-size:12px}
@@ -123,23 +125,23 @@ const svgIcon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]
 const KIND={event:'Event venue · recreation',landmark:'Landmark',transport:'Transport'};
 // real coordinates (lat, lon)
 const PLACES=[
- {id:'lumley',name:'Lumley Beach',t:'event',lat:8.47386,lon:-13.28340,v:'lumley',d:'Freetown\'s long Atlantic beach, lined with bars and grills. The city\'s favourite place for weekend crowds, sunset football and open-air parties.',ev:[['Every Sun','Beach football and sunset sound systems'],['Fri nights','Live music at the beach bars'],['31 Dec','New Year\'s Eve beach party and fireworks']]},
- {id:'golf',name:'Freetown Golf Club',t:'event',lat:8.46297,lon:-13.27717,v:'golf',d:'Seaside golf course behind Lumley Beach, home to club tournaments and charity days.',ev:[['Monthly','Members\' medal competition'],['Apr','Independence charity golf day']]},
- {id:'stadium',name:'National Stadium',t:'event',lat:8.47960,lon:-13.24900,v:'stadium',d:'The Siaka Stevens Stadium at Brookfields: home of the national football team and the city\'s biggest venue for matches, rallies and concerts.',ev:[['27 Apr','Independence Day celebrations'],['Match days','Leone Stars home internationals'],['Weekends','Premier League club fixtures']]},
- {id:'amuse',name:'Freetown Amusement Park',t:'event',lat:8.48693,lon:-13.23247,v:'amuse',d:'Public park and fairground in central Freetown, a short walk east of the Cotton Tree.',ev:[['Weekends','Family rides and food stalls'],['Eid & Christmas','Holiday funfair']]},
- {id:'market',name:'Big Market',t:'event',lat:8.48982,lon:-13.23653,d:'Covered craft market on Wallace Johnson Street: carvings, gara cloth, jewellery and street food.',ev:[['Daily','Craft and textile stalls'],['Dec','Christmas craft fair']]},
- {id:'attouga',name:'Attouga Stadium',t:'event',lat:8.48575,lon:-13.21106,v:'attouga',d:'Mini-stadium in the East End, used for local league and community football.',ev:[['Weekends','Community league matches']]},
- {id:'leicester',name:'Leicester Peak',t:'event',lat:8.44963,lon:-13.22382,d:'A 594 m hilltop above the city with sweeping views of Freetown, the harbour and the Atlantic. A popular hike.',ev:[['Sat mornings','Group hike to the summit'],['Dry season','Sunset photography walks']]},
- {id:'tacugama',name:'Tacugama Chimpanzee Sanctuary',t:'event',lat:8.41998,lon:-13.20628,d:'Rainforest sanctuary inside the Western Area Peninsula National Park, caring for rescued chimpanzees, with guided walks and eco-lodges.',ev:[['Daily','Guided sanctuary tours'],['Weekends','Forest hikes and night walks']]},
+ {id:'lumley',name:'Lumley Beach',t:'event',lat:8.47386,lon:-13.28340,v:'lumley',d:'Freetown\'s long Atlantic beach, lined with bars and grills. The city\'s favourite place for weekend crowds, sunset football and open-air parties.'},
+ {id:'golf',name:'Freetown Golf Club',t:'event',lat:8.46297,lon:-13.27717,v:'golf',d:'Seaside golf course behind Lumley Beach, home to club tournaments and charity days.'},
+ {id:'stadium',name:'National Stadium',t:'event',lat:8.47960,lon:-13.24900,v:'stadium',d:'The Siaka Stevens Stadium at Brookfields: home of the national football team and the city\'s biggest venue for matches, rallies and concerts.'},
+ {id:'amuse',name:'Freetown Amusement Park',t:'event',lat:8.48693,lon:-13.23247,v:'amuse',d:'Public park and fairground in central Freetown, a short walk east of the Cotton Tree.'},
+ {id:'market',name:'Big Market',t:'event',lat:8.48982,lon:-13.23653,d:'Covered craft market on Wallace Johnson Street: carvings, gara cloth, jewellery and street food.'},
+ {id:'attouga',name:'Attouga Stadium',t:'event',lat:8.48575,lon:-13.21106,v:'attouga',d:'Mini-stadium in the East End, used for local league and community football.'},
+ {id:'leicester',name:'Leicester Peak',t:'event',lat:8.44963,lon:-13.22382,d:'A 594 m hilltop above the city with sweeping views of Freetown, the harbour and the Atlantic. A popular hike.'},
+ {id:'tacugama',name:'Tacugama Chimpanzee Sanctuary',t:'event',lat:8.41998,lon:-13.20628,d:'Rainforest sanctuary inside the Western Area Peninsula National Park, caring for rescued chimpanzees, with guided walks and eco-lodges.'},
  {id:'hq',f:'hq',name:'HQ Clubhouse',t:'event',lat:8.47311,lon:-13.28275,a:'Lumley Beach Road',d:'Bar, restaurant and event venue on Lumley Beach Road.'},
  {id:'chapter',f:'chapter',name:'Chapter One',t:'event',lat:8.47463,lon:-13.28325,a:'Lumley Beach Road',ap:1,d:'Lounge and event venue on Lumley Beach Road.'},
- {id:'kabbana',f:'kabbana',name:'Kabbana',t:'event',lat:8.47410,lon:-13.28300,a:'Beach Road, Lumley Beach',ap:1,d:'Beach club on Lumley Beach, off Beach Road.'},
+ {id:'kabbana',f:'kabbana',name:'Kabbana',t:'event',lat:8.47463,lon:-13.28325,a:'Beach Road, Lumley Beach',s:'Overture Maps place "Kabbana SL". It is the same point as Chapter One',d:'Beach club on Lumley Beach, off Beach Road.'},
  {id:'radisson',f:'radisson',name:'Radisson Blu Mammy Yoko Hotel & Garden',t:'event',lat:8.49225,lon:-13.29008,a:'Lumley Beach Road, Aberdeen',d:'Beachfront hotel at the Aberdeen end of Lumley Beach Road, whose garden is used for weddings, concerts and conferences.'},
  {id:'bintumani',f:'bintumani',name:'Bintumani Hotel & Car Park',t:'event',lat:8.49710,lon:-13.28866,a:'Aberdeen',d:'Large hotel on the Aberdeen headland; its car park is used for open-air concerts and events.'},
  {id:'lead',f:'lead',name:'The Lead Hotel',t:'event',lat:8.49470,lon:-13.29524,a:'Aberdeen',d:'Hotel at Aberdeen, near Cape Sierra Leone.'},
  {id:'aqua',f:'aqua',name:'Freetown Aqua Sports Club',t:'event',lat:8.49450,lon:-13.29350,a:'Aberdeen',ap:1,d:'Water-sports and social club on the Aberdeen waterfront at Man of War Bay.'},
  {id:'kona',f:'kona',name:'The Kona',t:'event',lat:8.48765,lon:-13.28558,a:'Aberdeen',d:'Lounge and restaurant at Aberdeen.'},
- {id:'sugarland',f:'sugarland',name:'Sugarland Beach',t:'event',lat:8.42133,lon:-13.28196,a:'Goderich',d:'Beach at Goderich, south of Lumley along the peninsula road.'},
+ {id:'sugarland',f:'sugarland',name:'Sugarland Beach',t:'event',lat:8.42718,lon:-13.28442,s:'Overture Maps place',a:'Goderich',d:'Beach at Goderich, south of Lumley along the peninsula road.'},
  {id:'countrylodge',f:'countrylodge',name:'The Country Lodge Hotel',t:'event',lat:8.45681,lon:-13.25624,a:'Hill Station',d:'Hilltop hotel at Hill Station with views over the city.'},
  {id:'swiss',f:'swiss',name:'The Swiss Hotel',t:'event',lat:8.46184,lon:-13.26926,a:'Spur Road',d:'Hotel on Spur Road.'},
  {id:'view',f:'view',name:'The View Hotel, Restaurant & Sky Lounge',t:'event',lat:8.49041,lon:-13.23532,a:'Wallace Johnson Street',d:'Hotel on Wallace Johnson Street in central Freetown with a restaurant and rooftop sky lounge.'},
@@ -151,7 +153,7 @@ const PLACES=[
  {id:'mosque',name:'Freetown Central Mosque',t:'landmark',lat:8.49190,lon:-13.23295,d:'One of the city\'s principal mosques, near the waterfront in central Freetown.'},
  {id:'youyi',name:'Youyi Building',t:'landmark',lat:8.47606,lon:-13.24806,d:'Large government office complex at Brookfields, housing several national ministries.'},
  {id:'fbc',name:'Fourah Bay College',t:'landmark',lat:8.47780,lon:-13.22123,v:'fbc',d:'Founded in 1827, the oldest Western-style university in West Africa, on the slopes of Mount Aureol.'},
- {id:'cape',name:'Cape Sierra Leone Lighthouse',t:'landmark',lat:8.4986,lon:-13.2963,d:'Lighthouse at the north-west tip of the peninsula, where the Atlantic meets the Sierra Leone River estuary.'},
+ {id:'cape',name:'Cape Sierra Leone Lighthouse',t:'landmark',lat:8.49843,lon:-13.29643,s:'Wikipedia and the Chance Heritage Trust',d:'Lighthouse at the north-west tip of the peninsula, where the Atlantic meets the Sierra Leone River estuary.'},
  {id:'quay',name:'Queen Elizabeth II Quay',t:'transport',lat:8.49250,lon:-13.21263,v:'quay',d:'Freetown\'s deep-water port at Cline Town, where container ships load and unload.'},
  {id:'kissyferry',name:'Kissy Ferry Terminal',t:'transport',lat:8.48516,lon:-13.20284,d:'Car and passenger ferry across the Sierra Leone River estuary to Tagrin, for Lungi International Airport.'},
  {id:'seacoach',name:'Aberdeen water-taxi jetty',t:'transport',lat:8.49315,lon:-13.27406,d:'Jetty by Aberdeen Bridge; fast boats cross the estuary to Lungi for the airport.'},
@@ -161,8 +163,55 @@ const PLACES=[
  {id:'oceanview',f:'oceanview',r:1,name:'OceanView Country Club & Resort',t:'event',lat:8.35000,lon:-13.23450,a:'Sussex',ap:1,d:'Country club and resort at Sussex.'},
  {id:'francos',f:'francos',r:1,name:'Franco\'s Resort',t:'event',lat:8.34734,lon:-13.23197,a:'Sussex',d:'Beach resort at Sussex.'},
  {id:'kent',f:'kent',r:1,name:'Kent boat departure',t:'transport',lat:8.17531,lon:-13.16278,a:'Kent',d:'Fishing village at the southern tip of the peninsula, where boats leave for the Banana Islands.'},
+ {id:'gigibonta',name:'Gigibontà',t:'event',lat:8.468661,lon:-13.281044,a:'Lumley Beach Road',s:'Overture Maps place',d:'Italian pizzeria and gelato bar on Lumley Beach Road, in the middle of Lumley Beach.'},
+ {id:'warehouse',name:'The Warehouse (by Evoque)',t:'event',lat:8.488424,lon:-13.28922,a:'Lumley Beach Road',s:'Overture Maps place',d:'Club and event space on Lumley Beach Road.'},
+ {id:'fcc',name:'FCC Building (New City Hall)',t:'landmark',lat:8.49043,lon:-13.235264,a:'17 Wallace Johnson Street',s:'Overture Maps place "Freetown City Council". The View Hotel gives the same street address',d:'The 15-storey New City Hall, home of Freetown City Council, on Wallace Johnson Street.'},
+ {id:'jmbicc',name:'JMBICC Conference Centre',t:'event',lat:8.6187,lon:-13.1848,a:'Lungi, next to the airport',s:'jmbicc.com',d:'International conference centre at Lungi, beside the airport. Commissioned in July 2026.'},
  {id:'banana',f:'banana',r:1,name:'Banana Islands',t:'event',lat:8.13730,lon:-13.19240,a:'Dublin village, reached from Kent',d:'Small islands off Kent (Dublin, Ricketts and Mes-Meheux) reached by boat; known for beaches, snorkelling and historic ruins.'},
 ];
+// Events from the Milli On The Move flyer. d = first day, e = last day, t = time on the flyer, at = place id (or date → place id),
+// v = what we know about the venue, u = source. Events with no 'at' have no venue found and appear only in the day list.
+const NF='Venue not found online';
+const EVENTS=[
+ {d:'2026-11-21',t:'7 PM',n:'Di-Spat & Antidote: Unlimited Cocktails Party',at:'warehouse',c:'party',v:'Venue of the June 2026 edition. This date\'s venue is not confirmed',u:'https://www.minabilkis.com/post/top-7-things-to-do-in-freetown-in-june-2026'},
+ {d:'2026-11-21',t:'5 PM',n:'Touch Down Salone – Luxury Lifestyle Party',c:'party',v:NF},
+ {d:'2026-11-22',t:'7:30 AM',n:'VSL: #Movember',at:'banana',c:'trip',v:'Venue as on the flyer (organiser: VSL Travel)'},
+ {d:'2026-11-25',e:'2026-11-30',n:'One Nation Reggae Festival',at:{'2026-11-28':'radisson','2026-11-29':'sugarland'},c:'fest',v:'Fusion Concert at Radisson Blu Garden (28 Nov), Beach Freestyle at Sugarland Beach (29 Nov), closing day on Bunce Island (not on the map)',u:'https://www.visitsierraleone.org/one-nation-reggae-festival-vol-2-six-days-of-music-culture-and-unity/'},
+ {d:'2026-11-28',t:'6 PM',n:'The Idalias – Luxe Day Club Experience',c:'party',v:NF},
+ {d:'2026-11-28',t:'4 PM',n:'Verve – Afterglow by Verve',c:'party',v:NF},
+ {d:'2026-12-04',n:'Funky Fest',at:'gigibonta',c:'fest',v:'The 2025 editions were on the beachfront next to Gigibonta. No 2026 venue announced',u:'https://www.facebook.com/funkyfestsl2022/'},
+ {d:'2026-12-04',e:'2026-12-06',n:'Soba Wear SL – Ray Ban Party Weekend Experience',c:'party',v:NF},
+ {d:'2026-12-05',t:'12 PM',n:'Food Fest',at:'radisson',c:'food',v:'Likely: an online listing ("Food Festival 2026") matches the date and time',u:'https://joinfoodfest.com/events/food-festival-2026'},
+ {d:'2026-12-05',t:'5:30 PM',n:'Power Pilates Charity Event',c:'sport',v:NF},
+ {d:'2026-12-09',e:'2026-12-11',n:'Salone Civic Festival',at:'youyi',c:'culture',v:'Held on the Youyi Building lawn in 2024 and at Miatta Civic Centre in 2025. The 2026 venue is not confirmed',u:'https://thecalabashnewspaper.com/all-roads-lead-to-the-salone-civic-festival-on-december-11-12/'},
+ {d:'2026-12-12',t:'6 PM',n:'THOA Festival',at:'theplace',c:'fest',v:'Confirmed on the official site. Runs 6 PM–6 AM',u:'https://www.thoaofficial.com/'},
+ {d:'2026-12-12',t:'3 PM',n:'Afterglow – The Poolside Experience',c:'party',v:NF},
+ {d:'2026-12-13',t:'2:30 PM',n:'VSL Meat & Greet',at:'aqua',c:'food',v:'Venue of the December 2025 edition. The 2026 venue is not confirmed',u:'https://www.visitsierraleone.org/4-exciting-activities-with-vsl-travel-this-festive-season/'},
+ {d:'2026-12-13',t:'2 PM',n:'Sips by Diamond – The Sops Market',c:'food',v:NF+'. Name as printed on the flyer'},
+ {d:'2026-12-16',n:'Afro Wave – White Party',c:'party',v:NF},
+ {d:'2026-12-18',t:'2 PM',n:'Iratottermix – Full Court Frequency',c:'party',v:NF+'. Name read from stylised text'},
+ {d:'2026-12-20',n:'Brunchin\' Day Party',at:'theplace',c:'party',v:'Date conflict: an online listing says Sun 27 Dec (brunch 1 PM, beach sunset 6 PM), the flyer says 20 Dec',u:'https://fambul.com/events/its-brunchin'},
+ {d:'2026-12-21',e:'2026-12-22',n:'Gbam Gbaode Festival',c:'fest',v:'Described as a beach festival in Freetown; the beach is not named',u:'https://www.facebook.com/gbamgbaode/'},
+ {d:'2026-12-23',t:'5 PM',n:'Freetown Detty Rave',c:'party',v:NF},
+ {d:'2026-12-24',t:'10 PM',n:'Ballin Freetown – Black & Gold Party',c:'party',v:'The 2019 edition was at the Golden Tulip Hotel, which is not on the map',u:'https://www.fambul.com/ballinfreetown'},
+ {d:'2026-12-26',n:'The Chemist Game Night',c:'party',v:NF},
+ {d:'2026-12-26',e:'2026-12-27',n:'Koju Makoju Festival',at:'sugarland',c:'fest',v:'Venue of the April 2026 edition. This edition\'s venue is not confirmed',u:'https://www.instagram.com/kojumakoju_festival/'},
+ {d:'2026-12-27',n:'Ballin Freetown: Spray Day Pool Party',at:'radisson',c:'party',v:'Earlier Ballin pool parties were at the Radisson Blu; the December 2024 party was at The Country Lodge. The 2026 venue is not confirmed',u:'https://www.fambul.com/ballinfreetown'},
+ {d:'2026-12-27',n:'Abizzy – All White Freetown',at:'chapter',c:'party',v:'Unsure: organiser posts naming Chapter One may refer to 2025, and a December 2025 listing gave a different venue',u:'https://www.slfestivals.com/events/abizzy-all-white-party'},
+ {d:'2026-12-27',t:'4 PM',n:'Ka\'thorma – The Vibe Curators',c:'party',v:NF+'. Name read from stylised text'},
+ {d:'2026-12-27',t:'12 PM',n:'Brunchella Day Party & Concert',at:'countrylodge',c:'party',v:'Confirmed on Eventbrite, 12 PM–11:45 PM',u:'https://www.eventbrite.com/e/detty-december-brunchella-brunch-day-party-concert-tickets-1990154050338'},
+ {d:'2026-12-28',t:'3 PM',n:'Daytoxx – A Story of Silk & Linen',at:'swiss',c:'party',v:'The 2022 edition was at the Swiss Hotel Sky Garden. The 2026 venue is not confirmed',u:'https://www.minabilkis.com/post/top-7-things-to-do-in-freetown-in-december-2022'},
+ {d:'2026-12-28',e:'2026-12-30',n:'HSL Kids Tourism & Cultural Experience',at:'hello',c:'culture',v:'Venue is a guess: probably run by Hello Sierra Leone, whose tours start at the National Railway Museum. No listing found',u:'https://hellosierraleone.com/day-tours-excursions/'},
+ {d:'2026-12-29',t:'2 PM',n:'All White Boat Party',c:'party',v:'Confirmed on Eventbrite, which says 12 PM (the flyer says 2 PM). Listing address 38 High Broad Street; the departure point is not stated',u:'https://www.eventbrite.com/d/sierra-leone--freetown/freetown/'},
+ {d:'2026-12-30',t:'9 PM',n:'The Kona New Year\'s Eve Party',at:'kona',c:'party',v:'The 2024 edition was at The Kona. The flyer says 30 Dec, not 31 Dec',u:'https://fambul.com/events/new-years-eve-party'},
+ {d:'2027-01-01',t:'3 PM',n:'Day Ja Vu Day Party',at:'oceanview',c:'party',v:'The 1 January 2025 edition was at OceanView, Sussex. The 2027 venue is not confirmed',u:'https://fambul.com/events/day-ja-vu'},
+ {d:'2027-01-02',n:'Triple Fest Festival',c:'fest',v:NF},
+ {d:'2027-01-02',n:'Wokentu 2027',c:'fest',v:NF},
+ {d:'2027-01-03',t:'8 PM',n:'Last Night in Freetown',c:'party',v:NF},
+];
+EVENTS.forEach(e=>{e.e=e.e||e.d;if(!e.at)return;const m=typeof e.at==='string'?{[e.at]:[e.d,e.e]}:Object.fromEntries(Object.entries(e.at).map(([k,id])=>[id,[k,k]]));
+ for(const[id,[d0,d1]]of Object.entries(m)){const p=PLACES.find(q=>q.id===id);(p.ev=p.ev||[]).push({e,d0,d1})}});
+PLACES.forEach(p=>p.ev&&p.ev.sort((a,b)=>a.d0<b.d0?-1:1));
 const TAGS=[['Lakka',8.3981,-13.2656],['Hamilton',8.3827,-13.2595],['Sussex',8.3500,-13.2300],['Tokeh',8.3085,-13.1880],['York',8.2857,-13.1789],['Bureh Town',8.2062,-13.1572],['Kent',8.1738,-13.1570],['Dublin',8.1300,-13.2000],['Ricketts',8.1009,-13.2362],['Hastings',8.3873,-13.1387],['Aberdeen',8.4955,-13.2867],['Lumley',8.4560,-13.2714],['Wilberforce',8.4754,-13.2636],['Hill Station',8.4594,-13.2539],['Congo Town',8.4842,-13.2571],['Murray Town',8.4916,-13.2653],['Kingtom',8.4874,-13.2449],['Brookfields',8.4778,-13.2461],['Tower Hill',8.4851,-13.2324],['Mount Aureol',8.4781,-13.2205],['Cline Town',8.4882,-13.2091],['Kissy',8.4686,-13.1893],['Wellington',8.4476,-13.1706],['New England',8.4676,-13.2366],['Goderich',8.4330,-13.2889],['Regent',8.4355,-13.2185],['Western Area Peninsula National Park',8.4170,-13.2450]];
 const WTAGS=[['Atlantic Ocean',8.445,-13.2975],['Sierra Leone River',8.5015,-13.2400],['Aberdeen Creek',8.4855,-13.2790]];
 // projection: metres from the Cotton Tree, x east, z south; 1 scene unit = 10 m
@@ -288,8 +337,8 @@ const movers=[],boats=[],clouds=[];let LM=null;
 const labels=document.getElementById('labels');
 PLACES.forEach(p=>{p.x=mx(p.lon);p.z=mz(p.lat)});
 const pins=PLACES.map(p=>{const b=document.createElement('button');b.className='pin'+(p.ev?' ev':'');b.style.setProperty('--c',COL[p.t]);
- const ic=document.createElement('span');ic.className='ic';ic.innerHTML=svgIcon(kindOf(p));const s=document.createElement('span');s.className='nm';s.textContent=p.name;b.append(s,ic);if(p.ev){const n=document.createElement('i');n.textContent=p.ev.length;b.append(n);p.badge=n}
- b.setAttribute('aria-label',p.name+(p.ev?`, ${p.ev.length} events`:''));b.addEventListener('click',e=>{e.stopPropagation();select(p.id,true)});b.addEventListener('pointerdown',e=>e.stopPropagation());labels.append(b);return b});
+ const ic=document.createElement('span');ic.className='ic';ic.innerHTML=svgIcon(kindOf(p));const s=document.createElement('span');s.className='nm';const sn=document.createElement('b');sn.textContent=p.name;s.append(sn);b.append(s,ic);if(p.ev){p.nmEv=document.createElement('span');s.append(p.nmEv);const n=document.createElement('i');b.append(n);p.badge=n}
+ p.pin=b;b.setAttribute('aria-label',p.name);b.addEventListener('click',e=>{e.stopPropagation();select(p.id,true)});b.addEventListener('pointerdown',e=>e.stopPropagation());labels.append(b);return b});
 const tags=[...TAGS.map(t=>[...t,'']),...WTAGS.map(t=>[...t,'w'])].map(([t,lat,lon,w])=>{const d=document.createElement('div');d.className='tag '+w;d.textContent=t;labels.append(d);return{d,w,x:mx(lon),z:mz(lat)}});
 
 // ---- camera control
@@ -322,48 +371,60 @@ btn('zin',()=>flyTo({zm:Math.min(40,st.zm*1.6)},300));btn('zout',()=>flyTo({zm:M
 btn('rl',()=>flyTo({th:st.th+Math.PI/4},400));btn('rr',()=>flyTo({th:st.th-Math.PI/4},400));btn('home',()=>{flyTo(HOME);select(null)});
 
 // ---- floating nav (date, category, All) and place card
-// event categories (same order as each place's ev list)
-const ECAT={lumley:['sport','music','holiday'],golf:['sport','sport'],stadium:['holiday','sport','sport'],amuse:['family','holiday'],market:['family','holiday'],attouga:['sport'],leicester:['outdoors','outdoors'],tacugama:['outdoors','outdoors']};
-const CATS=[['all','All categories'],['music','Music & parties'],['sport','Sport'],['outdoors','Outdoors & tours'],['family','Markets & family'],['holiday','Holidays'],
+const CATS=[['all','All categories'],['party','Parties'],['fest','Festivals & concerts'],['food','Food & markets'],['sport','Sport & wellness'],['trip','Trips & tours'],['culture','Culture & family'],
  ['landmark','Landmarks'],['transport','Ferries & airport'],['pen','Beaches & islands']];
 const PLACECAT={landmark:1,transport:1,pen:1},CATNAME=Object.fromEntries(CATS);
-// when is an event on? listings give a weekday, a date or 'Daily'/'Weekends'; anything else (monthly, match days, seasons) has no fixed day
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-function onDay(w,d){if(!d)return true;if(w==='Daily')return true;if(w==='Weekends')return d.getDay()%6===0;
- let m=w.match(/^(?:Every )?(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\b/);if(m)return d.getDay()===DAYS.indexOf(m[1]);
- m=w.match(/^(\d{1,2}) (\w{3})$/);if(m)return d.getDate()===+m[1]&&d.getMonth()===MON.indexOf(m[2]);
- if(w==='Eid & Christmas')return d.getMonth()===11&&d.getDate()===25;return false}
-const fixedDay=w=>/^(Daily|Weekends|(Every )?(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\b|\d{1,2} \w{3}$)|Christmas/.test(w);
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const TODAY=ymd(new Date());
+const dm=k=>{const[y,m,d]=k.split('-');return[+d,MON[m-1]]};
+const range=(a,b)=>{const[d0,m0]=dm(a),[d1,m1]=dm(b);return a===b?d0+' '+m0:m0===m1?d0+'–'+d1+' '+m0:d0+' '+m0+' – '+d1+' '+m1};
 let fcat='all',fday=null,cur=null;
 const card=document.getElementById('card'),fdate=document.getElementById('fdate'),fcatSel=document.getElementById('fcat'),fall=document.getElementById('fall'),fcount=document.getElementById('fcount');
-const evOf=p=>(p.ev||[]).map((e,i)=>({w:e[0],t:e[1],cat:(ECAT[p.id]||[])[i],on:onDay(e[0],fday)}));
-const countOn=()=>PLACES.reduce((s,p)=>s+evOf(p).filter(e=>e.on).length,0);
-const show=p=>{if(PLACECAT[fcat])return fcat==='pen'?!!p.r:p.t===fcat;
- if(fcat!=='all')return evOf(p).some(e=>e.on&&e.cat===fcat);
- return !p.ev||evOf(p).some(e=>e.on)};
+// fday: the chosen day as 'YYYY-MM-DD', or null for any date (then: everything from today on)
+const onD=(d0,d1)=>fday?d0<=fday&&fday<=d1:d1>=TODAY;
+const catOK=e=>fcat==='all'||!!PLACECAT[fcat]||e.c===fcat;
+const evOf=p=>(p.ev||[]).filter(o=>onD(o.d0,o.d1)&&catOK(o.e));
+const dayEvents=()=>EVENTS.filter(e=>onD(e.d,e.e)&&catOK(e)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+const show=p=>PLACECAT[fcat]?(fcat==='pen'?!!p.r:p.t===fcat):(fday||fcat!=='all')?evOf(p).length>0:true;
+const showModel=p=>PLACECAT[fcat]?show(p):true;
 const dayLabel=(d,k)=>(k===0?'Today · ':k===1?'Tomorrow · ':'')+DAYS[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()];
 (()=>{const t=new Date();t.setHours(12,0,0,0);const o=[new Option('Any date','')];
- for(let k=0;k<14;k++){const d=new Date(t);d.setDate(t.getDate()+k);o.push(new Option(dayLabel(d,k),d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')))}
- fdate.append(...o);fdate.selectedIndex=1;fday=new Date(fdate.value+'T12:00');fcatSel.append(...CATS.map(([v,l])=>new Option(l,v)))})();
-function applyFilter(){const n=countOn();fcount.textContent=n;fall.setAttribute('aria-pressed',fcat==='all');fcatSel.value=fcat;
- fall.setAttribute('aria-label','All events: '+n+' on '+(fday?fdate.options[fdate.selectedIndex].text:'any date'));
- PLACES.forEach(p=>{if(p.badge){const k=evOf(p).filter(e=>e.on&&(fcat==='all'||PLACECAT[fcat]||e.cat===fcat)).length;p.badge.textContent=k;p.badge.style.display=k?'':'none'}});
- if(cur&&!show(PLACES.find(q=>q.id===cur)))select(null);else renderCard()}
-fdate.addEventListener('change',()=>{fday=fdate.value?new Date(fdate.value+'T12:00'):null;applyFilter()});
+ const last=EVENTS.reduce((m,e)=>e.e>m?e.e:m,'');
+ for(let k=0;k<400;k++){const d=new Date(t);d.setDate(t.getDate()+k);const v=ymd(d);if(k>=14&&v>last)break;o.push(new Option(dayLabel(d,k),v))}
+ fdate.append(...o);fdate.selectedIndex=1;fday=fdate.value;fcatSel.append(...CATS.map(([v,l])=>new Option(l,v)))})();
+const when=o=>(fday?'':range(o.d0,o.d1)+' · ')+o.e.n+(o.e.t?' · '+o.e.t:'');
+function applyFilter(){const n=dayEvents().length;fcount.textContent=n;fall.setAttribute('aria-pressed',fcat==='all');fcatSel.value=fcat;
+ fall.setAttribute('aria-label','All events: '+n+(fday?' on '+fdate.options[fdate.selectedIndex].text:' from today'));
+ PLACES.forEach(p=>{if(!p.badge)return;const os=evOf(p),k=os.length;p.badge.textContent=k;p.badge.style.display=k?'':'none';p.pin.classList.toggle('ev',k>0);
+  p.nmEv.replaceChildren(...os.slice(0,4).map(o=>el('small','',when(o))),...(k>4?[el('small','','+ '+(k-4)+' more')]:[]));
+  p.pin.setAttribute('aria-label',p.name+(k?', '+k+(k>1?' events':' event')+(fday?' on this day':' coming up'):''))});
+ if(cur&&cur!=='@day'&&!show(PLACES.find(q=>q.id===cur)))select(null);else renderCard()}
+fdate.addEventListener('change',()=>{fday=fdate.value||null;applyFilter()});
 fcatSel.addEventListener('change',()=>{fcat=fcatSel.value;applyFilter();if(fcat==='pen')flyTo({tx:120,tz:2250,zm:NARROW?.2:.26,th:-0.3,ph:0.9},1400)});
-fall.addEventListener('click',()=>{fcat='all';applyFilter()});
+fall.addEventListener('click',()=>{fcat='all';select('@day')});
 for(const e of[card,document.querySelector('.topnav'),document.querySelector('.src')]){e.addEventListener('pointerdown',ev=>ev.stopPropagation());e.addEventListener('wheel',ev=>ev.stopPropagation(),{passive:true})}
 const fmt=(v,a,b)=>Math.abs(v).toFixed(4)+'°'+(v<0?b:a);
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
-function renderCard(){const p=PLACES.find(q=>q.id===cur);card.hidden=!p;card.innerHTML='';if(!p)return;
+function renderDay(){card.hidden=false;card.innerHTML='';const x=el('button','x','×');x.setAttribute('aria-label','Close');x.addEventListener('click',()=>select(null));
+ const es=dayEvents();card.append(x,el('h2','',fday?'Events on '+fdate.options[fdate.selectedIndex].text.replace(/^(Today|Tomorrow) · /,''):'Upcoming events'),el('div','kind',es.length+(es.length===1?' event':' events')));
+ const ul=el('ul','evs');es.forEach(e=>{const li=el('li');const b=el('b','',(fday?'':range(e.d,e.e)+' · ')+(e.t||'')),sp=el('span','',e.n);
+  const ids=typeof e.at==='string'?[e.at]:e.at?Object.entries(e.at).filter(([k])=>!fday||k===fday).map(([,v])=>v):[];
+  if(ids.length)ids.forEach(id=>{const p=PLACES.find(q=>q.id===id);const a=el('button','go',p.name);a.addEventListener('click',()=>select(id,true));sp.append(a)});
+  else sp.append(el('small','',e.at?'Not at a mapped venue on this day':NF));li.append(b,sp);ul.append(li)});card.append(ul);
+ card.append(el('div','note','Events from the Milli On The Move flyer. Events without a venue on the map are listed here only.'))}
+function renderCard(){if(cur==='@day')return renderDay();const p=PLACES.find(q=>q.id===cur);card.hidden=!p;card.innerHTML='';if(!p)return;
  const x=el('button','x','×');x.setAttribute('aria-label','Close');x.addEventListener('click',()=>select(null));
  const ic=el('div','lic');ic.style.setProperty('--c',COL[p.t]);ic.innerHTML=svgIcon(kindOf(p));
  card.append(x,ic,el('h2','',p.name),el('div','kind',KIND[p.t]),el('p','',p.d));if(p.a)card.append(el('div','geo',p.a));
  card.append(el('div','geo',fmt(p.lat,'N','S')+', '+fmt(p.lon,'E','W')+(H?' · '+Math.round(Math.max(0,hAt(p.x,p.z)))+' m above sea':'')));
- if(p.ev){const ul=el('ul','evs');evOf(p).forEach(e=>{const li=el('li',fday?(e.on?'on':'off'):'');const b=el('b','',e.w),sp=el('span','',e.t);
-   sp.append(el('small','',(CATNAME[e.cat]||'')+(fday?(e.on?' · on this day':fixedDay(e.w)?' · not on this day':' · date varies'):'')));li.append(b,sp);ul.append(li)});card.append(ul);
-  card.append(el('div','note','Sample listings for illustration. Check dates and times locally before you go.'))}
- const it=LM&&LM.items.find(q=>q.p===p);if(it)card.append(el('div','note',it.confirmed?'Location: '+it.src.replace(/ \(Overture [^)]*\)/,'')+', OpenStreetMap.':'Location not yet confirmed in OpenStreetMap: the marker is unchanged and the model sits on it.'))}
+ if(p.ev){const ul=el('ul','evs');p.ev.forEach(o=>{const on=onD(o.d0,o.d1)&&catOK(o.e),past=o.d1<TODAY;
+   const li=el('li',past?'off':fday?(on?'on':'off'):'');const b=el('b','',range(o.d0,o.d1)+(o.e.t?' · '+o.e.t:'')),sp=el('span','',o.e.n);
+   sp.append(el('small','',CATNAME[o.e.c]+(past?' · passed':fday?(on?' · on this day':' · not on this day'):'')),el('small','',o.e.v));
+   if(o.e.u){const a=el('a','','Source');a.href=o.e.u;a.target='_blank';a.rel='noopener';sp.append(a)}li.append(b,sp);ul.append(li)});card.append(ul);
+  card.append(el('div','note','Events from the Milli On The Move flyer. Venues were checked online; see the note under each event. Confirm with the organiser before you go.'))}
+ const it=LM&&LM.items.find(q=>q.p===p);if(it&&it.confirmed)card.append(el('div','note','Location: '+it.src.replace(/ \(Overture [^)]*\)/,'')+', OpenStreetMap.'));
+ else if(it||p.s)card.append(el('div','note','Location not confirmed in OpenStreetMap. '+(p.s?'Marker from '+p.s+'.':'The marker is unchanged and the model sits on it.')))}
 function select(id,fly){cur=id;pins.forEach((b,i)=>b.classList.toggle('on',PLACES[i].id===id));renderCard();
  const p=PLACES.find(q=>q.id===id);if(p&&fly){const it=LM&&LM.items.find(q=>q.p===p);flyTo({tx:p.x*U,tz:p.z*U,zm:it?Math.min(30,Math.max(5,900/(1.4*Math.max(...it.ext)))):Math.max(st.zm,11)})}}
 applyFilter();
@@ -376,9 +437,9 @@ function frame(now){const dt=Math.min(50,now-prev)/16.7;prev=now;if(anim)anim(no
   c.m.position.set((x-Math.sin(ang)*o)*U,yAt(x,z)+.35,(z+Math.cos(ang)*o)*U);c.m.rotation.y=-ang});
   boats.forEach(b=>{b.t+=b.sp*dt*16.7;const k=(Math.sin(b.t*Math.PI*2)+1)/2;b.g.position.set(b.a[0]+(b.b[0]-b.a[0])*k,.3,b.a[1]+(b.b[1]-b.a[1])*k);b.g.rotation.y=-Math.atan2(b.b[1]-b.a[1],b.b[0]-b.a[0])});
   clouds.forEach(c=>{c.position.x+=.12*dt;if(c.position.x>900)c.position.x=-900})}
- if(LM)LM.update(show,st.zm);renderer.render(scene,cam);
+ if(LM)LM.update(showModel,st.zm);renderer.render(scene,cam);
  const w=map.clientWidth,h=map.clientHeight,taken=[];
- const scr=PLACES.map((p,i)=>{v.set(p.x*U,H?Math.max(p.top||0,yAt(p.x,p.z))+1:0,p.z*U).project(cam);return{i,x:(v.x+1)/2*w,y:(1-v.y)/2*h-(p.lift||0)*38,pr:(p.id===cur?100:0)+(p.ev?10:0)}}).sort((a,b)=>b.pr-a.pr||a.y-b.y);
+ const scr=PLACES.map((p,i)=>{v.set(p.x*U,H?Math.max(p.top||0,yAt(p.x,p.z))+1:0,p.z*U).project(cam);return{i,x:(v.x+1)/2*w,y:(1-v.y)/2*h-(p.lift||0)*38,pr:(p.id===cur?100:0)+(p.badge&&p.badge.style.display!=='none'?10:0)}}).sort((a,b)=>b.pr-a.pr||a.y-b.y);
  pins.forEach((b,i)=>b.style.display=show(PLACES[i])?'':'none');
  scr.forEach(s=>{const p=PLACES[s.i],b=pins[s.i];if(!show(p))return;const r={l:s.x-21,r:s.x+21,t:s.y-42,b:s.y};
   const hh=hit(r,taken);b.classList.toggle('mini',hh&&p.id!==cur);if(!hh)taken.push(r);
