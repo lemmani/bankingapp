@@ -12,7 +12,7 @@ Live site: https://lemmani.github.io/freetown-3d-map/
 
 ## What's where
 
-- `index.html`: the app (map, camera, pins, place list).
+- `index.html`: the app (map, camera, pins, floating date/category nav, place card).
 - `landmarks.js`: the 3D landmark models. `LANDMARK_SCALE` at the top sets their size.
 - `LANDMARKS.md`: how each model is placed and sized, with sources.
 - `data/`: terrain, buildings, roads, trees and landmark locations.
