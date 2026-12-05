@@ -676,7 +676,8 @@ Builder.prototype.group = function (g, small) {
   return this;
 };
 MODELS.lor = function (b) { b.group(buildLor(THREE), 6); };
-const REAL = { stadium: true, lor: true, chapter: true };   // built in metres at true size
+const REAL = { stadium: true, lor: true, chapter: true };
+const SIZE = { lor: 4, chapter: 4 };   // owner's request: these true-size models drawn 4x larger so they stand out   // built in metres at true size
 // models turned to face a real feature, for places with no OSM outline to take a rotation from
 const ROT = { lor: 1.533, chapter: 1.833 };   // chapter: road side towards Lumley Beach Road (fitted from the road line in the map's road data)
 // LOR: sea side towards the shoreline (fitted from the coast in the elevation data, which runs about 2° east of north here)
@@ -703,7 +704,7 @@ function build(o) {
     const rot = ROT[p.id] !== undefined ? ROT[p.id] : L.confirmed && L.rot !== undefined && !L.noRot ? L.rot : 0;
     if (GROUND[p.id]) L.gy = (dx, dz) => yAt(p.x + dx, p.z + dz) / (EX * U);   // terrain height in metres
     const b = new Builder(); make(b, L);
-    const real = REAL[p.id], sH = real ? 1 : LANDMARK_SCALE * icon.l, sV = real ? 1 : LANDMARK_SCALE * icon.h;  // metres per unit
+    const real = REAL[p.id], sH = real ? (SIZE[p.id] || 1) : LANDMARK_SCALE * icon.l, sV = real ? (SIZE[p.id] || 1) : LANDMARK_SCALE * icon.h;  // metres per unit
     // footprint corners in world metres
     const [x0, x1, z0, z1, top] = b.bb, cs = Math.cos(rot), sn = Math.sin(rot);
     const pts = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([lx, lz]) => [p.x + (cs * lx + sn * lz) * sH, p.z + (-sn * lx + cs * lz) * sH]);

@@ -74,7 +74,7 @@ Legend:
 | Place | Marker (model centre) | Features modelled | References |
 |---|---|---|---|
 | HQ Clubhouse | 8.473026, -13.282946 | ⚠ Generic two-level beach lounge (no references found) | None found |
-| Chapter One | 8.465661, -13.28044 | The owner's own three.js model (true size, ≈56 m frontage, 42 m telecom mast), sea plane left out | Owner's photos |
+| Chapter One | 8.465661, -13.28044 | The owner's own three.js model (drawn 4× true size at the owner's request; true size ≈56 m frontage, 42 m telecom mast), sea plane left out | Owner's photos |
 | Kabbana | 8.47463, -13.28325 (moved) | ⚠ Generic lounge | None found |
 | Freetown Aqua Sports Club | 8.49450, -13.29350 | ⚠ Generic clubhouse, slipway, sailing dinghies | None found |
 | The Kona | 8.48765, -13.28558 | ⚠ Generic lounge | None found |
@@ -129,7 +129,7 @@ Each has a ⚠ generic 3D model (no references found for the buildings): Gigibon
 | BBQ Box, Levuma Beach | 8.438326, -13.280923 | OpenStreetMap "Levuma Beach" (from the flyer: "BBQ Box, Levuma Beach"). BBQ Box's exact spot on the beach is not known. ⚠ Generic beach model with a grill |
 
 | Lagoonda & Scarlet Lounge | 8.49609, -13.29426 | Overture places "Lagoonda Complex - Mamba Point Hotel" and "Casino Lagoonda" (within 25 m). A nightlife guide puts Scarlett Lounge inside the Mamba Point Lagoonda resort. ⚠ Generic model |
-| LOR Restaurant | 8.449922, -13.279024 | Google Maps pin supplied by the owner ("LOR Restaurant, Goderich Rd"). Model: the owner's own three.js code (true size, about 66 m × 20 m, 19 m to the rooftop bar), with its sea plane left out. Turned so the sea side faces the shoreline (≈50 m west of the pin) and the frontage faces the Peninsular Highway; the angle (1.533 rad) is fitted from the coastline in the elevation data. Glass railings show solid, because the map uses one material per model |
+| LOR Restaurant | 8.449922, -13.279024 | Google Maps pin supplied by the owner ("LOR Restaurant, Goderich Rd"). Model: the owner's own three.js code, drawn 4× true size at the owner's request (true size about 66 m × 20 m, 19 m to the rooftop bar), with its sea plane left out. Turned so the sea side faces the shoreline (≈50 m west of the pin) and the frontage faces the Peninsular Highway; the angle (1.533 rad) is fitted from the coastline in the elevation data. Glass railings show solid, because the map uses one material per model |
 
 ### Not placed: location not found
 
