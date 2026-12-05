@@ -366,7 +366,6 @@ MODELS.lagoonda = function (b) {          // generic: hotel block, casino hall a
   b.add('box', .3, .2, -.21, .3, .12, .02, C.boat[0]);
   palm(b, -.5, .3); palm(b, .55, -.3);
 };
-MODELS.lor = function (b) { lounge(b, 2); };  // generic
 MODELS.airport = function (b, L) {   // terminal on its OSM outline; tower, runway and plane are illustrative
   b.add('box', .05, 0, .25, 2.0, .015, 1.6, C.grass);                                                     // airfield
   b.add('box', .05, .015, .2, 1.7, .01, .95, C.concrete);                                                  // apron
@@ -383,7 +382,154 @@ MODELS.airport = function (b, L) {   // terminal on its OSM outline; tower, runw
   b.add('box', px + .24, .1, pz, .07, .12, .012, C.red);                                                   // tail fin
   b.add('box', px + .24, .085, pz, .06, .01, .22, C.grey);                                                 // tailplane
 };
-const REAL = { stadium: true };   // built in metres at true size
+// ---------- LOR Restaurant & Rooftop Bar: the owner's own three.js model, kept as supplied ----------
+// Modelled from photos of the building: a long charcoal-clad commercial block on the Peninsular Highway
+// (Juba–Goderich) with the sea behind; shops on the ground floor; a 3-storey left wing with a glass-railed roof
+// terrace and billboard; a 4-storey right block with a glass rooftop bar; and the signature yellow frame
+// (top band, right edge, diagonal down to a yellow panel with a black screen). Tenant logos/wordmarks are left
+// off on purpose – signs are plain panels. Sizes are estimated from the photos (about 66 m long, 16 m tall).
+// Units: metres, true size. Origin = ground centre. Axes: +X east, +Y up, -Z north. The road (front) is to the
+// south (+Z in three.js) and the sea to the north. On the map the group is turned (ROT.lor) so the sea side
+// faces the real shoreline.
+// One change from the supplied code: its sea plane is left out, because the map already draws the real sea.
+function buildLor(THREE) {
+  const COLORS = {
+    paving: 0x8c8f8f, charcoal: 0x45484d, band: 0x26282b, panel: 0x5b5e63, glass: 0x2b3a48, shop: 0x1a1f25,
+    curtain: 0xe6e8ea, yellow: 0xf7b500, black: 0x0e0f10, gold: 0xc8a24a, white: 0xf5f4ee, signred: 0xc8282d,
+    signblue: 0x2b3f9c, rail: 0x8fb3c9, skyglass: 0x8fa9bc, billboard: 0x9c7a3c, column: 0xb8322a, asphalt: 0x46484c, kerb: 0xbdbab2, sea: 0x1b8fc9, rock: 0x5a524b,
+    trunk: 0x88501e, leaf: 0x309322, car1: 0xc9ccd1, car2: 0x1e1e20, plant: 0x2f7d32,
+  };
+  const mats = {};
+  const mat = (c) => (mats[c] ??= new THREE.MeshStandardMaterial({
+    color: COLORS[c], roughness: ['glass', 'rail', 'skyglass'].includes(c) ? 0.2 : 0.8, metalness: 0,
+    transparent: c === 'rail', opacity: c === 'rail' ? 0.5 : 1,
+  }));
+  const g = new THREE.Group(); g.name = 'lor_restaurant';
+
+  // box(x, z, y0, sx, sz, sy, colour): x east, z = metres NORTH of the front line (road side is negative), y0 base
+  const box = (x, z, y0, sx, sz, sy, c, rotZ = 0) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat(c));
+    m.position.set(x, y0 + sy / 2, -z); m.rotation.z = rotZ; g.add(m); return m;
+  };
+  const cyl = (x, z, y0, r1, r2, h, c, seg = 10) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, h, seg), mat(c));
+    m.position.set(x, y0 + h / 2, -z); g.add(m); return m;
+  };
+
+  const D = 20, F = -D / 2;                 // depth; F = front face line (road side)
+  const GF = 4.5, FH = 3.6;                 // ground-floor and upper-floor heights
+  const front = (x, y0, sx, sy, c, d = 0.25, out = 0) => box(x, F - d / 2 - out, y0, sx, d, sy, c);
+
+  // ---- Site ------------------------------------------------------------------------------------------------------
+  box(0, -6, 0, 84, 50, 0.12, 'paving');
+  box(0, -27, 0, 84, 12, 0.1, 'asphalt');                                  // Peninsular Highway
+  for (let i = 0; i < 20; i++) box(-38 + i * 4, -21.2, 0.1, 3.4, 0.6, 0.35, 'kerb');  // kerb blocks
+  // box(0, 24, -0.3, 84, 18, 0.2, 'sea');                                  // sea behind the building (left out on the map)
+  for (let i = 0; i < 14; i++) { const r = new THREE.Mesh(new THREE.SphereGeometry(1.3 + (i % 3) * 0.4, 8, 6), mat('rock')); r.scale.y = 0.5; r.position.set(-36 + i * 5.5, 0.1, -(15.5 + (i % 2))); g.add(r); }
+
+  // ---- Ground floor: shops along the whole frontage ---------------------------------------------------------------
+  box(0, 0, 0.12, 66, D, GF, 'charcoal');
+  for (let i = 0; i < 16; i++) front(-31 + i * 4.13, 0.12, 3.7, 3.3, 'shop', 0.2);          // shop glazing
+  front(0, 3.45, 66, 1.15, 'band', 0.4, 0.15);                                               // sign fascia
+  front(-20, 3.6, 7, 0.8, 'signblue', 0.1, 0.55); front(-20.8, 3.65, 1.2, 0.7, 'signred', 0.1, 0.6);
+  front(-1, 3.6, 8, 0.7, 'white', 0.1, 0.55); front(12, 3.6, 7, 0.7, 'white', 0.1, 0.55);
+  front(24, 3.6, 7, 0.7, 'gold', 0.1, 0.55);
+
+  // ---- Upper floors: ribbon windows between dark slab bands -------------------------------------------------------
+  const wing = (x0, x1, nFloors) => {
+    const w = x1 - x0, cx = (x0 + x1) / 2;
+    box(cx, 0, GF + 0.12, w, D, nFloors * FH, 'charcoal');
+    for (let f = 0; f < nFloors; f++) {
+      const y = GF + 0.12 + f * FH;
+      front(cx, y, w, 0.7, 'band', 0.4, 0.2);                                     // slab edge band
+      front(cx, y + 0.7, w - 0.4, FH - 0.7, 'glass', 0.15);                       // ribbon glazing
+      for (let k = 0; k < Math.floor(w / 3); k++) front(x0 + 1.5 + k * 3, y + 0.7, 0.12, FH - 0.7, 'band', 0.12, 0.1);  // mullions
+    }
+    front(cx, GF + 0.12 + nFloors * FH, w, 0.6, 'band', 0.4, 0.2);               // roof edge
+  };
+  wing(-33, -5, 2);                                                               // left wing: ground + 2
+  wing(-5, 33, 3);                                                                // right block: ground + 3
+  for (let k = 0; k < 6; k++) box(-30 + k * 4.6, F + 1.2, GF + 0.12 + FH + 0.7, 0.6, 0.6, FH - 0.7, 'column');   // red columns seen through the glass
+  // curtains drawn in some first/second-floor bays of the right block (as in the photos)
+  front(14, GF + 0.12 + FH + 0.8, 8, FH - 1.0, 'curtain', 0.1, 0.12);
+  front(14, GF + 0.12 + 0.8, 8, FH - 1.0, 'curtain', 0.1, 0.12);
+
+  // solid sign wall on the right part of the front, and the windowless grey east end wall with panel grid
+  front(26.5, GF + 0.12, 11, 3 * FH, 'charcoal', 0.3, 0.25);
+  front(26.5, GF + 6.8, 6.5, 1.6, 'gold', 0.08, 0.6);                             // restaurant sign plaque (no wordmark)
+  front(26.5, GF + 8.6, 1.6, 1.4, 'gold', 0.08, 0.6);
+  front(26.5, GF + 1.2, 6.5, 1.0, 'gold', 0.08, 0.6);                             // gym sign plaque
+  box(33.1, 0, 0.12, 0.25, D, GF + 3 * FH + 0.6, 'panel');
+  for (let r = 1; r < 6; r++) box(33.25, 0, r * 2.8, 0.06, D, 0.08, 'band');
+  for (let c = 1; c < 7; c++) box(33.25, -D / 2 + c * (D / 7), 0.12, 0.06, 0.08, GF + 3 * FH + 0.4, 'band');
+
+  // ---- Signature yellow frame -------------------------------------------------------------------------------------
+  const top = GF + 0.12 + 3 * FH + 0.6;                                           // ≈ 15.4 m
+  const yo = 0.7;                                                                 // stands proud of the facade
+  box(19.5, F - yo / 2 - 0.2, top - 1.3, 27, yo, 1.5, 'yellow');                  // top band (x 6 → 33)
+  box(32.3, F - yo / 2 - 0.2, GF + 0.12, 1.5, yo, top - GF - 0.12 + 0.2, 'yellow'); // right edge
+  // yellow panel (≈ 10 m wide, from the shop fascia up to mid second floor) with a black LED screen
+  box(-1, F - yo / 2 - 0.2, GF + 0.12, 10, yo, 5.8, 'yellow');
+  box(-1.5, F - yo - 0.25, GF + 1.8, 5.6, 0.15, 2.6, 'black');
+  // diagonal band from the panel's top-right corner up to the top band's west end
+  {
+    const x1 = 3.1, y1 = GF + 0.12 + 5.8 - 0.7, x2 = 6.4, y2 = top - 0.55;
+    const len = Math.hypot(x2 - x1, y2 - y1), ang = Math.atan2(y2 - y1, x2 - x1);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(len + 1.2, 1.6, yo), mat('yellow'));
+    m.position.set((x1 + x2) / 2, (y1 + y2) / 2, -(F - yo / 2 - 0.2)); m.rotation.z = ang; g.add(m);
+  }
+
+  // ---- Rooftop bar (glass pavilion) on the middle of the right block -----------------------------------------------
+  const yr = top;
+  box(-0.5, 0, yr, 11, D - 4, 3.4, 'skyglass');
+  for (let k = 0; k <= 6; k++) box(-6 + k * 1.83, F + 2 - 0.1, yr, 0.12, 0.2, 3.4, 'band');
+  box(-0.5, 0, yr + 3.4, 11.6, D - 3.4, 0.35, 'band');
+  box(-0.5, F + 0.9, yr, 11, 0.08, 1.1, 'rail');                                  // glass balustrade at the edge
+
+  // ---- Left-wing roof terrace with glass railing, billboard and planters -----------------------------------------
+  const yl = GF + 0.12 + 2 * FH + 0.6;
+  box(-19, F + 0.3, yl, 28, 0.08, 1.1, 'rail'); box(-32.8, 0, yl, 0.08, D - 0.6, 1.1, 'rail');
+  for (let i = 0; i < 5; i++) { box(-28 + i * 5, F + 1.5, yl, 1.2, 1.2, 0.8, 'charcoal'); const s = new THREE.Mesh(new THREE.SphereGeometry(0.9, 8, 6), mat('plant')); s.position.set(-28 + i * 5, yl + 1.4, -(F + 1.5)); g.add(s); }
+  cyl(-30, F + 4, yl, 0.15, 0.15, 3.2, 'band', 6); cyl(-25, F + 4, yl, 0.15, 0.15, 3.2, 'band', 6);
+  box(-27.5, F + 4, yl + 3.2, 6, 0.3, 3.0, 'band'); box(-27.5, F + 3.8, yl + 3.4, 5.6, 0.1, 2.6, 'billboard');   // billboard
+  for (let k = 0; k < 4; k++) { cyl(-20 + k * 4, 2, yl, 0.6, 0.6, 0.75, 'white', 10); }
+
+  // ---- Street: parked cars, palms -----------------------------------------------------------------------------------
+  for (let i = 0; i < 7; i++) { const c = i % 2 ? 'car2' : 'car1', x = -34 + i * 5.2, z = F - 6; box(x, z, 0.12, 4.4, 1.9, 0.8, c); box(x + 0.2, z, 0.92, 2.4, 1.7, 0.6, c); }
+  box(26, F - 5, 0.12, 4.6, 2.0, 0.9, 'car1'); box(26.2, F - 5, 1.02, 2.8, 1.8, 0.7, 'car1');
+  const palm = (x, z, h) => {
+    cyl(x, z, 0.12, 0.22, 0.16, h, 'trunk', 6);
+    for (let k = 0; k < 6; k++) {
+      const frond = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.12, 0.7), mat('leaf'));
+      frond.geometry.translate(1.5, 0, 0);
+      const pivot = new THREE.Group(); pivot.position.set(x, 0.12 + h, -z); pivot.rotation.y = (k * Math.PI) / 3;
+      frond.rotation.z = -0.35; pivot.add(frond); g.add(pivot);
+    }
+  };
+  palm(-38, F - 2, 9); palm(38, F - 2, 9);
+
+  return g;
+}
+// Turn a three.js group into Builder parts (one merged mesh, like every other model). Parts smaller than
+// `small` metres are details, left out of the simplified far-away version. The map uses one plain material
+// per model, so the glass railings show as solid light blue rather than see-through.
+Builder.prototype.group = function (g, small) {
+  g.updateMatrixWorld(true); const bx = new THREE.Box3(), b = this.bb;
+  g.traverse(o => {
+    if (!o.isMesh) return;
+    const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry; geo.computeBoundingBox();
+    bx.copy(geo.boundingBox).applyMatrix4(o.matrixWorld); const sz = bx.getSize(new THREE.Vector3());
+    const det = Math.max(sz.x, sz.y, sz.z) < small;
+    this.parts.push({ g: geo, m: o.matrixWorld.clone(), col: o.material.color.getHex(), det });
+    if (!det) { b[0] = Math.min(b[0], bx.min.x); b[1] = Math.max(b[1], bx.max.x); b[2] = Math.min(b[2], bx.min.z); b[3] = Math.max(b[3], bx.max.z); }
+    b[4] = Math.max(b[4], bx.max.y);
+  });
+  return this;
+};
+MODELS.lor = function (b) { b.group(buildLor(THREE), 6); };
+const REAL = { stadium: true, lor: true };   // built in metres at true size
+// models turned to face a real feature, for places with no OSM outline to take a rotation from
+const ROT = { lor: 1.533 };   // LOR: sea side towards the shoreline (fitted from the coast in the elevation data, which runs about 2° east of north here)
 const GROUND = {};               // models whose parts follow the terrain themselves (none at present)
 const inPoly = (x, z, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 
@@ -404,7 +550,7 @@ function build(o) {
   for (const p of places) {
     const L = data[p.id] || { confirmed: false }, make = MODELS[p.id]; if (!make) continue;
     if (L.confirmed) { p.x = L.x; p.z = L.z; p.lat = L.lat; p.lon = L.lon; }
-    const rot = L.confirmed && L.rot !== undefined && !L.noRot ? L.rot : 0;
+    const rot = ROT[p.id] !== undefined ? ROT[p.id] : L.confirmed && L.rot !== undefined && !L.noRot ? L.rot : 0;
     if (GROUND[p.id]) L.gy = (dx, dz) => yAt(p.x + dx, p.z + dz) / (EX * U);   // terrain height in metres
     const b = new Builder(); make(b, L);
     const real = REAL[p.id], sH = real ? 1 : LANDMARK_SCALE * icon.l, sV = real ? 1 : LANDMARK_SCALE * icon.h;  // metres per unit
