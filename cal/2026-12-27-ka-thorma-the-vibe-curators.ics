@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-27-ka-thorma-the-vibe-curators@freetown-map
+DTSTAMP:20261205T102916Z
+DTSTART:20261227T160000Z
+DTEND:20261227T160000Z
+SUMMARY:Ka'thorma – The Vibe Curators
+LOCATION:Freetown\, Sierra Leone
+DESCRIPTION:Venue: not known yet.\nFreetown events map: https://lemmani.gi
+ thub.io/bankingapp/
+URL:https://lemmani.github.io/bankingapp/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Ka'thorma – The Vibe Curators is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Ka'thorma – The Vibe Curators starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

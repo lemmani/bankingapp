@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-11-28-the-idalias-luxe-day-club-experience@freetown-map
+DTSTAMP:20261205T102916Z
+DTSTART:20261128T180000Z
+DTEND:20261128T180000Z
+SUMMARY:The Idalias – Luxe Day Club Experience
+LOCATION:Freetown\, Sierra Leone
+DESCRIPTION:Venue: not known yet.\nFreetown events map: https://lemmani.gi
+ thub.io/bankingapp/
+URL:https://lemmani.github.io/bankingapp/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:The Idalias – Luxe Day Club Experience is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:The Idalias – Luxe Day Club Experience starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

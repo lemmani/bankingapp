@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-26-koju-makoju-festival@freetown-map
+DTSTAMP:20261205T102916Z
+DTSTART;VALUE=DATE:20261226
+DTEND;VALUE=DATE:20261228
+SUMMARY:Koju Makoju Festival
+LOCATION:Sugarland Beach\, Goderich\, Freetown\, Sierra Leone
+DESCRIPTION:Freetown events map: https://lemmani.github.io/bankingapp/
+URL:https://lemmani.github.io/bankingapp/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Koju Makoju Festival is tomorrow
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

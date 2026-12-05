@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2027-01-01-day-ja-vu-day-party@freetown-map
+DTSTAMP:20261205T102916Z
+DTSTART:20270101T150000Z
+DTEND:20270101T150000Z
+SUMMARY:Day Ja Vu Day Party
+LOCATION:OceanView Country Club & Resort\, Sussex\, Freetown\, Sierra Leon
+ e
+DESCRIPTION:Freetown events map: https://lemmani.github.io/bankingapp/
+URL:https://lemmani.github.io/bankingapp/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Day Ja Vu Day Party is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Day Ja Vu Day Party starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

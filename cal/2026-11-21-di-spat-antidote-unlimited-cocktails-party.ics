@@ -1,0 +1,28 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-11-21-di-spat-antidote-unlimited-cocktails-party@freetown-map
+DTSTAMP:20261205T102916Z
+DTSTART:20261121T190000Z
+DTEND:20261121T190000Z
+SUMMARY:Di-Spat & Antidote: Unlimited Cocktails Party
+LOCATION:The Warehouse (by Evoque)\, Lumley Beach Road\, Freetown\, Sierra
+  Leone
+DESCRIPTION:Freetown events map: https://lemmani.github.io/bankingapp/
+URL:https://lemmani.github.io/bankingapp/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Di-Spat & Antidote: Unlimited Cocktails Party is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Di-Spat & Antidote: Unlimited Cocktails Party starts in 2 hour
+ s
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

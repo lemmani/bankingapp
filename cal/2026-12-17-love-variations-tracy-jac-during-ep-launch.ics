@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-17-love-variations-tracy-jac-during-ep-launch@freetown-map
+DTSTAMP:20261205T102916Z
+DTSTART:20261217T190000Z
+DTEND:20261217T190000Z
+SUMMARY:Love Variations: Tracy Jac-During EP launch
+LOCATION:Soundwave Garden\, Juba Hill\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: NLe 1\,000\nFreetown events map: https://lemmani.gith
+ ub.io/bankingapp/
+URL:https://lemmani.github.io/bankingapp/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Love Variations: Tracy Jac-During EP launch is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Love Variations: Tracy Jac-During EP launch starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
