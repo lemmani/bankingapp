@@ -128,6 +128,9 @@ Each has a ⚠ generic 3D model (no references found for the buildings): Gigibon
 
 | BBQ Box, Levuma Beach | 8.438326, -13.280923 | OpenStreetMap "Levuma Beach" (from the flyer: "BBQ Box, Levuma Beach"). BBQ Box's exact spot on the beach is not known. ⚠ Generic beach model with a grill |
 
+| Lagoonda & Scarlet Lounge | 8.49609, -13.29426 | Overture places "Lagoonda Complex - Mamba Point Hotel" and "Casino Lagoonda" (within 25 m). A nightlife guide puts Scarlett Lounge inside the Mamba Point Lagoonda resort. ⚠ Generic model |
+| LOR Restaurant | 8.449922, -13.279024 | Google Maps pin supplied by the owner ("LOR Restaurant, Goderich Rd"). ⚠ Generic model |
+
 ### Not placed: location not found
 
 | Place | What I found |
