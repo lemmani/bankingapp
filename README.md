@@ -8,6 +8,7 @@ Live site: https://lemmani.github.io/freetown-3d-map/
 
 - Mac/Linux: run `start-mac-linux.command`. Windows: run `start-windows.bat`. Both serve this folder at http://localhost:8000.
 - Or run `python3 -m http.server 8000` in this folder and open http://localhost:8000.
+- **Day and night:** the map switches to dark mode at 6 pm and back to light mode at 6 am, on the visitor's own clock (the interface, sky, sea, clouds and lighting all change).
 - Opening `index.html` directly also works: the data is bundled in `data/bundle.js` (regenerate it with `python3 tools/bundle.py`).
 
 ## What's where
