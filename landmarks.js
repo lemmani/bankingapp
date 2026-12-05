@@ -453,14 +453,15 @@ function build(o) {
     const far = zoom < LOD_ZOOM, t = now / 1000;
     for (const it of its) {
       const vis = show(it.p), h = vis && !!(hot && hot(it.p));
-      it.grp.visible = vis; it.full.visible = !far; it.lod.visible = far; it.halo.visible = h;
+      it.grp.visible = vis; it.full.visible = !far; it.lod.visible = far; it.halo.visible = vis;
+      if (!h) { const w = still ? .5 : (Math.sin(t * 1.6 + it.base) + 1) / 2; it.mat.emissive.setRGB(.4 * (.5 + .5 * w), .16 * (.5 + .5 * w), .04); it.ring.material.opacity = .4 + .25 * w; it.pulse.material.opacity = 0; }
       if (h) {
         const w = still ? .5 : (Math.sin(t * 2.4 + it.base) + 1) / 2;
         it.mat.emissive.setRGB(.55 * (.45 + .55 * w), .22 * (.45 + .55 * w), .05);
         it.grp.position.y = it.base + (still ? .3 : .3 + w * .6) * Math.max(1, it.R / 12);
         const k = still ? 0 : (t * .7 + it.base) % 1; it.pulse.scale.setScalar(1 + k * .8); it.pulse.material.opacity = still ? 0 : .7 * (1 - k);
         it.ring.material.opacity = .55 + .35 * w;
-      } else if (it.hot) { it.mat.emissive.setRGB(0, 0, 0); it.grp.position.y = it.base; }
+      } else if (it.hot) { it.grp.position.y = it.base; it.pulse.scale.setScalar(1); }
       it.hot = h;
     }
   };
