@@ -359,6 +359,14 @@ MODELS.jmbicc = function (b) {             // conference centre: wide hall with 
   for (const x of [-.3, .3]) b.add('cyl6', x, 0, -.45, .02, .42, .02, C.white);
 };
 MODELS.bbqbox = function (b, L) { beach(b, L, { huts: 2 }); b.add('box', .35, 0, .05, .18, .12, .1, C.dark); };  // generic: grill on a beach
+MODELS.lagoonda = function (b) {          // generic: hotel block, casino hall and club
+  b.add('box', 0, 0, 0, 1.2, .015, .8, C.pave);
+  b.add('box', -.25, 0, -.1, .5, 1.1, .4, C.cream); floors(b, -.25, -.1, .5, .4, 1.1, 4);
+  b.add('box', .3, 0, .05, .5, .45, .5, C.white); b.add('box', .3, .45, .05, .54, .04, .54, C.dark);
+  b.add('box', .3, .2, -.21, .3, .12, .02, C.boat[0]);
+  palm(b, -.5, .3); palm(b, .55, -.3);
+};
+MODELS.lor = function (b) { lounge(b, 2); };  // generic
 MODELS.airport = function (b, L) {   // terminal on its OSM outline; tower, runway and plane are illustrative
   b.add('box', .05, 0, .25, 2.0, .015, 1.6, C.grass);                                                     // airfield
   b.add('box', .05, .015, .2, 1.7, .01, .95, C.concrete);                                                  // apron
