@@ -204,7 +204,7 @@ const MODELS = {
     b.add('box', .48, .55, .3, .2, .2, .16, C.wood); b.add('pyr', .48, .75, .3, .26, .2, .22, C.thatch);
     for (let i = 0; i < 6; i++) tree(b, -.58 + i * .23, -.42, .9);
   },
-  hq(b) { lounge(b, 0); }, chapter(b) { lounge(b, 1); }, kabbana(b) { lounge(b, 2); }, kona(b) { lounge(b, 3); },
+  hq(b) { lounge(b, 0); }, chapter(b) { b.group(buildChapterOne(THREE), 6); }, kabbana(b) { lounge(b, 2); }, kona(b) { lounge(b, 3); },
   radisson(b, L) {
     b.add('box', 0, 0, .55, 1.4, .015, .7, C.lawn);                                                          // garden
     b.prism(L.poly, 0, 2.0, C.white, C.concrete); floors(b, 0, 0, 1, .42, 2.0, 5);
@@ -510,6 +510,155 @@ function buildLor(THREE) {
 
   return g;
 }
+// ---------- Chapter One: the owner's own three.js model, kept as supplied ----------
+// Modelled from photos: large black-clad beachfront complex. Street side: forecourt car park with bollards,
+// ribbon-glazed upper floor over a gold-studded wall, solid black block with a grey-framed sign panel,
+// double-height glass entrance with chandeliers, panelled black facade with glass band and grey canopy,
+// silver eagle sculpture. Thick light-grey roof coping; set-back upper level on the beach side with water tanks
+// and rooftop terrace. Beach side: raised grey deck, glass balustrade, large pool, loungers, round daybeds on the
+// sand, palms, cabana and bar kiosk. Telecom lattice mast beside the building. Logos left off (plain panels).
+// Sizes estimated from photos (≈56 m frontage, ≈11 m main roof, ≈15 m upper level).
+// Units: metres, true size. Origin = ground centre of the building. Axes: +X along the road, +Y up,
+// road side towards +Z (three.js), beach side towards -Z. On the map the group is turned (ROT.chapter) so the
+// road side faces Lumley Beach Road and the beach side the sea.
+// One change from the supplied code: its sea plane is left out, because the map already draws the real sea.
+function buildChapterOne(THREE) {
+  const COLORS = {
+    black: 0x1b1c1f, panel: 0x26282c, seam: 0x101113, coping: 0xc2c5c7, glass: 0x2d4a4c, glassR: 0x5f7f8f,
+    gold: 0xc9a44a, chand: 0xf0c060, concrete: 0x8e9194, deck: 0xd6d8d9, pool: 0x1f6fd1, sand: 0xe6d3a8,
+    sea: 0x6f97a8, white: 0xf4f4f2, wood: 0x6b4a2f, silver: 0xc8cbd0, mast: 0xc9cdd2, mastRed: 0xc23b2f,
+    trunk: 0x88501e, leaf: 0x309322, asphalt: 0x46484c, tank: 0x15161a, car1: 0xe9e9e6, car2: 0x24314f,
+  };
+  const mats = {};
+  const mat = (c) => (mats[c] ??= new THREE.MeshStandardMaterial({
+    color: COLORS[c], roughness: ['glass', 'glassR', 'pool'].includes(c) ? 0.15 : 0.8, metalness: c === 'silver' ? 0.6 : 0,
+    transparent: c === 'glassR', opacity: c === 'glassR' ? 0.55 : 1, emissive: c === 'chand' ? 0x7a5200 : 0x000000,
+  }));
+  const g = new THREE.Group(); g.name = 'chapter_one';
+
+  // box(x, z, y0, sx, sz, sy, colour): x along road, z = metres from the building centre towards the ROAD (front)
+  const box = (x, z, y0, sx, sz, sy, c) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat(c)); m.position.set(x, y0 + sy / 2, z); g.add(m); return m;
+  };
+  const cyl = (x, z, y0, r1, r2, h, c, seg = 12) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, h, seg), mat(c)); m.position.set(x, y0 + h / 2, z); g.add(m); return m;
+  };
+  const ball = (x, z, y, r, c, sy = 1) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), mat(c)); m.position.set(x, y, z); m.scale.y = sy; g.add(m); return m;
+  };
+
+  const L = 56, D = 26, F = D / 2;          // building length, depth; F = street face (z = +13)
+  const H = 10, CP = 1.3;                   // main roof height, coping height
+  const fr = (x, y0, sx, sy, c, d = 0.25, out = 0) => box(x, F + d / 2 + out, y0, sx, d, sy, c);   // on the street face
+
+  // ---- Site ------------------------------------------------------------------------------------------------------
+  box(0, F + 9, 0, 64, 18, 0.12, 'concrete');                    // forecourt car park
+  box(0, F + 22, 0, 70, 8, 0.1, 'asphalt');                       // Lumley Beach Road
+  for (let i = 0; i < 24; i++) cyl(-30 + i * 2.6, F + 17.5, 0.12, 0.12, 0.12, 0.9, 'black', 6);   // bollards
+  box(0, F + 17.5, 0.75, 62, 0.04, 0.04, 'black');               // chain
+  // parked cars
+  for (const [x, z, c] of [[-20, F + 6, 'car1'], [-14, F + 7, 'car1'], [6, F + 6, 'car2'], [14, F + 8, 'car1']]) { box(x, z, 0.12, 2.0, 4.4, 0.8, c); box(x, z - 0.2, 0.92, 1.8, 2.4, 0.6, c); }
+  // silver eagle sculpture on a black plinth
+  box(22, F + 5, 0.12, 2.6, 2.6, 1.6, 'black');
+  ball(22, F + 5, 3.2, 1.3, 'silver', 1.25); ball(22, F + 5.9, 3.6, 0.7, 'silver', 0.8); box(22, F + 6.6, 3.3, 0.3, 0.9, 0.35, 'gold');
+
+  // ---- Main block ------------------------------------------------------------------------------------------------
+  box(0, 0, 0.12, L, D, H, 'black');
+  box(0, 0, H + 0.12, L + 0.8, D + 0.8, CP, 'coping');                                        // thick light-grey coping
+  box(0, 0, H + 0.12 + CP, L - 1, D - 1, 0.1, 'deck');                                         // roof membrane
+
+  // left section (x -28 … -8): ribbon glazing upstairs, grey frame/canopy, gold-studded wall below
+  fr(-18, 6.2, 19, 3.2, 'glass', 0.15);
+  for (let k = 0; k < 10; k++) fr(-27 + k * 2, 6.2, 0.15, 3.2, 'seam', 0.15, 0.05);
+  fr(-18, 5.4, 20, 0.6, 'coping', 0.8, 0.0);                                                 // grey band / canopy
+  fr(-27.6, 0.12, 0.6, 9.9, 'coping', 0.8, 0.0);                                             // grey frame, left end
+  fr(-18, 0.12, 19.5, 4.6, 'seam', 0.2);
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 24; k++) box(-27.2 + k * 0.8, F + 0.3, 0.6 + r * 1.0, 0.32, 0.12, 0.42, 'gold');   // gold studs
+  fr(-18, 2.0, 2.0, 1.6, 'gold', 0.1, 0.2);                                                  // crest plaque (no logo)
+
+  // middle section (x -8 … 2): solid black with grey-framed sign panel
+  fr(-3, 5.0, 6.2, 3.6, 'coping', 0.3); fr(-3, 5.4, 5.2, 2.8, 'panel', 0.32);
+  fr(-3, 0.12, 10, 4.5, 'black', 0.2);
+
+  // entrance (x 2 … 10): double-height glass curtain wall with chandeliers, gold-dot screen
+  fr(6, 0.12, 7.4, 9.4, 'glass', 0.15);
+  for (let k = 0; k <= 6; k++) fr(2.3 + k * 1.23, 0.12, 0.12, 9.4, 'seam', 0.15, 0.05);
+  for (let r = 1; r < 4; r++) fr(6, r * 2.4, 7.4, 0.1, 'seam', 0.15, 0.05);
+  for (const [x, y] of [[4, 7.2], [6.5, 6.4], [8.5, 7.6], [5, 4.8], [8, 4.6]]) ball(x, F - 1.2, y, 0.55, 'chand');
+  fr(10.5, 0.12, 1.6, 7.5, 'seam', 0.2); for (let r = 0; r < 8; r++) for (let k = 0; k < 2; k++) box(10.2 + k * 0.6, F + 0.25, 0.7 + r * 0.85, 0.3, 0.1, 0.3, 'chand');
+
+  // right section (x 11 … 28): panelled black facade, thin glass band, grey canopy, full-height shop glazing
+  fr(19.5, 5.4, 17, 4.7, 'panel', 0.2);
+  for (let k = 0; k <= 12; k++) fr(11.2 + k * 1.4, 5.4, 0.06, 4.7, 'seam', 0.2, 0.05);
+  for (let r = 1; r < 4; r++) fr(19.5, 5.4 + r * 1.2, 17, 0.06, 'seam', 0.2, 0.05);
+  fr(19.5, 4.6, 17, 0.8, 'glassR', 0.15, 0.05);
+  fr(19.5, 3.9, 17.4, 0.45, 'coping', 1.6, 0.0);
+  fr(19.5, 0.12, 17, 3.8, 'glass', 0.15);
+  for (let k = 0; k <= 8; k++) fr(11.2 + k * 2.1, 0.12, 0.1, 3.8, 'seam', 0.15, 0.05);
+
+  // ---- Set-back upper level on the beach side, water tanks, rooftop terrace -------------------------------------
+  const yU = H + 0.12 + CP;
+  box(8, -5, yU, 32, 14, 3.4, 'black');
+  box(8, -5, yU + 3.4, 32.6, 14.6, 0.9, 'coping');
+  box(8, -12.1, yU + 0.6, 28, 0.15, 2.4, 'glass');                                            // beach-side windows
+  for (let k = 0; k <= 10; k++) box(-6 + k * 2.8, -12.15, yU + 0.6, 0.12, 0.2, 2.4, 'seam');
+  for (let k = 0; k < 4; k++) cyl(-2 + k * 2.4, 4.5, yU, 0.9, 0.9, 1.6, 'tank', 12);          // water tanks
+  for (let k = 0; k < 4; k++) { cyl(-20 + k * 5, -8, yU, 0.05, 0.05, 2.3, 'wood', 5); const c = new THREE.Mesh(new THREE.ConeGeometry(1.2, 0.6, 8), mat('white')); c.position.set(-20 + k * 5, yU + 2.3, -8); g.add(c); }
+  box(-14, -12.6, yU, 26, 0.1, 1.1, 'glassR');                                                // terrace balustrade
+
+  // ---- Beach side: raised deck, pool, loungers, daybeds, cabana, bar kiosk ---------------------------------------
+  const B = -D / 2;                                                                            // beach-side face
+  box(0, B - 11, 0.12, 60, 22, 1.1, 'deck');
+  box(2, B - 10, 1.22, 26, 9, 0.05, 'pool'); box(2, B - 10, 1.1, 27, 10, 0.12, 'coping');
+  box(0, B - 22, 1.22, 60, 0.1, 1.1, 'glassR');                                               // glass balustrade to the sand
+  for (let k = 0; k < 7; k++) box(-12 + k * 4, B - 4.5, 1.22, 0.8, 2.0, 0.35, 'white');       // loungers by the pool
+  for (let k = 0; k < 5; k++) box(17, B - 6 - k * 2.4, 1.22, 2.0, 0.8, 0.35, 'white');
+  box(-23, B - 9, 1.22, 7, 6, 0.3, 'wood'); for (const [dx, dz] of [[-3, -2.6], [3, -2.6], [-3, 2.6], [3, 2.6]]) box(-23 + dx, B - 9 + dz, 1.22, 0.25, 0.25, 2.8, 'wood');
+  box(-23, B - 9, 4.0, 7.6, 6.6, 0.3, 'wood');                                                 // cabana pergola
+  box(24, B - 8, 1.22, 5, 8, 3.0, 'concrete'); box(24, B - 8, 4.22, 5.6, 8.6, 0.3, 'black');  // bar kiosk
+  // sand, round daybeds, palms, sea
+  box(0, B - 34, 0, 70, 24, 0.1, 'sand');
+  // box(0, B - 52, -0.25, 76, 14, 0.15, 'sea');                                               // (left out on the map)
+  for (let r = 0; r < 3; r++) for (let k = 0; k < 6; k++) {
+    const x = -22 + k * 8.5 + (r % 2) * 4, z = B - 26 - r * 6;
+    cyl(x, z, 0.1, 1.5, 1.5, 0.35, 'concrete', 16); cyl(x, z, 0.45, 1.35, 1.35, 0.15, 'white', 16);
+  }
+  const palm = (x, z, h, y0 = 0.1) => {
+    cyl(x, z, y0, 0.22, 0.16, h, 'trunk', 6);
+    for (let k = 0; k < 6; k++) {
+      const frond = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.12, 0.7), mat('leaf')); frond.geometry.translate(1.5, 0, 0);
+      const pivot = new THREE.Group(); pivot.position.set(x, y0 + h, z); pivot.rotation.y = (k * Math.PI) / 3; frond.rotation.z = -0.35; pivot.add(frond); g.add(pivot);
+    }
+  };
+  for (const [x, z, h] of [[-12, B - 16, 9], [6, B - 15, 10], [14, B - 30, 8], [-28, B - 28, 10]]) palm(x, z, h, x === -12 || x === 6 ? 1.22 : 0.1);
+  for (let k = 0; k < 6; k++) palm(30, B - 18 - k * 4, 9 + (k % 2));                         // row of palms along the side
+  palm(26, F + 4, 8);
+
+  // ---- Telecom lattice mast beside the building --------------------------------------------------------------------
+  const mx = -34, mz = -6, mh = 42;
+  const beam = (p, q, t, c) => {                                        // thin bar between two points
+    const a = new THREE.Vector3(...p), b = new THREE.Vector3(...q), len = a.distanceTo(b);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(t, len, t), mat(c));
+    m.position.copy(a).add(b).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); g.add(m);
+  };
+  const half = (y) => 2.4 * (1 - y / mh) + 0.45;
+  const corners = (y) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => [mx + sx * half(y), y, mz + sz * half(y)]);
+  const seg = 10;
+  for (let i = 0; i < seg; i++) {
+    const y0 = i * mh / seg, y1 = (i + 1) * mh / seg, c0 = corners(y0), c1 = corners(y1);
+    const col = i >= seg - 3 && i % 2 === 1 ? 'mastRed' : 'mast';
+    for (let k = 0; k < 4; k++) {
+      beam(c0[k], c1[k], 0.22, col);                                    // legs
+      beam(c1[k], c1[(k + 1) % 4], 0.12, col);                          // ring
+      beam(c0[k], c1[(k + 1) % 4], 0.08, col);                          // diagonal braces
+      beam(c0[(k + 1) % 4], c1[k], 0.08, col);
+    }
+  }
+  for (const y of [30, 36, 40]) box(mx + 0.9, mz, y, 0.4, 0.8, 1.6, 'white');
+
+  return g;
+}
 // Turn a three.js group into Builder parts (one merged mesh, like every other model). Parts smaller than
 // `small` metres are details, left out of the simplified far-away version. The map uses one plain material
 // per model, so the glass railings show as solid light blue rather than see-through.
@@ -527,9 +676,10 @@ Builder.prototype.group = function (g, small) {
   return this;
 };
 MODELS.lor = function (b) { b.group(buildLor(THREE), 6); };
-const REAL = { stadium: true, lor: true };   // built in metres at true size
+const REAL = { stadium: true, lor: true, chapter: true };   // built in metres at true size
 // models turned to face a real feature, for places with no OSM outline to take a rotation from
-const ROT = { lor: 1.533 };   // LOR: sea side towards the shoreline (fitted from the coast in the elevation data, which runs about 2° east of north here)
+const ROT = { lor: 1.533, chapter: 1.833 };   // chapter: road side towards Lumley Beach Road (fitted from the road line in the map's road data)
+// LOR: sea side towards the shoreline (fitted from the coast in the elevation data, which runs about 2° east of north here)
 const GROUND = {};               // models whose parts follow the terrain themselves (none at present)
 const inPoly = (x, z, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 

@@ -73,8 +73,8 @@ Legend:
 
 | Place | Marker (model centre) | Features modelled | References |
 |---|---|---|---|
-| HQ Clubhouse | 8.47311, -13.28275 | ⚠ Generic two-level beach lounge (no references found) | None found |
-| Chapter One | 8.47463, -13.28325 | ⚠ Generic lounge | None found |
+| HQ Clubhouse | 8.473026, -13.282946 | ⚠ Generic two-level beach lounge (no references found) | None found |
+| Chapter One | 8.465661, -13.28044 | The owner's own three.js model (true size, ≈56 m frontage, 42 m telecom mast), sea plane left out | Owner's photos |
 | Kabbana | 8.47463, -13.28325 (moved) | ⚠ Generic lounge | None found |
 | Freetown Aqua Sports Club | 8.49450, -13.29350 | ⚠ Generic clubhouse, slipway, sailing dinghies | None found |
 | The Kona | 8.48765, -13.28558 | ⚠ Generic lounge | None found |
@@ -97,9 +97,9 @@ Three markers were moved to the best candidate: Kabbana, Sugarland Beach and the
 
 | Place | Best candidate | Source |
 |---|---|---|
-| HQ Clubhouse | 8.47311, -13.28275 | Overture place "HQ Clubhouse Freetown" (not OSM) |
-| Chapter One | 8.47463, -13.28325 | Overture place "Chapter One SL" (not OSM) |
-| Kabbana | 8.47463, -13.28325 | Overture place "Kabbana SL", the **same point as Chapter One**. **Moved here** from 8.47410, -13.28300, an earlier approximation of mine. The two pins now overlap |
+| HQ Clubhouse | 8.473026, -13.282946 | Overture place "HQ Clubhouse Freetown" (not OSM) at 8.47311, -13.28275, **moved 24 m seaward** at the owner's request ("slightly to the left"), to the middle of the beach strip between Lumley Beach Road and the water |
+| Chapter One | 8.465661, -13.28044 | **Placed by the owner**: on the beach between Gigibontà and the golf club (the Overture place "Chapter One SL" at 8.47463, -13.28325 was wrong). Latitude halfway between the two; set 24 m seaward of Lumley Beach Road, midway to the water, and turned (1.833 rad) to face the road |
+| Kabbana | 8.47463, -13.28325 | Overture place "Kabbana SL", the same point as Overture's (wrong) Chapter One place. **Moved here** from 8.47410, -13.28300, an earlier approximation of mine |
 | Freetown Aqua Sports Club | None | Nothing found anywhere. The current marker is an earlier approximation of mine. Nearest OSM feature is "Hoverport" ferry terminal (8.49404, -13.29297) |
 | The Kona | 8.48765, -13.28558 | Overture place "The Kona" |
 | Sugarland Beach | 8.42718, -13.28442 | Overture place "Sugarland Beach". **Moved here** from 8.42133, -13.28196 (about 700 m south), whose source I couldn't trace |
@@ -121,7 +121,7 @@ Each has a ⚠ generic 3D model (no references found for the buildings): Gigibon
 
 | Place | Marker | Source |
 |---|---|---|
-| Gigibontà | 8.468661, -13.281044 | Overture place (casual eatery). Listings put it on Lumley Beach Road, "in the middle of Lumley beach" |
+| Gigibontà | 8.468529, -13.281442 | Overture place (casual eatery) at 8.468661, -13.281044, just inland of Lumley Beach Road; **moved 46 m seaward** at the owner's request ("slightly to the left"), to the middle of the beach strip. Listings put it on Lumley Beach Road, "in the middle of Lumley beach" |
 | The Warehouse (by Evoque) | 8.488424, -13.28922 | Overture place "The Warehouse" (dance club), on Lumley Beach Road |
 | FCC Building (New City Hall) | 8.49043, -13.235264 | Overture place "Freetown City Council", on Wallace Johnson Street. Its address, 17 Wallace Johnson Street, is also listed for The View Hotel |
 | JMBICC Conference Centre | 8.6187, -13.1848 | [jmbicc.com](https://jmbicc.com). At Lungi, next to the airport |
@@ -147,16 +147,13 @@ Each has a ⚠ generic 3D model (no references found for the buildings): Gigibon
 At LANDMARK_SCALE 25, 18 pairs of models overlap. Every model stays at its true position, and in each pair the icon of the place without events is lifted one row:
 
 - Lumley Beach / HQ Clubhouse
-- Lumley Beach / Chapter One
 - Lumley Beach / Kabbana
 - Freetown Amusement Park / Cotton Tree site
 - Freetown Amusement Park / State House
 - Big Market / The View Hotel, Restaurant & Sky Lounge
 - Big Market / Cotton Tree site
 - Big Market / St George's Cathedral
-- HQ Clubhouse / Chapter One
 - HQ Clubhouse / Kabbana
-- Chapter One / Kabbana
 - The Lead Hotel / Freetown Aqua Sports Club
 - The View Hotel, Restaurant & Sky Lounge / St George's Cathedral
 - The View Hotel, Restaurant & Sky Lounge / Freetown Central Mosque
