@@ -25,6 +25,5 @@ Map data © OpenStreetMap contributors via Overture Maps (ODbL). Elevation: AWS 
 
 ## Domain and SEO
 
-- Site address: **https://www.wakawakasl.com/** (GitHub Pages, `gh-pages` branch, with a `CNAME` file holding `www.wakawakasl.com`).
-- DNS at GoDaddy: `CNAME` record `www` → `lemmani.github.io`; four `A` records for `@` → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` (so `wakawakasl.com` redirects to `www`).
+- Site address: **https://www.wakawakasl.com/**, hosted on Vercel from the `main` branch (the domain's DNS at GoDaddy points to Vercel). The older GitHub Pages copy is at https://lemmani.github.io/bankingapp/.
 - SEO: title and description with the catch phrase *All of Freetown's events in one place*, canonical URL, Open Graph / Twitter share card (`images/og-image.jpg`), schema.org `Event` list (generated), `sitemap.xml`, `robots.txt`, icons in `images/icons/` and `site.webmanifest`.
