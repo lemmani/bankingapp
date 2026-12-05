@@ -1,6 +1,6 @@
 # Freetown 3D Map
 
-An interactive 3D map of Freetown, Sierra Leone, built with three.js. It shows the city's real terrain, streets, buildings and coastline, plus low-poly 3D models of the beaches, parks, landmarks, ferries and event venues, and Lungi airport across the estuary. Pick a day to see only the venues with events that day; hover a pin to see its events, or tap it for details. Events come from the Milli On The Move flyer (Nov 2026 – Jan 2027); the `EVENTS` list in `index.html` holds them.
+An interactive 3D map of Freetown, Sierra Leone, built with three.js. It shows the city's real terrain, streets, buildings and coastline, plus low-poly 3D models of the beaches, parks, landmarks, ferries and event venues, and Lungi airport across the estuary. Pick a day from the calendar to see only the venues with events that day, or jump to any place from the locations menu; hover a pin to see its events, or tap it for details. Events come from the Milli On The Move flyer (Nov 2026 – Jan 2027); the `EVENTS` list in `index.html` holds them.
 
 Live site: https://lemmani.github.io/freetown-3d-map/
 
