@@ -439,6 +439,8 @@ const catOK=e=>fcat==='all'||!!PLACECAT[fcat]||e.c===fcat;
 const evOf=p=>(p.ev||[]).filter(o=>onD(o.d0,o.d1)&&catOK(o.e));
 const dayEvents=()=>EVENTS.filter(e=>onD(e.d,e.e)&&catOK(e)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
 const show=p=>p.id===cur?true:PLACECAT[fcat]?(fcat==='pen'?!!p.r:p.t===fcat):allOn&&fcat==='all'?true:evOf(p).length>0;
+const nVen=()=>PLACES.filter(p=>evOf(p).length>0).length;
+const dayName=()=>fdate.options[fdate.selectedIndex].text.replace(/^(Today|Tomorrow) · /,'');
 const dayLabel=(d,k)=>(k===0?'Today · ':k===1?'Tomorrow · ':'')+DAYS[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()];
 (()=>{const t=new Date();t.setHours(12,0,0,0);const o=[new Option('All upcoming','')];
  const last=EVENTS.reduce((m,e)=>e.e>m?e.e:m,'');
@@ -480,13 +482,15 @@ const DD=[...document.querySelectorAll('.dd')].map(dd=>{const btn=dd.querySelect
   const lg=el('div','lg');Object.entries(CCOL).forEach(([k,col])=>{const sp=el('span'),i=el('i');i.style.background=col;sp.append(i,CATNAME[k]);lg.append(sp)});
   menu.append(up,ch,wk,gr,lg)};
  const drawLocs=q=>{[...menu.children].slice(1).forEach(n=>n.remove());const ql=(q||'').toLowerCase();
-  if(!ql){const a=bt('','',()=>{close();select(null);btn.focus()});a.setAttribute('aria-selected',!cur||cur==='@day');a.append(el('span','','All locations'));menu.append(a)}
-  for(const[t,hd]of[['event','Event venues'],['landmark','Landmarks'],['transport','Ferries & airport']]){
-   const ps=PLACES.filter(p=>p.t===t&&p.name.toLowerCase().includes(ql)).sort((a,b)=>a.name.localeCompare(b.name));if(!ps.length)continue;menu.append(el('h3','',hd));
+  const byD=fday&&!allOn;   // on a day, the first entry turns All on (every location) instead of clearing the selection
+  if(!ql){const a=bt('','',()=>{close();if(byD)fall.click();else select(null);btn.focus()});a.setAttribute('aria-selected',!byD&&(!cur||cur==='@day'));a.append(el('span','',byD?'Show all locations (All)':'All locations'));menu.append(a)}
+  const byDay=fday&&!allOn;   // a day is picked: list only the venues with events that day
+  for(const[t,hd]of byDay?[['event','Venues with events on '+dayName()]]:[['event','Event venues'],['landmark','Landmarks'],['transport','Ferries & airport']]){
+   const ps=PLACES.filter(p=>(byDay?evOf(p).length>0:p.t===t)&&p.name.toLowerCase().includes(ql)).sort((a,b)=>a.name.localeCompare(b.name));if(!ps.length)continue;menu.append(el('h3','',hd));
    ps.forEach(p=>{const b=bt('','',()=>{close();select(p.id,true);btn.focus()});b.setAttribute('role','option');b.setAttribute('aria-selected',p.id===cur);
     const ic=el('span','li');ic.style.setProperty('--c',COL[p.t]);ic.append(svgEl(svgIcon(kindOf(p))));b.append(ic,el('span','',p.name));
-    const k=(p.ev||[]).filter(o=>o.d1>=TODAY).length;if(k)b.append(el('b','',String(k)));menu.append(b)})}
-  if(menu.children.length===1)menu.append(el('h3','','No match'))};
+    const k=byDay?evOf(p).length:(p.ev||[]).filter(o=>o.d1>=TODAY).length;if(k)b.append(el('b','',String(k)));menu.append(b)})}
+  if(!menu.querySelector('h3'))menu.append(el('h3','',byDay&&!ql?'No events on '+dayName():'No match'))};
  const open=()=>{DD.forEach(d=>d.close());
   if(isCal){ym=(fday||TODAY).split('-').map(Number);ym=[ym[0],ym[1]-1];drawCal()}
   else{menu.replaceChildren();const inp=document.createElement('input');inp.type='search';inp.placeholder='Search locations';inp.setAttribute('aria-label','Search locations');inp.addEventListener('input',()=>drawLocs(inp.value));menu.append(inp);drawLocs('')}
@@ -494,7 +498,7 @@ const DD=[...document.querySelectorAll('.dd')].map(dd=>{const btn=dd.querySelect
  btn.addEventListener('click',()=>menu.hidden?open():close());
  menu.addEventListener('keydown',e=>{const it=[...menu.querySelectorAll('input,button:not(:disabled)')],k=it.indexOf(document.activeElement);
   if(e.key==='Escape'){close();btn.focus()}else if(!isCal&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();(it[k+(e.key==='ArrowDown'?1:-1)]||it[k]).focus()}});
- return{close,sync:()=>{if(isCal)lab.textContent=fdate.options[fdate.selectedIndex].text;else{const p=cur&&cur!=='@day'&&PLACES.find(q=>q.id===cur);lab.textContent=p?p.name:'All locations'}}}});
+ return{close,sync:()=>{if(isCal)lab.textContent=fdate.options[fdate.selectedIndex].text;else{const p=cur&&cur!=='@day'&&PLACES.find(q=>q.id===cur);lab.textContent=p?p.name:fday&&!allOn?nVen()+(nVen()===1?' location':' locations'):'All locations'}}}});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.dd'))DD.forEach(d=>d.close())},true);
 fall.addEventListener('click',()=>{if(!allOn){allOn=true;fcat='all';fdate.value='';fday=null;applyFilter();select('@day')}
  else{allOn=false;fday=lastDay;fdate.value=lastDay;applyFilter();if(cur==='@day')select(null)}});
