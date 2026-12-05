@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-05-power-pilates-charity-event@freetown-map
+DTSTAMP:20261205T102916Z
+DTSTART:20261205T173000Z
+DTEND:20261205T173000Z
+SUMMARY:Power Pilates Charity Event
+LOCATION:Freetown\, Sierra Leone
+DESCRIPTION:Venue: not known yet.\nFreetown events map: https://lemmani.gi
+ thub.io/bankingapp/
+URL:https://lemmani.github.io/bankingapp/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Power Pilates Charity Event is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Power Pilates Charity Event starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

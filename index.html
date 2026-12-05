@@ -49,6 +49,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,syste
 @keyframes ring{0%{transform:scale(1);opacity:.85}100%{transform:scale(2.2);opacity:0}}
 @keyframes shadow{50%{transform:scale(.75);opacity:.6}}
 .pin .nm b{display:block;font-weight:600}.pin .nm small{display:block;font-weight:500;font-size:12px;line-height:1.3;margin-top:3px;opacity:.95}
+.evs .caladd{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.evs .caladd a{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;border:1.5px solid light-dark(#c9d8ce,#2f4a3a);background:light-dark(#eef4f0,#1a2f23);color:var(--ink);font-size:12.5px;font-weight:700;text-decoration:none;margin:0}
 .evs .pr{color:var(--pin);font-weight:700;font-size:13px;margin-top:2px}
 .evs .fly{display:block;margin-top:8px;text-decoration:none}.evs .fly img{display:block;width:100%;max-width:240px;border-radius:8px;border:1px solid var(--line)}.evs .fly small{margin-top:3px}
 .evs a,.evs .go{display:inline-block;margin-top:4px;font:inherit;font-size:12px;font-weight:700;color:var(--pin);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}.evs .go{display:block}
@@ -236,25 +237,25 @@ const EVENTS=[
  {d:'2026-12-13',t:'2:30 PM',n:'VSL Meat & Greet',at:'aqua',c:'food',v:'Venue of the December 2025 edition. The 2026 venue is not confirmed',u:'https://www.visitsierraleone.org/4-exciting-activities-with-vsl-travel-this-festive-season/'},
  {d:'2026-12-13',t:'2 PM',n:'Sips by Diamond – The Sops Market',c:'food',v:NF+'. Name as printed on the flyer'},
  {d:'2026-12-16',n:'Afro Wave – White Party',c:'party',v:NF},
- {d:'2026-12-17',t:'7 PM',n:'Love Variations: Tracy Jac-During EP launch',pr:'NLe 1,000',c:'fest',img:'love-variations',v:'Venue from the flyer: Soundwave Garden, Juba Hill. Not on the map: its exact location wasn\'t found. Doors 7 PM, show 8 PM, ends 10:30 PM. NLe 1,000, tickets on SoundWave Live'},
+ {d:'2026-12-17',t:'7 PM',n:'Love Variations: Tracy Jac-During EP launch',vn:'Soundwave Garden, Juba Hill',pr:'NLe 1,000',c:'fest',img:'love-variations',v:'Venue from the flyer: Soundwave Garden, Juba Hill. Not on the map: its exact location wasn\'t found. Doors 7 PM, show 8 PM, ends 10:30 PM. NLe 1,000, tickets on SoundWave Live'},
  {d:'2026-12-18',n:'Sips After Dark',pr:'Free entry',at:'bbqbox',c:'party',img:'sips-after-dark',v:'Venue from the flyer: BBQ Box, Levuma Beach. Sips by Diamond & BBQ Box. Free entry. Live jazz, house and throwback Afro music, signature cocktails'},
  {d:'2026-12-18',t:'2 PM',n:'Iratottermix – Full Court Frequency',c:'party',v:NF+'. Name read from stylised text'},
  {d:'2026-12-20',n:'Brunchin\' Day Party',at:'theplace',c:'party',img:'dec-jan-lineup',v:'The December–January lineup also says 20 Dec at The Place, Tokeh. One online listing says Sun 27 Dec (brunch 1 PM, beach sunset 6 PM)',u:'https://fambul.com/events/its-brunchin'},
  {d:'2026-12-21',n:'Detty December Beach Festival',c:'fest',img:'dec-jan-lineup',v:'From the December–January lineup, venue "Unknown". Also listed on 23 Dec, with a "Beach Festival" on 22 Dec; these may be one event'},
  {d:'2026-12-22',n:'Beach Festival',c:'fest',img:'dec-jan-lineup',v:'From the December–January lineup, venue "Unknown". May be part of the Detty December Beach Festival (21 and 23 Dec)'},
  {d:'2026-12-21',e:'2026-12-22',n:'Gbam Gbaode Festival',at:'sugarland',c:'fest',img:'dec-jan-lineup',v:'Venue from the December–January lineup: "Gbambabode" at Sugarland (written "Sugarland Festival"), 21 and 22 Dec',u:'https://www.facebook.com/gbamgbaode/'},
- {d:'2026-12-22',t:'7–9:30 PM',n:'Creative Mixer Vol. 6',pr:'SLE 600',c:'culture',img:'creative-mixer',v:'Venue from the flyer: Things & Somethings (T&S), listed online at 11 Sir Samuel Lewis Road, Aberdeen. Not on the map yet: the spot on that road isn\'t known. With Tracy Jac-During, André Bright and Mina Bilkis. SLE 600, RSVP only (Google form)'},
+ {d:'2026-12-22',t:'7–9:30 PM',n:'Creative Mixer Vol. 6',vn:'Things & Somethings (T&S), 11 Sir Samuel Lewis Road, Aberdeen',pr:'SLE 600',c:'culture',img:'creative-mixer',v:'Venue from the flyer: Things & Somethings (T&S), listed online at 11 Sir Samuel Lewis Road, Aberdeen. Not on the map yet: the spot on that road isn\'t known. With Tracy Jac-During, André Bright and Mina Bilkis. SLE 600, RSVP only (Google form)'},
  {d:'2026-12-23',n:'Detty December Beach Festival',c:'fest',img:'dec-jan-lineup',v:'From the December–January lineup, venue "Unknown". Also listed on 21 Dec'},
  {d:'2026-12-23',t:'5 PM',n:'Freetown Detty Rave',at:'chapter',c:'party',img:'dec-jan-lineup',v:'Venue from the December–January lineup: Chapter One'},
  {d:'2026-12-24',t:'10 PM',n:'Ballin Freetown – Black & Gold Party',at:'chapter',c:'party',img:'dec-jan-lineup',v:'Venue from the December–January lineup ("Ballin"): Chapter One',u:'https://www.fambul.com/ballinfreetown'},
  {d:'2026-12-25',n:'Heritage Affair',at:'oceanview',c:'culture',img:'dec-jan-lineup',v:'Venue from the December–January lineup: Ocean View Country Club, Sussex'},
- {d:'2026-12-26',n:'The Chemist Game Night',c:'party',img:'dec-jan-lineup',v:'December–January lineup: Melian Events Centre, Murray Town. Not on the map: its location wasn\'t found'},
+ {d:'2026-12-26',n:'The Chemist Game Night',vn:'Melian Events Centre, Murray Town',c:'party',img:'dec-jan-lineup',v:'December–January lineup: Melian Events Centre, Murray Town. Not on the map: its location wasn\'t found'},
  {d:'2026-12-26',e:'2026-12-27',n:'Koju Makoju Festival',at:'sugarland',c:'fest',img:'dec-jan-lineup',v:'Venue from the December–January lineup: Sugarland (written "Sugarland Festival"), 26 and 27 Dec',u:'https://www.instagram.com/kojumakoju_festival/'},
  {d:'2026-12-27',n:'Ballin Freetown: Spray Day Pool Party',at:'radisson',c:'party',img:'dec-jan-lineup',v:'Venue from the December–January lineup: Radisson Blu poolside',u:'https://www.fambul.com/ballinfreetown'},
  {d:'2026-12-27',n:'Abizzy – All White Freetown',at:'chapter',c:'party',v:'Unsure: organiser posts naming Chapter One may refer to 2025, and a December 2025 listing gave a different venue',u:'https://www.slfestivals.com/events/abizzy-all-white-party'},
  {d:'2026-12-27',t:'4 PM',n:'Ka\'thorma – The Vibe Curators',c:'party',v:NF+'. Name read from stylised text'},
  {d:'2026-12-27',t:'12 PM',n:'Brunchella Day Party & Concert',at:'countrylodge',c:'party',img:'dec-jan-lineup',v:'Confirmed on Eventbrite, 12 PM–11:45 PM. The December–January lineup lists it as "Detty December Brunch Event" at the Country Lodge pool area',u:'https://www.eventbrite.com/e/detty-december-brunchella-brunch-day-party-concert-tickets-1990154050338'},
- {d:'2026-12-28',t:'3 PM',n:'Daytoxx – A Story of Silk & Linen',c:'party',img:'dec-jan-lineup',v:'December–January lineup: Britimann Straw Bar. Not on the map: its location wasn\'t found. (The 2022 edition was at the Swiss Hotel Sky Garden)'},
+ {d:'2026-12-28',t:'3 PM',n:'Daytoxx – A Story of Silk & Linen',vn:'Britimann Straw Bar',c:'party',img:'dec-jan-lineup',v:'December–January lineup: Britimann Straw Bar. Not on the map: its location wasn\'t found. (The 2022 edition was at the Swiss Hotel Sky Garden)'},
  {d:'2026-12-28',e:'2026-12-30',n:'HSL Kids Tourism & Cultural Experience',at:'hello',c:'culture',v:'Venue is a guess: probably run by Hello Sierra Leone, whose tours start at the National Railway Museum. No listing found',u:'https://hellosierraleone.com/day-tours-excursions/'},
  {d:'2026-12-29',t:'2 PM',n:'All White Boat Party',at:'seacoach',c:'party',img:'dec-jan-lineup',v:'December–January lineup: "All White Boat Cruise" from Aberdeen Sea Coach (the water-taxi jetty). Eventbrite says 12 PM, the Milli listing 2 PM; Eventbrite gives 38 High Broad Street as the address',u:'https://www.eventbrite.com/d/sierra-leone--freetown/freetown/'},
  {d:'2026-12-30',n:'Detty December',at:'countrylodge',c:'party',img:'dec-jan-lineup',v:'Venue from the December–January lineup: Country Lodge pool area'},
@@ -518,7 +519,23 @@ for(const e of[card,document.querySelector('.topnav'),document.querySelector('.s
 const fmt=(v,a,b)=>Math.abs(v).toFixed(4)+'°'+(v<0?b:a);
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
 const closeBtn=()=>{const x=el('button','x','×');x.setAttribute('aria-label','Close');x.addEventListener('click',()=>select(null));return x};
-const evItem=(when,e,extra)=>{const li=el('li');const b=el('b','',when),sp=el('span','',e.n);if(e.pr)sp.append(el('small','pr',e.pr));if(extra)extra(sp);sp.append(flyer(e));li.append(b,sp);return li};
+// ---- add to calendar: cal/<slug>.ics files (made by tools/ics.js, with reminders) and a Google Calendar link.
+// keep calSlug and calTimes in step with tools/ics.js. Freetown is on GMT all year, so times are UTC.
+const calSlug=e=>(e.d+'-'+e.n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function calTimes(e){const d0=e.d.split('-').map(Number),d1=(e.e||e.d).split('-').map(Number);
+ const m=(e.t||'').match(/^(\d{1,2})(?::(\d\d))?\s*(?:[–-]\s*(\d{1,2})(?::(\d\d))?)?\s*(AM|PM)$/i);
+ if(!m){const n=new Date(Date.UTC(d1[0],d1[1]-1,d1[2]+1));return{allDay:true,start:d0,end:[n.getUTCFullYear(),n.getUTCMonth()+1,n.getUTCDate()]}}
+ const h24=h=>(+h%12)+(m[5].toUpperCase()==='PM'?12:0),start=[...d0,h24(m[1]),+(m[2]||0)];
+ return{allDay:false,start,end:m[3]?[...d1,h24(m[3]),+(m[4]||0)]:[...d1,start[3],start[4]]}}
+const calVenue=e=>{const ids=typeof e.at==='string'?[e.at]:e.at?[...new Set(Object.values(e.at))]:[];
+ const v=ids.map(id=>{const p=PLACES.find(q=>q.id===id);return p?p.name+(p.a&&!p.name.includes(p.a)?', '+p.a:''):''}).filter(Boolean).join(' / ');return v||e.vn||''};
+function calLinks(e){const w=el('div','caladd'),pd=n=>String(n).padStart(2,'0'),t=calTimes(e),D=a=>a[0]+pd(a[1])+pd(a[2]),T=a=>D(a)+'T'+pd(a[3])+pd(a[4])+'00Z';
+ const ics=el('a','','📅 Add to calendar');ics.href='cal/'+calSlug(e)+'.ics';ics.setAttribute('aria-label','Add '+e.n+' to your calendar (with reminders)');
+ const v=calVenue(e),q=new URLSearchParams({action:'TEMPLATE',text:e.n,dates:t.allDay?D(t.start)+'/'+D(t.end):T(t.start)+'/'+T(t.end),
+  details:[e.pr?'Tickets: '+e.pr:'','https://lemmani.github.io/bankingapp/'].filter(Boolean).join('\n'),location:(v?v+', ':'')+'Freetown, Sierra Leone',ctz:'Africa/Freetown'});
+ const g=el('a','','Google Calendar');g.href='https://calendar.google.com/calendar/render?'+q;g.target='_blank';g.rel='noopener';
+ w.append(ics,g);return w}
+const evItem=(when,e,extra)=>{const li=el('li');const b=el('b','',when),sp=el('span','',e.n);if(e.pr)sp.append(el('small','pr',e.pr));if(extra)extra(sp);if((e.e||e.d)>=TODAY)sp.append(calLinks(e));sp.append(flyer(e));li.append(b,sp);return li};
 function renderDay(){card.hidden=false;card.innerHTML='';
  const es=dayEvents();card.append(closeBtn(),el('h2','',fday?'Events on '+fdate.options[fdate.selectedIndex].text.replace(/^(Today|Tomorrow) · /,''):'All upcoming events'));
  const ul=el('ul','evs');es.forEach(e=>ul.append(evItem((fday?'':range(e.d,e.e))+(e.t?(fday?'':' · ')+e.t:''),e,sp=>{
