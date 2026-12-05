@@ -5,13 +5,13 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:2026-12-30-detty-december@freetown-map
-DTSTAMP:20261205T102916Z
+DTSTAMP:20261205T183645Z
 DTSTART;VALUE=DATE:20261230
 DTEND;VALUE=DATE:20261231
 SUMMARY:Detty December
 LOCATION:The Country Lodge Hotel\, Hill Station\, Freetown\, Sierra Leone
-DESCRIPTION:Freetown events map: https://lemmani.github.io/bankingapp/
-URL:https://lemmani.github.io/bankingapp/
+DESCRIPTION:Freetown events map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Detty December is tomorrow

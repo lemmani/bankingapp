@@ -5,14 +5,14 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:2026-12-25-heritage-affair@freetown-map
-DTSTAMP:20261205T102916Z
+DTSTAMP:20261205T183645Z
 DTSTART;VALUE=DATE:20261225
 DTEND;VALUE=DATE:20261226
 SUMMARY:Heritage Affair
 LOCATION:OceanView Country Club & Resort\, Sussex\, Freetown\, Sierra Leon
  e
-DESCRIPTION:Freetown events map: https://lemmani.github.io/bankingapp/
-URL:https://lemmani.github.io/bankingapp/
+DESCRIPTION:Freetown events map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Heritage Affair is tomorrow

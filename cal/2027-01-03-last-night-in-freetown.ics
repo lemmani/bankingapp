@@ -5,14 +5,14 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:2027-01-03-last-night-in-freetown@freetown-map
-DTSTAMP:20261205T102916Z
+DTSTAMP:20261205T183645Z
 DTSTART:20270103T200000Z
 DTEND:20270103T200000Z
 SUMMARY:Last Night in Freetown
 LOCATION:Freetown\, Sierra Leone
-DESCRIPTION:Venue: not known yet.\nFreetown events map: https://lemmani.gi
- thub.io/bankingapp/
-URL:https://lemmani.github.io/bankingapp/
+DESCRIPTION:Venue: not known yet.\nFreetown events map: https://www.wakawa
+ kasl.com/
+URL:https://www.wakawakasl.com/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Last Night in Freetown is tomorrow

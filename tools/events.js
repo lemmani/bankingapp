@@ -1,13 +1,16 @@
-// Write cal/<slug>.ics for every event in index.html, so phones can add an event (with reminders) to their calendar.
-// iPhone Safari opens a served .ics file in an "Add to Calendar" sheet; Android opens it in Google Calendar or the
-// phone's own calendar app. Run again whenever EVENTS change:  node tools/ics.js
+// Rebuild everything that is generated from EVENTS in index.html. Run again whenever EVENTS change:  node tools/events.js
+//  - cal/<slug>.ics for every event, so phones can add an event (with reminders) to their calendar.
+//    iPhone Safari opens a served .ics file in an "Add to Calendar" sheet; Android opens it in Google Calendar or the
+//    phone's own calendar app.
+//  - the schema.org Event list (JSON-LD) inside index.html, between the SEO:EVENTS markers, for search engines
+//  - sitemap.xml (with today's date as lastmod)
 // Freetown is on GMT all year (no daylight saving), so times are written in UTC.
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const grab = (start, end) => html.slice(html.indexOf(start), html.indexOf(end, html.indexOf(start)) + end.length);
 const PLACES = eval('(' + grab('const PLACES=[', '\n]').replace('const PLACES=', '') + ')');
 const EVENTS = eval(grab("const NF=", '\n];') + ';EVENTS');
-const SITE = 'https://lemmani.github.io/bankingapp/';
+const SITE = 'https://www.wakawakasl.com/';
 
 // keep these two in step with calSlug / calTimes in index.html
 const calSlug = e => (e.d + '-' + e.n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -49,3 +52,25 @@ for (const e of EVENTS) {
   fs.writeFileSync(path.join(dir, slug + '.ics'), L.map(fold).join('\r\n') + '\r\n');
 }
 console.log('wrote', seen.size, 'calendar files to cal/');
+
+// ---- search engines: schema.org Events (upcoming only) inside index.html, and sitemap.xml
+const today = new Date().toISOString().slice(0, 10);
+const iso = (t, a) => t.allDay ? a[0] + '-' + pad(a[1]) + '-' + pad(a[2]) : a[0] + '-' + pad(a[1]) + '-' + pad(a[2]) + 'T' + pad(a[3]) + ':' + pad(a[4]) + ':00+00:00';
+const ld = EVENTS.filter(e => (e.e || e.d) >= today).map(e => {
+  const t = calTimes(e), venue = venueOf(e), last = (e.e || e.d).split('-').map(Number);
+  const ev = { '@type': 'Event', name: e.n, startDate: iso(t, t.start),
+    eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    location: { '@type': 'Place', name: venue || 'Freetown', address: { '@type': 'PostalAddress', addressLocality: 'Freetown', addressCountry: 'SL' } },
+    image: [SITE + 'images/flyers/' + (e.img || 'milli-listing') + '.jpg'], url: SITE };
+  if (t.allDay) ev.endDate = iso(t, last); else if (t.end.join() !== t.start.join()) ev.endDate = iso(t, t.end);   // no end time known: leave it out
+  if (e.pr) ev.description = 'Tickets: ' + e.pr;
+  return ev;
+});
+const block = '<script type="application/ld+json">\n' + JSON.stringify({ '@context': 'https://schema.org', '@graph': [
+  { '@type': 'WebSite', name: 'WakaWaka SL', alternateName: 'Freetown events map', url: SITE, description: "All of Freetown's events in one place: a 3D map of Freetown, Sierra Leone with every upcoming party, festival, concert and event." },
+  ...ld] }).replace(/</g, '\\u003c') + '\n</script>';
+const A = '<!--SEO:EVENTS-->', B = '<!--/SEO:EVENTS-->', i = html.indexOf(A), j = html.indexOf(B);
+if (i < 0 || j < 0) throw new Error('SEO:EVENTS markers missing in index.html');
+fs.writeFileSync(path.join(ROOT, 'index.html'), html.slice(0, i + A.length) + '\n' + block + '\n' + html.slice(j));
+fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>' + SITE + '</loc><lastmod>' + today + '</lastmod><changefreq>daily</changefreq></url>\n</urlset>\n');
+console.log('wrote', ld.length, 'upcoming events as schema.org JSON-LD, and sitemap.xml');

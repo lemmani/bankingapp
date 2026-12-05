@@ -5,14 +5,14 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:2026-12-05-food-fest@freetown-map
-DTSTAMP:20261205T102916Z
+DTSTAMP:20261205T183645Z
 DTSTART:20261205T120000Z
 DTEND:20261205T120000Z
 SUMMARY:Food Fest
 LOCATION:Radisson Blu Mammy Yoko Hotel & Garden\, Lumley Beach Road\, Aber
  deen\, Freetown\, Sierra Leone
-DESCRIPTION:Freetown events map: https://lemmani.github.io/bankingapp/
-URL:https://lemmani.github.io/bankingapp/
+DESCRIPTION:Freetown events map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Food Fest is tomorrow

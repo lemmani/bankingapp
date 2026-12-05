@@ -5,13 +5,13 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:2026-12-24-ballin-freetown-black-gold-party@freetown-map
-DTSTAMP:20261205T102916Z
+DTSTAMP:20261205T183645Z
 DTSTART:20261224T220000Z
 DTEND:20261224T220000Z
 SUMMARY:Ballin Freetown – Black & Gold Party
 LOCATION:Chapter One\, Lumley Beach Road\, Freetown\, Sierra Leone
-DESCRIPTION:Freetown events map: https://lemmani.github.io/bankingapp/
-URL:https://lemmani.github.io/bankingapp/
+DESCRIPTION:Freetown events map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Ballin Freetown – Black & Gold Party is tomorrow

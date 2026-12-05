@@ -5,14 +5,14 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:2026-12-16-afro-wave-white-party@freetown-map
-DTSTAMP:20261205T102916Z
+DTSTAMP:20261205T183645Z
 DTSTART;VALUE=DATE:20261216
 DTEND;VALUE=DATE:20261217
 SUMMARY:Afro Wave – White Party
 LOCATION:Freetown\, Sierra Leone
-DESCRIPTION:Venue: not known yet.\nFreetown events map: https://lemmani.gi
- thub.io/bankingapp/
-URL:https://lemmani.github.io/bankingapp/
+DESCRIPTION:Venue: not known yet.\nFreetown events map: https://www.wakawa
+ kasl.com/
+URL:https://www.wakawakasl.com/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Afro Wave – White Party is tomorrow

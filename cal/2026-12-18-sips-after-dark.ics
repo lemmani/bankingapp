@@ -5,14 +5,14 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:2026-12-18-sips-after-dark@freetown-map
-DTSTAMP:20261205T102916Z
+DTSTAMP:20261205T183645Z
 DTSTART;VALUE=DATE:20261218
 DTEND;VALUE=DATE:20261219
 SUMMARY:Sips After Dark
 LOCATION:BBQ Box\, Levuma Beach\, Freetown\, Sierra Leone
-DESCRIPTION:Tickets: Free entry\nFreetown events map: https://lemmani.gith
- ub.io/bankingapp/
-URL:https://lemmani.github.io/bankingapp/
+DESCRIPTION:Tickets: Free entry\nFreetown events map: https://www.wakawaka
+ sl.com/
+URL:https://www.wakawakasl.com/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Sips After Dark is tomorrow

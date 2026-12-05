@@ -5,14 +5,14 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:2026-12-10-art-and-echoes-eclipse@freetown-map
-DTSTAMP:20261205T102916Z
+DTSTAMP:20261205T183645Z
 DTSTART:20261210T190000Z
 DTEND:20261210T190000Z
 SUMMARY:Art and Echoes: Eclipse
 LOCATION:Bintumani Hotel & Car Park\, Aberdeen\, Freetown\, Sierra Leone
-DESCRIPTION:Tickets: Le 500\nFreetown events map: https://lemmani.github.i
- o/bankingapp/
-URL:https://lemmani.github.io/bankingapp/
+DESCRIPTION:Tickets: Le 500\nFreetown events map: https://www.wakawakasl.c
+ om/
+URL:https://www.wakawakasl.com/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Art and Echoes: Eclipse is tomorrow

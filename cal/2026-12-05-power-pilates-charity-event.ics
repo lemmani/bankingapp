@@ -5,14 +5,14 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:2026-12-05-power-pilates-charity-event@freetown-map
-DTSTAMP:20261205T102916Z
+DTSTAMP:20261205T183645Z
 DTSTART:20261205T173000Z
 DTEND:20261205T173000Z
 SUMMARY:Power Pilates Charity Event
 LOCATION:Freetown\, Sierra Leone
-DESCRIPTION:Venue: not known yet.\nFreetown events map: https://lemmani.gi
- thub.io/bankingapp/
-URL:https://lemmani.github.io/bankingapp/
+DESCRIPTION:Venue: not known yet.\nFreetown events map: https://www.wakawa
+ kasl.com/
+URL:https://www.wakawakasl.com/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Power Pilates Charity Event is tomorrow
