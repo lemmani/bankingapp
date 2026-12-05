@@ -27,9 +27,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,syste
 .map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hud{position:absolute;left:16px;top:16px;pointer-events:none}
 .badge{display:inline-block;background:var(--green);color:#fff;font-weight:800;font-size:clamp(22px,3vw,34px);line-height:1.05;padding:10px 18px 8px;border-radius:4px;box-shadow:0 4px 0 #11802a,0 10px 24px #0003}
-.sub{margin-top:10px;background:#ffffffe6;color:#10241a;padding:6px 10px;border-radius:4px;font-size:13px;max-width:270px}
+.sub{margin-top:10px;background:light-dark(#ffffffe6,#13241be6);color:var(--ink);padding:6px 10px;border-radius:4px;font-size:13px;max-width:270px}
 .tools{position:absolute;z-index:3000;right:14px;bottom:28px;display:flex;flex-direction:column;gap:6px}
-.tools button{width:44px;height:44px;border-radius:8px;border:0;background:#fffffff0;color:#10241a;font:800 20px Overpass,sans-serif;box-shadow:0 2px 8px #0003;cursor:pointer}
+.tools button{width:44px;height:44px;border-radius:8px;border:0;background:light-dark(#fffffff0,#13241bf0);color:var(--ink);font:800 20px Overpass,sans-serif;box-shadow:0 2px 8px #0003;cursor:pointer}
 .tools button:focus-visible,.pin:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 #labels{position:absolute;inset:0;pointer-events:none}
 .pin{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;border:0;background:none;padding:0;font:inherit;display:flex;flex-direction:column;align-items:center}
@@ -55,6 +55,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,syste
 @keyframes bob{50%{transform:translateY(-6px)}}
 .tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:800;font-size:12px;color:#2b3a33;text-shadow:0 0 3px #fff,0 0 6px #fff;letter-spacing:.02em}
 .tag.w{color:#fff;font-style:italic;font-weight:600;font-size:15px;text-shadow:0 1px 4px #0058a0}
+:root[data-theme=dark] .map{background:linear-gradient(#08111f,#16263b)}
+:root[data-theme=dark] .tag{color:#dbe8e0;text-shadow:0 0 3px #000,0 0 6px #000}
+:root[data-theme=dark] .tag.w{color:#9cc4e4;text-shadow:0 1px 4px #000}
 .topnav{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:3100;display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;background:var(--panel);box-shadow:0 6px 24px #0003,0 1px 3px #0002;max-width:calc(100% - 20px)}
 .dd{position:relative;min-width:0}
 .ddb{position:relative;display:flex;align-items:center;gap:7px;width:100%;height:42px;padding:0 36px 0 14px;border-radius:999px;border:1.5px solid light-dark(#c9d8ce,#2f4a3a);background:light-dark(#eef4f0,#1a2f23);color:var(--ink);font:700 15px Overpass,sans-serif;cursor:pointer;white-space:nowrap}
@@ -109,7 +112,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,syste
 .evs b{color:var(--pin);font-size:13px;line-height:1.3}
 .evs span{font-size:14px;line-height:1.35}.evs small{display:block;color:var(--mute);font-size:12px}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
-.src{position:absolute;left:0;bottom:0;z-index:3000;padding:3px 10px;font-size:11px;color:#10241a;background:#ffffffcc;border-top-right-radius:6px}
+.src{position:absolute;left:0;bottom:0;z-index:3000;padding:3px 10px;font-size:11px;color:var(--ink);background:light-dark(#ffffffcc,#13241bcc);border-top-right-radius:6px}
 .src a{color:inherit}
 #loading{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;font-weight:600;color:#10241a;z-index:5}
 #loading .bar{width:220px;height:6px;border-radius:3px;background:#ffffff99;overflow:hidden}
@@ -301,8 +304,17 @@ renderer.setPixelRatio(Math.min(LITE?1.5:2,devicePixelRatio));map.prepend(render
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();const l=document.createElement('div');l.id='loading';l.innerHTML='<div id="lmsg"></div><div class="bar"></div>';map.append(l);fail('The 3D map ran out of graphics memory on this device. Reload the page to try again.')});
 const scene=new THREE.Scene();
 const VIEW=900;const cam=new THREE.OrthographicCamera(-1,1,1,-1,-4000,8000);
-scene.add(new THREE.HemisphereLight(0xffffff,0x6d7f66,.58));
+const hemi=new THREE.HemisphereLight(0xffffff,0x6d7f66,.58);scene.add(hemi);let seaMat=null;
 const sun=new THREE.DirectionalLight(0xfff1dc,.6);sun.position.set(-400,600,250);scene.add(sun);
+// ---- day and night: dark mode from 6 pm to 6 am on the visitor's own clock, light mode from 6 am to 6 pm
+let night=null;
+function applyTheme(){const h=new Date().getHours(),n=h>=18||h<6;if(n===night)return;night=n;
+ document.documentElement.dataset.theme=n?'dark':'light';
+ hemi.color.setHex(n?0x8ea6d8:0xffffff);hemi.groundColor.setHex(n?0x1a2230:0x6d7f66);hemi.intensity=n?.3:.58;
+ sun.color.setHex(n?0xa8b8ff:0xfff1dc);sun.intensity=n?.3:.6;   // moonlight at night
+ if(seaMat){seaMat.color.setHex(n?0x123a5c:0x3496d4);   // sea and clouds exist once the map is built
+  clouds.forEach(c=>c.children.forEach(m=>{m.material.color.setHex(n?0x4b5566:0xffffff);m.material.opacity=n?.6:.9}))}}
+applyTheme();setInterval(applyTheme,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyTheme()});
 const M={};const lam=c=>M[c]||(M[c]=new THREE.MeshLambertMaterial({color:c}));
 
 function build(D){
@@ -317,7 +329,7 @@ function build(D){
   const idx=[];for(let j=0;j<NZ-1;j++)for(let i=0;i<NX-1;i++){if(isB){const x=g.x0+i*g.step,z=g.z0+j*g.step;if(inA(x,z)&&inA(x+g.step,z+g.step))continue}const a=j*NX+i;idx.push(a,a+NX,a+1,a+1,a+NX,a+NX+1)}
   const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.BufferAttribute(pos,3));tg.setAttribute('color',new THREE.BufferAttribute(col,3));tg.setIndex(new THREE.BufferAttribute(new Uint32Array(idx),1));tg.computeVertexNormals();
   scene.add(new THREE.Mesh(tg,new THREE.MeshLambertMaterial({vertexColors:true})))}
- const sea=new THREE.Mesh(new THREE.PlaneGeometry(9000,10000),new THREE.MeshLambertMaterial({color:0x3496d4}));sea.rotation.x=-Math.PI/2;sea.position.set(400,.05,2100);scene.add(sea);
+ seaMat=new THREE.MeshLambertMaterial({color:0x3496d4});const sea=new THREE.Mesh(new THREE.PlaneGeometry(9000,10000),seaMat);sea.rotation.x=-Math.PI/2;sea.position.set(400,.05,2100);scene.add(sea);
  // landmark models (landmarks.js), sized from the median generic building in the OSM layer
  const B=new DataView(D['buildings.bin']);const NB=B.byteLength/8;
  const icon=(()=>{const l=[],h=[];for(let i=0;i<NB;i+=5){l.push(Math.max(B.getUint8(i*8+4),B.getUint8(i*8+5))/2);h.push(B.getUint8(i*8+7)/2)}const med=a=>a.sort((x,y)=>x-y)[a.length>>1];return{l:med(l),h:med(h)}})();
@@ -541,7 +553,7 @@ function frame(now){const dt=Math.min(50,now-prev)/16.7;prev=now;if(anim)anim(no
   const vis=(t.w||st.zm>1.6)&&!hit(r,taken)&&x>-50&&x<w+50;t.d.style.visibility=vis?'visible':'hidden';if(vis)taken.push(r);t.d.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`});
  requestAnimationFrame(frame)}
 load().catch(e=>{fail('Could not download the map data. Check your connection and reload.');throw e})
- .then(D=>{try{build(D)}catch(e){fail('This device could not build the 3D city ('+(e&&e.message||e)+'). Try a desktop browser.');throw e}document.getElementById('loading').remove();applyFilter();requestAnimationFrame(frame)})
+ .then(D=>{try{build(D);night=null;applyTheme()}catch(e){fail('This device could not build the 3D city ('+(e&&e.message||e)+'). Try a desktop browser.');throw e}document.getElementById('loading').remove();applyFilter();requestAnimationFrame(frame)})
  .catch(e=>console.error(e));
 }
 </script>
