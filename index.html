@@ -58,7 +58,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,syste
 .tagline{margin:10px 0 0;display:block;width:fit-content;background:var(--pin);color:#fff;font-weight:800;font-size:14px;line-height:1.3;padding:6px 10px 5px;border-radius:4px;box-shadow:0 4px 12px #0003}
 .sub{margin-top:8px;background:light-dark(#ffffffe6,#13241be6);color:var(--ink);padding:6px 10px;border-radius:4px;font-size:13px;max-width:270px}
 .tools{position:absolute;z-index:3000;right:14px;bottom:28px;display:flex;flex-direction:column;gap:6px}
-.tools button{width:44px;height:44px;border-radius:8px;border:0;background:light-dark(#fffffff0,#13241bf0);color:var(--ink);font:800 20px Overpass,sans-serif;box-shadow:0 2px 8px #0003;cursor:pointer}
+.tools button{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:8px;border:0;background:light-dark(#fffffff0,#13241bf0);color:var(--ink);font:800 20px Overpass,sans-serif;box-shadow:0 2px 8px #0003;cursor:pointer}
+.tools button svg,.card .x svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.card .x svg{width:16px;height:16px;stroke-width:3}
 .tools button:focus-visible,.pin:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 #labels{position:absolute;inset:0;pointer-events:none}
 .pin{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;border:0;background:none;padding:0;font:inherit;display:flex;flex-direction:column;align-items:center}
@@ -130,7 +131,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,syste
 .allbtn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .card{position:absolute;left:16px;bottom:40px;z-index:3050;width:360px;max-height:calc(100% - 130px);overflow-y:auto;padding:18px 20px;border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:0 10px 30px #0004}
 .card[hidden]{display:none}
-.card .x{position:sticky;top:0;float:right;margin:-6px -8px 0 8px;z-index:2;box-shadow:0 2px 8px #0003;width:34px;height:34px;border-radius:50%;border:0;background:light-dark(#eef4f0,#1a2f23);color:var(--ink);font:600 18px Overpass,sans-serif;cursor:pointer}
+.card .x{position:sticky;top:0;float:right;margin:-6px -8px 0 8px;z-index:2;box-shadow:0 2px 8px #0003;width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%;border:0;background:light-dark(#eef4f0,#1a2f23);color:var(--ink);font:600 18px Overpass,sans-serif;cursor:pointer}
 .card .lic{width:40px;height:40px;border-radius:50%;background:var(--c);display:grid;place-items:center}.card .lic svg{width:22px;height:22px;fill:#fff}
 .card h2{margin:8px 40px 0 0;font-size:22px;line-height:1.15}
 .card .kind{font-size:13px;color:var(--mute);margin-top:6px}
@@ -168,11 +169,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,syste
   <noscript><p style="position:absolute;z-index:4000;left:16px;right:16px;top:140px;background:#fff;color:#10241a;padding:12px;border-radius:8px">WakaWaka SL shows all of Freetown's events in one place on a 3D map. Please turn on JavaScript to see the map and events.</p></noscript>
   <div class="hud"><h1 class="badge">FREETOWN<span class="vh"> events map</span></h1><p class="tagline">All of Freetown's events in one place</p><div class="sub">Drag to pan · right-drag or ⟲ ⟳ to rotate · scroll or pinch to zoom</div></div>
   <div class="tools">
-   <button id="zin" aria-label="Zoom in">+</button>
-   <button id="zout" aria-label="Zoom out">−</button>
-   <button id="rl" aria-label="Rotate left">⟲</button>
-   <button id="rr" aria-label="Rotate right">⟳</button>
-   <button id="home" aria-label="Reset view">⌂</button>
+   <button id="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+   <button id="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+   <button id="rl" aria-label="Rotate left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M5 10a7.5 7.5 0 1 1 1.4 7.1"/></svg></button>
+   <button id="rr" aria-label="Rotate right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5M19 10a7.5 7.5 0 1 0-1.4 7.1"/></svg></button>
+   <button id="home" aria-label="Reset view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg></button>
   </div>
   <nav class="topnav" aria-label="Filter events">
    <div class="dd"><button class="ddb" aria-haspopup="listbox" aria-expanded="false"><span aria-hidden="true">📅</span><span class="ddl"></span></button><div class="ddm cal" role="dialog" aria-label="Pick a date" hidden></div><select id="fdate" hidden></select></div>
@@ -570,7 +571,7 @@ fall.addEventListener('click',()=>{if(!allOn){allOn=true;fcat='all';fdate.value=
 for(const e of[card,document.querySelector('.topnav'),document.querySelector('.src')]){e.addEventListener('pointerdown',ev=>ev.stopPropagation());e.addEventListener('wheel',ev=>ev.stopPropagation(),{passive:true})}
 const fmt=(v,a,b)=>Math.abs(v).toFixed(4)+'°'+(v<0?b:a);
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
-const closeBtn=()=>{const x=el('button','x','×');x.setAttribute('aria-label','Close');x.addEventListener('click',()=>select(null));return x};
+const closeBtn=()=>{const x=el('button','x');x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';x.setAttribute('aria-label','Close');x.addEventListener('click',()=>select(null));return x};
 // ---- add to calendar: cal/<slug>.ics files (made by tools/ics.js, with reminders) and a Google Calendar link.
 // keep calSlug and calTimes in step with tools/ics.js. Freetown is on GMT all year, so times are UTC.
 const calSlug=e=>(e.d+'-'+e.n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
