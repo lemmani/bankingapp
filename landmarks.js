@@ -683,10 +683,31 @@ Builder.prototype.group = function (g, small) {
   return this;
 };
 MODELS.lor = function (b) { b.group(buildLor(THREE), 6); };
+// owner-supplied models (tools/waka_models.py), baked into models3d.js by tools/bake_models.py: true size, in metres,
+// already turned to their OSM outlines and placed on the map, so they are drawn with no extra rotation
+Builder.prototype.baked = function (id) {
+  const W = window.WAKA_MODELS, m = W && W.m[id]; if (!m) return false;
+  for (const p of m.parts) {
+    const bin = atob(p.v), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    const q = new Int16Array(u.buffer), f = new Float32Array(q.length); for (let i = 0; i < q.length; i++) f[i] = q[i] * W.q;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(f, 3)); g.computeVertexNormals(); g.computeBoundingBox();
+    this.parts.push({ g, m: new THREE.Matrix4(), col: parseInt(p.c, 16), det: !!p.d });
+    const bx = g.boundingBox, b = this.bb;
+    if (!p.d) { b[0] = Math.min(b[0], bx.min.x); b[1] = Math.max(b[1], bx.max.x); b[2] = Math.min(b[2], bx.min.z); b[3] = Math.max(b[3], bx.max.z); }
+    b[4] = Math.max(b[4], bx.max.y);
+  }
+  this.cover = m.cover; return true;
+};
+const BAKED = ['state', 'cathedral', 'stadium', 'radisson', 'lead'].filter(id => window.WAKA_MODELS && window.WAKA_MODELS.m[id]);
+for (const id of BAKED) { const old = MODELS[id]; MODELS[id] = function (b, L) { if (!b.baked(id)) old(b, L); }; }
 const REAL = { stadium: true, lor: true, chapter: true };
-const SIZE = { lor: 4, chapter: 4 };   // owner's request: these true-size models drawn 4x larger so they stand out   // built in metres at true size
+for (const id of BAKED) REAL[id] = true;
+const SIZE = { lor: 4, chapter: 4 };   // owner's request: these true-size models drawn 4x larger so they stand out
+// owner-supplied models: true-size models enlarged to about the footprint of the icon-scale models they replaced (stadium stays true size)
+Object.assign(SIZE, { state: 3.5, cathedral: 5, radisson: 2.5, lead: 3 });
 // models turned to face a real feature, for places with no OSM outline to take a rotation from
-const ROT = { lor: 1.533, chapter: 1.833 };   // chapter: road side towards Lumley Beach Road (fitted from the road line in the map's road data)
+const ROT = { lor: 1.533, chapter: 1.833 };
+for (const id of BAKED) ROT[id] = 0;   // chapter: road side towards Lumley Beach Road (fitted from the road line in the map's road data)
 // LOR: sea side towards the shoreline (fitted from the coast in the elevation data, which runs about 2° east of north here)
 const GROUND = {};               // models whose parts follow the terrain themselves (none at present)
 const inPoly = (x, z, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
@@ -744,7 +765,7 @@ function build(o) {
   out.covers = (x, z) => {
     for (const it of its) {
       const dx = x - it.cx, dz = z - it.cz; if (Math.abs(dx) > it.reach || Math.abs(dz) > it.reach) continue;
-      if (it.cover) { if (it.cover.some(r => inPoly(dx, dz, r))) return true; continue; }
+      if (it.cover) { const k = it.grp.scale.x / U; if (it.cover.some(r => inPoly(dx / k, dz / k, r))) return true; continue; }   // cover outlines are in model metres
       const lx = Math.cos(it.rot) * dx - Math.sin(it.rot) * dz, lz = Math.sin(it.rot) * dx + Math.cos(it.rot) * dz;
       const b0 = it.grp, sH = b0.scale.x / U;
       const bb = it.bbLocal || (it.bbLocal = (() => { const g = it.full.geometry; g.computeBoundingBox(); return g.boundingBox; })());
