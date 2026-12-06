@@ -176,3 +176,12 @@ At LANDMARK_SCALE 25, 18 pairs of models overlap. Every model stays at its true 
 | Things & Somethings | 8.48581, -13.26867 | **Placed by the owner**: Google Maps link (plus code FPPJ+8GG, Aberdeen Road). ⚠ Generic 3D model: a two-storey street-front building with an awning; no references for the real building |
 
 Britimann Straw Bar is at the Bintumani Hotel (owner), so Daytoxx uses the Bintumani pin.
+
+### Owner-supplied models: State House, St George's Cathedral, National Stadium, Radisson Blu, The Lead Hotel
+
+These five use the owner's procedural models (`tools/waka_models.py`, kept unchanged), which are built in metres on
+their OpenStreetMap outlines. `python3 tools/bake_models.py` (needs `trimesh shapely mapbox-earcut scipy`) turns them into
+`models3d.js`, shifting each from its OSM centre to the place's map position (all shifts under 10 m) and flagging pieces
+under 4 m as details for the far-away view. They are drawn with no extra turn. The stadium is at true size; the others are
+enlarged to about the footprint of the models they replaced (State House ×3.5, Cathedral ×5, Radisson ×2.5, Lead ×3),
+set in `SIZE` in `landmarks.js`. The older hand-made models stay in `landmarks.js` as a fallback if `models3d.js` is missing.
