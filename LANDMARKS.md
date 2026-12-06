@@ -168,3 +168,11 @@ At LANDMARK_SCALE 25, 18 pairs of models overlap. Every model stays at its true 
 
 - **Cotton Tree.** The tree fell on 24 May 2023. The model shows the remaining trunk and the surviving leafy part, not the full tree.
 - **Cape lighthouse.** It is reported abandoned with its optic removed. The model shows the striped tower and red lantern only, with no light.
+
+### Things & Somethings (T&S)
+
+| Place | Position | Source |
+|---|---|---|
+| Things & Somethings | 8.48581, -13.26867 | **Placed by the owner**: Google Maps link (plus code FPPJ+8GG, Aberdeen Road). ⚠ Generic 3D model: a two-storey street-front building with an awning; no references for the real building |
+
+Britimann Straw Bar is at the Bintumani Hotel (owner), so Daytoxx uses the Bintumani pin.

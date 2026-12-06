@@ -358,6 +358,13 @@ MODELS.jmbicc = function (b) {             // conference centre: wide hall with 
   b.add('box', 0, 0, -.25, .5, .35, .02, C.glass); b.add('box', 0, .42, -.36, .7, .04, .24, C.white);
   for (const x of [-.3, .3]) b.add('cyl6', x, 0, -.45, .02, .42, .02, C.white);
 };
+MODELS.things = function (b) {            // generic: two-storey street-front venue with an awning and sign
+  b.add('box', 0, 0, 0, .9, .015, .6, C.pave);
+  b.add('box', 0, 0, .05, .7, .7, .42, C.cream); floors(b, 0, .05, .7, .42, .7, 2); b.add('box', 0, .7, .05, .74, .05, .46, C.roofgrey);
+  b.add('box', 0, .1, -.17, .4, .22, .02, C.glass); b.add('box', 0, .34, -.24, .6, .03, .16, C.boat[2]);
+  b.add('box', 0, .52, -.165, .4, .08, .01, C.dark);
+  palm(b, -.4, -.22);
+};
 MODELS.bbqbox = function (b, L) { beach(b, L, { huts: 2 }); b.add('box', .35, 0, .05, .18, .12, .1, C.dark); };  // generic: grill on a beach
 MODELS.lagoonda = function (b) {          // generic: hotel block, casino hall and club
   b.add('box', 0, 0, 0, 1.2, .015, .8, C.pave);
