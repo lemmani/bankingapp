@@ -5,11 +5,11 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:2026-12-28-daytoxx-a-story-of-silk-linen@freetown-map
-DTSTAMP:20261206T092945Z
+DTSTAMP:20261206T093516Z
 DTSTART:20261228T150000Z
 DTEND:20261228T150000Z
 SUMMARY:Daytoxx – A Story of Silk & Linen
-LOCATION:Britimann Straw Bar\, Freetown\, Sierra Leone
+LOCATION:Bintumani Hotel & Car Park\, Aberdeen\, Freetown\, Sierra Leone
 DESCRIPTION:Freetown events map: https://www.wakawakasl.com/
 URL:https://www.wakawakasl.com/
 BEGIN:VALARM
