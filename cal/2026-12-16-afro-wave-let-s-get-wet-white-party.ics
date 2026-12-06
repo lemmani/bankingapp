@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-16-afro-wave-let-s-get-wet-white-party@freetown-map
+DTSTAMP:20261206T092945Z
+DTSTART;VALUE=DATE:20261216
+DTEND;VALUE=DATE:20261217
+SUMMARY:Afro Wave – Let's Get Wet White Party
+LOCATION:Venue shared with invitation holders only\, Freetown\, Sierra Leo
+ ne
+DESCRIPTION:Freetown events map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Afro Wave – Let's Get Wet White Party is tomorrow
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

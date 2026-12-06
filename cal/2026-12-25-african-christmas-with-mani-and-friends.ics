@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-25-african-christmas-with-mani-and-friends@freetown-map
+DTSTAMP:20261206T092945Z
+DTSTART:20261225T210000Z
+DTEND:20261225T210000Z
+SUMMARY:African Christmas with Mani and Friends
+LOCATION:The Kona\, Aberdeen\, Freetown\, Sierra Leone
+DESCRIPTION:Freetown events map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:African Christmas with Mani and Friends is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:African Christmas with Mani and Friends starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

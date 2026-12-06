@@ -5,13 +5,14 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:2026-12-20-brunchin-day-party@freetown-map
-DTSTAMP:20261205T102916Z
+DTSTAMP:20261206T092945Z
 DTSTART;VALUE=DATE:20261220
 DTEND;VALUE=DATE:20261221
 SUMMARY:Brunchin' Day Party
 LOCATION:The Place Resort\, Tokeh Beach\, Freetown\, Sierra Leone
-DESCRIPTION:Freetown events map: https://lemmani.github.io/bankingapp/
-URL:https://lemmani.github.io/bankingapp/
+DESCRIPTION:Tickets: Rooms $350 / $375 / $400 (up to 3 guests\, entry incl
+ uded)\nFreetown events map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Brunchin' Day Party is tomorrow

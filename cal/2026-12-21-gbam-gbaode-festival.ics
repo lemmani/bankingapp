@@ -5,13 +5,13 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:2026-12-21-gbam-gbaode-festival@freetown-map
-DTSTAMP:20261205T102916Z
+DTSTAMP:20261206T092945Z
 DTSTART;VALUE=DATE:20261221
 DTEND;VALUE=DATE:20261223
 SUMMARY:Gbam Gbaode Festival
 LOCATION:Sugarland Beach\, Goderich\, Freetown\, Sierra Leone
-DESCRIPTION:Freetown events map: https://lemmani.github.io/bankingapp/
-URL:https://lemmani.github.io/bankingapp/
+DESCRIPTION:Freetown events map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Gbam Gbaode Festival is tomorrow

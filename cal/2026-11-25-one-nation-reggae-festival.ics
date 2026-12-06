@@ -5,14 +5,14 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:2026-11-25-one-nation-reggae-festival@freetown-map
-DTSTAMP:20261205T102916Z
+DTSTAMP:20261206T092945Z
 DTSTART;VALUE=DATE:20261125
 DTEND;VALUE=DATE:20261201
 SUMMARY:One Nation Reggae Festival
 LOCATION:Radisson Blu Mammy Yoko Hotel & Garden\, Lumley Beach Road\, Aber
  deen / Sugarland Beach\, Goderich\, Freetown\, Sierra Leone
-DESCRIPTION:Freetown events map: https://lemmani.github.io/bankingapp/
-URL:https://lemmani.github.io/bankingapp/
+DESCRIPTION:Freetown events map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:One Nation Reggae Festival is tomorrow

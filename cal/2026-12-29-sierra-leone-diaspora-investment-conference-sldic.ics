@@ -1,0 +1,31 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-29-sierra-leone-diaspora-investment-conference-sldic@freetown-
+ map
+DTSTAMP:20261206T092945Z
+DTSTART:20261229T080000Z
+DTEND:20261229T170000Z
+SUMMARY:Sierra Leone Diaspora Investment Conference (SLDIC)
+LOCATION:Radisson Blu Mammy Yoko Hotel & Garden\, Lumley Beach Road\, Aber
+ deen\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: Registration required\nFreetown events map: https://w
+ ww.wakawakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Sierra Leone Diaspora Investment Conference (SLDIC) is tomorro
+ w
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Sierra Leone Diaspora Investment Conference (SLDIC) starts in 
+ 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-26-tropical-paradise-pool-party@freetown-map
+DTSTAMP:20261206T092945Z
+DTSTART:20261226T150000Z
+DTEND:20261226T150000Z
+SUMMARY:Tropical Paradise Pool Party
+LOCATION:Chapter One\, 30 Lumley Beach Road\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: Early bird $30 · $50 at the gate\nFreetown events ma
+ p: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tropical Paradise Pool Party is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Tropical Paradise Pool Party starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,28 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-20-denim-white-kids-teens-show@freetown-map
+DTSTAMP:20261206T092945Z
+DTSTART:20261220T120000Z
+DTEND:20261220T120000Z
+SUMMARY:Denim & White Kids & Teens Show
+LOCATION:Chapter One\, 30 Lumley Beach Road\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: Le 1\,600 with brunch (one parent free) · Le 600 wit
+ hout brunch · extra adult Le 200\nFreetown events map: https://www.wakaw
+ akasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Denim & White Kids & Teens Show is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Denim & White Kids & Teens Show starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

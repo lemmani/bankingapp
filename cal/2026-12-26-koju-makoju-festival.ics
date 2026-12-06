@@ -5,13 +5,15 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:2026-12-26-koju-makoju-festival@freetown-map
-DTSTAMP:20261205T102916Z
+DTSTAMP:20261206T092945Z
 DTSTART;VALUE=DATE:20261226
 DTEND;VALUE=DATE:20261228
 SUMMARY:Koju Makoju Festival
 LOCATION:Sugarland Beach\, Goderich\, Freetown\, Sierra Leone
-DESCRIPTION:Freetown events map: https://lemmani.github.io/bankingapp/
-URL:https://lemmani.github.io/bankingapp/
+DESCRIPTION:Tickets: Pre-sale Le 500 (both days) · Le 650 a day · VIP Le
+  800 a day / Le 1\,200 both days\nFreetown events map: https://www.wakawa
+ kasl.com/
+URL:https://www.wakawakasl.com/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Koju Makoju Festival is tomorrow

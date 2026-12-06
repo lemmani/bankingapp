@@ -1,0 +1,28 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-30-new-year-s-eve-party-at-the-kona@freetown-map
+DTSTAMP:20261206T092945Z
+DTSTART:20261230T210000Z
+DTEND:20261230T210000Z
+SUMMARY:New Year's Eve Party at The Kona
+LOCATION:The Kona\, Aberdeen\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: Standing entry NLe 700 · Prime NLe 7\,080 ($295\, 4 
+ guests) · Elite NLe 10\,800 ($450\, 6 guests) · Baller NLe 15\,600 ($65
+ 0\, 8 guests)\nFreetown events map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:New Year's Eve Party at The Kona is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:New Year's Eve Party at The Kona starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
