@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2027-01-03-rooftop-day-party-sl@freetown-map
+DTSTAMP:20261206T092945Z
+DTSTART:20270103T140000Z
+DTEND:20270103T140000Z
+SUMMARY:Rooftop Day Party SL
+LOCATION:Chapter One\, 30 Lumley Beach Road\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: $50 at the door\nFreetown events map: https://www.wak
+ awakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Rooftop Day Party SL is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Rooftop Day Party SL starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

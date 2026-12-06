@@ -4,22 +4,22 @@ PRODID:-//Freetown 3D Map//Events//EN
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
-UID:2026-12-30-the-kona-new-year-s-eve-party@freetown-map
-DTSTAMP:20261205T183645Z
-DTSTART:20261230T210000Z
-DTEND:20261230T210000Z
-SUMMARY:The Kona New Year's Eve Party
+UID:2026-12-25-african-christmas-with-mani-and-friends@freetown-map
+DTSTAMP:20261206T092945Z
+DTSTART:20261225T210000Z
+DTEND:20261225T210000Z
+SUMMARY:African Christmas with Mani and Friends
 LOCATION:The Kona\, Aberdeen\, Freetown\, Sierra Leone
 DESCRIPTION:Freetown events map: https://www.wakawakasl.com/
 URL:https://www.wakawakasl.com/
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:The Kona New Year's Eve Party is tomorrow
+DESCRIPTION:African Christmas with Mani and Friends is tomorrow
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:The Kona New Year's Eve Party starts in 2 hours
+DESCRIPTION:African Christmas with Mani and Friends starts in 2 hours
 TRIGGER:-PT2H
 END:VALARM
 END:VEVENT

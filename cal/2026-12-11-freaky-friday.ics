@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-11-freaky-friday@freetown-map
+DTSTAMP:20261206T092945Z
+DTSTART:20261211T210000Z
+DTEND:20261211T210000Z
+SUMMARY:Freaky Friday
+LOCATION:BBQ Box\, Levuma Beach\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: Gate fee 200 (currency not shown)\nFreetown events ma
+ p: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Freaky Friday is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Freaky Friday starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

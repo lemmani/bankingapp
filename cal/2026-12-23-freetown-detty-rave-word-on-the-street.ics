@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-23-freetown-detty-rave-word-on-the-street@freetown-map
+DTSTAMP:20261206T092945Z
+DTSTART:20261223T170000Z
+DTEND:20261223T170000Z
+SUMMARY:Freetown Detty Rave – Word on the Street
+LOCATION:Chapter One\, 30 Lumley Beach Road\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: Early bird NLe 1\,000 · $50 at the gate\nFreetown ev
+ ents map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Freetown Detty Rave – Word on the Street is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Freetown Detty Rave – Word on the Street starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

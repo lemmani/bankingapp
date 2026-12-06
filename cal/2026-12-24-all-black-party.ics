@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-24-all-black-party@freetown-map
+DTSTAMP:20261206T092945Z
+DTSTART:20261224T200000Z
+DTEND:20261224T200000Z
+SUMMARY:All Black Party
+LOCATION:BBQ Box\, Levuma Beach\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: Le 2\,000 per person (unlimited food & drinks)\nFreet
+ own events map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:All Black Party is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:All Black Party starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

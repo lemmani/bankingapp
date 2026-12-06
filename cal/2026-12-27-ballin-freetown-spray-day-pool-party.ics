@@ -5,9 +5,9 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:2026-12-27-ballin-freetown-spray-day-pool-party@freetown-map
-DTSTAMP:20261205T183645Z
-DTSTART;VALUE=DATE:20261227
-DTEND;VALUE=DATE:20261228
+DTSTAMP:20261206T092945Z
+DTSTART:20261227T180000Z
+DTEND:20261227T180000Z
 SUMMARY:Ballin Freetown: Spray Day Pool Party
 LOCATION:Radisson Blu Mammy Yoko Hotel & Garden\, Lumley Beach Road\, Aber
  deen\, Freetown\, Sierra Leone
@@ -16,7 +16,12 @@ URL:https://www.wakawakasl.com/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Ballin Freetown: Spray Day Pool Party is tomorrow
-TRIGGER:-PT15H
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Ballin Freetown: Spray Day Pool Party starts in 2 hours
+TRIGGER:-PT2H
 END:VALARM
 END:VEVENT
 END:VCALENDAR

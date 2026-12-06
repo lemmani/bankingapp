@@ -16,12 +16,15 @@ const SITE = 'https://www.wakawakasl.com/';
 const calSlug = e => (e.d + '-' + e.n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function calTimes(e) {   // -> {allDay, start:[y,m,d,h,min], end:[...]} ; end of an all-day event is the day after the last day
   const d0 = (e.d).split('-').map(Number), d1 = (e.e || e.d).split('-').map(Number);
-  const m = (e.t || '').match(/^(\d{1,2})(?::(\d\d))?\s*(?:[–-]\s*(\d{1,2})(?::(\d\d))?)?\s*(AM|PM)$/i);
-  if (!m) { const n = new Date(Date.UTC(d1[0], d1[1] - 1, d1[2] + 1)); return { allDay: true, start: d0, end: [n.getUTCFullYear(), n.getUTCMonth() + 1, n.getUTCDate()] }; }
-  const h24 = h => (+h % 12) + (m[5].toUpperCase() === 'PM' ? 12 : 0);
-  const start = [...d0, h24(m[1]), +(m[2] || 0)];
-  const end = m[3] ? [...d1, h24(m[3]), +(m[4] || 0)] : [...d1, start[3], start[4]];   // no end time known: same as start
-  return { allDay: false, start, end };
+  // '7 PM', '7–9:30 PM', '10 PM–5 AM': an end at or before the start is on the next day
+  const m = (e.t || '').match(/^(\d{1,2})(?::(\d\d))?\s*(AM|PM)?\s*(?:[–-]\s*(\d{1,2})(?::(\d\d))?\s*(AM|PM))?$/i), ap1 = m && (m[3] || m[6]);
+  if (!ap1) { const n = new Date(Date.UTC(d1[0], d1[1] - 1, d1[2] + 1)); return { allDay: true, start: d0, end: [n.getUTCFullYear(), n.getUTCMonth() + 1, n.getUTCDate()] }; }
+  const h24 = (h, ap) => (+h % 12) + (ap.toUpperCase() === 'PM' ? 12 : 0);
+  const start = [...d0, h24(m[1], ap1), +(m[2] || 0)];
+  if (!m[4]) return { allDay: false, start, end: [...d1, start[3], start[4]] };   // no end time known: same as start
+  const eh = h24(m[4], m[6]), em = +(m[5] || 0), nx = d1.join() === d0.join() && eh * 60 + em <= start[3] * 60 + start[4];
+  const n = new Date(Date.UTC(d1[0], d1[1] - 1, d1[2] + (nx ? 1 : 0)));
+  return { allDay: false, start, end: [n.getUTCFullYear(), n.getUTCMonth() + 1, n.getUTCDate(), eh, em] };
 }
 const pad = n => String(n).padStart(2, '0');
 const icsDate = a => a[0] + pad(a[1]) + pad(a[2]);
@@ -61,7 +64,7 @@ const ld = EVENTS.filter(e => (e.e || e.d) >= today).map(e => {
   const ev = { '@type': 'Event', name: e.n, startDate: iso(t, t.start),
     eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     location: { '@type': 'Place', name: venue || 'Freetown', address: { '@type': 'PostalAddress', addressLocality: 'Freetown', addressCountry: 'SL' } },
-    image: [SITE + 'images/flyers/' + (e.img || 'milli-listing') + '.jpg'], url: SITE };
+    image: [].concat(e.img || 'milli-listing').map(n => SITE + 'images/flyers/' + n + '.jpg'), url: SITE };
   if (t.allDay) ev.endDate = iso(t, last); else if (t.end.join() !== t.start.join()) ev.endDate = iso(t, t.end);   // no end time known: leave it out
   if (e.pr) ev.description = 'Tickets: ' + e.pr;
   return ev;
