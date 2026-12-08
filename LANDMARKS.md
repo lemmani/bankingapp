@@ -185,3 +185,22 @@ their OpenStreetMap outlines. `python3 tools/bake_models.py` (needs `trimesh sha
 under 4 m as details for the far-away view. They are drawn with no extra turn. The stadium is at true size; the others are
 enlarged to about the footprint of the models they replaced (State House ×3.5, Cathedral ×5, Radisson ×2.5, Lead ×3),
 set in `SIZE` in `landmarks.js`. The older hand-made models stay in `landmarks.js` as a fallback if `models3d.js` is missing.
+
+### No overlaps, and bases that blend in
+
+- **No two models overlap.** After building, `landmarks.js` checks every pair of model footprints. Overlapping models are
+  shrunk round their own centre until they are clear, then each is grown back as far as it goes without touching a
+  neighbour. Generic models shrink first (down to 15 %); owner-sized and true-size models only shrink when two of them
+  meet (down to 30 %). `Landmarks.build(...).shrunk` lists what was shrunk. The central Freetown cluster (Cathedral, Big
+  Market, FCC Building, Cotton Tree, State House) and the Aberdeen headland are where most shrinking happens.
+- **The View Hotel has no model of its own**: its pin is 6 m from the FCC Building and both give 17 Wallace Johnson Street,
+  so the two cannot be separated. It keeps its pin and events (`SHARED` in `landmarks.js`).
+- **Bases**: the old rectangular stone plinth is replaced by a rounded pad in the colour of the ground under it, with a
+  sloped edge down to the terrain; flat ground plates inside the generic models have rounded corners.
+
+### Ballanta Academy, Limkokwing University
+
+| Place | Position | Source |
+|---|---|---|
+| Ballanta Academy of Music & Performing Arts | 8.485718, -13.237112 | Overture Maps place. ⚠ Generic model (school building with a covered stage) |
+| Limkokwing University | 8.451384, -13.238846 | Overture Maps place; the flyer gives 51 Regent Road, Hill Station. ⚠ Generic model (campus block) |

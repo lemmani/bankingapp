@@ -1,0 +1,28 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-11-sista-tok-yu-voice-na-yu-pawa@freetown-map
+DTSTAMP:20261208T230807Z
+DTSTART:20261211T180000Z
+DTEND:20261212T180000Z
+SUMMARY:Sista\, Tok! – Yu Voice na Yu Pawa
+LOCATION:Ballanta Academy of Music & Performing Arts\, Freetown\, Sierra L
+ eone
+DESCRIPTION:Tickets: Pay as you can\nFreetown events map: https://www.waka
+ wakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Sista\, Tok! – Yu Voice na Yu Pawa is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Sista\, Tok! – Yu Voice na Yu Pawa starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

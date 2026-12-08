@@ -1,0 +1,30 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-24-jambodi-hangawt-ep-1-a-night-of-games-fun-music@freetown-ma
+ p
+DTSTAMP:20261208T230807Z
+DTSTART:20261224T170000Z
+DTEND:20261224T170000Z
+SUMMARY:Jambodi Hangawt Ep. 1 – A Night of Games\, Fun & Music
+LOCATION:Chicken Town\, Aberdeen Beach Road\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: NLe 190 (free food & drink)\nFreetown events map: htt
+ ps://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Jambodi Hangawt Ep. 1 – A Night of Games\, Fun & Music is to
+ morrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Jambodi Hangawt Ep. 1 – A Night of Games\, Fun & Music start
+ s in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

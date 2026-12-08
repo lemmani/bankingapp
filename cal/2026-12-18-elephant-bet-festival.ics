@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-18-elephant-bet-festival@freetown-map
+DTSTAMP:20261208T230807Z
+DTSTART;VALUE=DATE:20261218
+DTEND;VALUE=DATE:20261219
+SUMMARY:Elephant Bet Festival
+LOCATION:Sugarland Beach\, Goderich\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: Free entry\nFreetown events map: https://www.wakawaka
+ sl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Elephant Bet Festival is tomorrow
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
