@@ -384,6 +384,13 @@ MODELS.odc = function (b) {               // generic: modern office block with a
   b.add('box', 0, .6, -.18, .92, .08, .02, 0xff7900); b.add('box', 0, 0, -.2, .3, .25, .06, C.glass);
   tree(b, -.5, -.25); tree(b, .5, -.25);
 };
+MODELS.chickentown = function (b) {       // generic: beachfront fast-food restaurant with a red roof band, sign and outdoor tables
+  b.add('box', 0, 0, 0, 1.1, .015, .7, C.sand);
+  b.add('box', -.1, 0, .08, .62, .4, .38, C.white); b.add('box', -.1, .4, .08, .66, .08, .42, C.red); b.add('box', -.1, 0, -.12, .4, .26, .02, C.glass);
+  b.add('box', -.1, .5, -.1, .3, .1, .02, 0xffd23f);
+  for (let i = 0; i < 3; i++) { b.add('box', .38, 0, -.22 + i * .18, .12, .08, .12, C.wood); brella(b, .38, -.22 + i * .18, C.red); }
+  palm(b, -.48, -.25);
+};
 MODELS.things = function (b) {            // generic: two-storey street-front venue with an awning and sign
   b.add('box', 0, 0, 0, .9, .015, .6, C.pave);
   b.add('box', 0, 0, .05, .7, .7, .42, C.cream); floors(b, 0, .05, .7, .42, .7, 2); b.add('box', 0, .7, .05, .74, .05, .46, C.roofgrey);
