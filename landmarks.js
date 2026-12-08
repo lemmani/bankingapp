@@ -378,6 +378,12 @@ MODELS.limkokwing = function (b) {        // generic: campus block with a glass 
   b.add('box', 0, 0, -.12, .36, .5, .06, C.glass); b.add('box', 0, .5, -.16, .5, .04, .16, C.white);
   palm(b, -.55, -.3); palm(b, .55, -.3); palm(b, -.55, .35);
 };
+MODELS.odc = function (b) {               // generic: modern office block with a glass front and an orange band
+  b.add('box', 0, 0, 0, 1.2, .015, .8, C.pave);
+  b.add('box', 0, 0, .05, .9, .8, .45, C.white); floors(b, 0, .05, .9, .45, .8, 4, C.glass); b.add('box', 0, .8, .05, .94, .05, .49, C.dark);
+  b.add('box', 0, .6, -.18, .92, .08, .02, 0xff7900); b.add('box', 0, 0, -.2, .3, .25, .06, C.glass);
+  tree(b, -.5, -.25); tree(b, .5, -.25);
+};
 MODELS.things = function (b) {            // generic: two-storey street-front venue with an awning and sign
   b.add('box', 0, 0, 0, .9, .015, .6, C.pave);
   b.add('box', 0, 0, .05, .7, .7, .42, C.cream); floors(b, 0, .05, .7, .42, .7, 2); b.add('box', 0, .7, .05, .74, .05, .46, C.roofgrey);
