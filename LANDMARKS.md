@@ -204,3 +204,4 @@ set in `SIZE` in `landmarks.js`. The older hand-made models stay in `landmarks.j
 |---|---|---|
 | Ballanta Academy of Music & Performing Arts | 8.485718, -13.237112 | Overture Maps place. ⚠ Generic model (school building with a covered stage) |
 | Limkokwing University | 8.451384, -13.238846 | Overture Maps place; the flyer gives 51 Regent Road, Hill Station. ⚠ Generic model (campus block) |
+| Orange Digital Center | 8.44871, -13.23561 | **Placed by the owner**: Google Maps link (plus code CQX7+FQJ, "Orange Head Office", Hill Station); the Overture place "Orange Sierra Leone HQ" is 20 m away. ⚠ Generic model (office block with an orange band) |
