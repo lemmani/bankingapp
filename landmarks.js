@@ -13,6 +13,9 @@
 'use strict';
 const LANDMARK_SCALE = 25;          // change this to make every model bigger or smaller (was 10; 2.5x)
 const LOD_ZOOM = 2.5;              // below this camera zoom the simpler version is shown
+const MIN_FREE = .15, MIN_KEPT = .3;
+// places whose pin sits on another model's building: they keep their pin and events but get no model of their own
+const SHARED = { view: 'fcc' };   // The View Hotel: same address (17 Wallace Johnson Street) as the FCC Building, 6 m apart   // smallest a model may be shrunk to keep clear of its neighbours (generic / owner-sized)
 
 const C = {
   white: 0xf4f1ea, cream: 0xeee3cc, pale: 0xe6e0d2, concrete: 0xb5b1a8, dark: 0x3a3f47, glass: 0x5d88a8,
@@ -36,6 +39,9 @@ function templates() {
     dome: ni(new THREE.SphereGeometry(.5, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 2, 1)),
     disc: ni(new THREE.CylinderGeometry(.5, .5, 1, 24).translate(0, .5, 0)),
   };
+  // rounded slab (superellipse outline, 1 x 1 base, height 1): used for flat ground plates so they are not hard rectangles
+  const sh = new THREE.Shape(); for (let k = 0; k <= 48; k++) { const t = k / 48 * Math.PI * 2, c = Math.cos(t), s2 = Math.sin(t), x = Math.sign(c) * Math.abs(c) ** .35 * .5, y = Math.sign(s2) * Math.abs(s2) ** .35 * .5; k ? sh.lineTo(x, y) : sh.moveTo(x, y); }
+  T.slab = new THREE.ExtrudeGeometry(sh, { depth: 1, bevelEnabled: false, curveSegments: 1 }).rotateX(-Math.PI / 2); if (T.slab.index) T.slab = T.slab.toNonIndexed();
   // gable prism: 1 x 1 base, ridge along x at height 1
   const g = new THREE.BufferGeometry(), v = [];
   const A = [-.5, 0, -.5], B = [.5, 0, -.5], Cc = [.5, 0, .5], D = [-.5, 0, .5], E = [-.5, 1, 0], F = [.5, 1, 0];
@@ -48,6 +54,7 @@ function templates() {
 function Builder() { this.parts = []; this.det = false; this.bb = [1e9, -1e9, 1e9, -1e9, 0]; }
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
 Builder.prototype.add = function (t, x, y, z, w, h, d, col, ry = 0, rx = 0, rz = 0) {
+  if (t === 'box' && y <= .001 && y >= -.001 && h <= .03 && !rx && !rz) t = 'slab';   // flat ground plate -> rounded corners
   _e.set(rx, ry, rz); _q.setFromEuler(_e); _p.set(x, y, z); _s.set(w, h, d);
   const m = new THREE.Matrix4().compose(_p, _q, _s);
   this.parts.push({ g: T[t], m, col, det: this.det });
@@ -357,6 +364,19 @@ MODELS.jmbicc = function (b) {             // conference centre: wide hall with 
   b.add('box', 0, 0, .05, 1.2, .6, .6, C.cream); b.add('box', 0, .6, .05, 1.24, .06, .64, C.roofgrey);
   b.add('box', 0, 0, -.25, .5, .35, .02, C.glass); b.add('box', 0, .42, -.36, .7, .04, .24, C.white);
   for (const x of [-.3, .3]) b.add('cyl6', x, 0, -.45, .02, .42, .02, C.white);
+};
+MODELS.ballanta = function (b) {          // generic: two-storey school building with a small covered stage
+  b.add('box', 0, 0, 0, 1, .015, .65, C.pave);
+  b.add('box', -.12, 0, .05, .62, .55, .4, C.cream); floors(b, -.12, .05, .62, .4, .55, 2); b.add('gable', -.12, .55, .05, .66, .18, .44, C.roofgrey);
+  b.add('box', .36, 0, -.08, .24, .02, .3, C.wood); b.add('box', .36, .3, -.08, .28, .03, .34, C.boat[3]);
+  for (const x of [.25, .47]) for (const z of [-.22, .06]) b.add('cyl6', x, 0, z, .02, .3, .02, C.white);
+  tree(b, .38, .22);
+};
+MODELS.limkokwing = function (b) {        // generic: campus block with a glass front, lawn and palms
+  b.add('box', 0, 0, 0, 1.3, .015, .9, C.lawn);
+  b.add('box', 0, 0, .1, 1, .7, .4, C.white); floors(b, 0, .1, 1, .4, .7, 3, C.glass); b.add('box', 0, .7, .1, 1.04, .05, .44, C.dark);
+  b.add('box', 0, 0, -.12, .36, .5, .06, C.glass); b.add('box', 0, .5, -.16, .5, .04, .16, C.white);
+  palm(b, -.55, -.3); palm(b, .55, -.3); palm(b, -.55, .35);
 };
 MODELS.things = function (b) {            // generic: two-storey street-front venue with an awning and sign
   b.add('box', 0, 0, 0, .9, .015, .6, C.pave);
@@ -722,26 +742,71 @@ function obbHit(a, b) {   // separating-axis test on two oriented rectangles
 }
 
 function build(o) {
-  const { scene, places, data, yAt, U, EX, icon } = o;
+  const { scene, places, data, yAt, U, EX, icon, gcol } = o;
   templates();
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), padMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const out = { items: [], meshes: [], overlaps: [], LANDMARK_SCALE, icon };
+  // pass 1: build every model in its own units and measure it
+  const pre = [];
   for (const p of places) {
-    const L = data[p.id] || { confirmed: false }, make = MODELS[p.id]; if (!make) continue;
+    const L = data[p.id] || { confirmed: false }, make = MODELS[p.id]; if (!make || SHARED[p.id]) continue;
     if (L.confirmed) { p.x = L.x; p.z = L.z; p.lat = L.lat; p.lon = L.lon; }
     const rot = ROT[p.id] !== undefined ? ROT[p.id] : L.confirmed && L.rot !== undefined && !L.noRot ? L.rot : 0;
     if (GROUND[p.id]) L.gy = (dx, dz) => yAt(p.x + dx, p.z + dz) / (EX * U);   // terrain height in metres
     const b = new Builder(); make(b, L);
-    const real = REAL[p.id], sH = real ? (SIZE[p.id] || 1) : LANDMARK_SCALE * icon.l, sV = real ? (SIZE[p.id] || 1) : LANDMARK_SCALE * icon.h;  // metres per unit
-    // footprint corners in world metres
-    const [x0, x1, z0, z1, top] = b.bb, cs = Math.cos(rot), sn = Math.sin(rot);
-    const pts = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([lx, lz]) => [p.x + (cs * lx + sn * lz) * sH, p.z + (-sn * lx + cs * lz) * sH]);
-    const ys = pts.concat([[p.x, p.z]]).map(q => yAt(q[0], q[1])), base = GROUND[p.id] ? 0 : Math.max(...ys), drop = base - Math.min(...ys);
-    // plinth so the model never floats over a slope
+    const real = REAL[p.id], sH0 = real ? (SIZE[p.id] || 1) : LANDMARK_SCALE * icon.l, sV0 = real ? (SIZE[p.id] || 1) : LANDMARK_SCALE * icon.h;  // metres per unit
+    const gFull = b.merge(false), gLod = b.merge(true); gFull.computeBoundingBox(); const bx = gFull.boundingBox;
+    pre.push({ p, L, rot, sH0, sV0, f: 1, gFull, gLod, bb: [bx.min.x, bx.max.x, bx.min.z, bx.max.z, bx.max.y], cover: b.cover, prot: !!(SIZE[p.id] || real) });
+  }
+  // pass 2: no two models may overlap. Shrink overlapping ones round their own centre until they are clear:
+  // generic models first; owner-sized and true-size models only when two of them meet.
+  const ptsOf = q => { const [x0, x1, z0, z1] = q.bb, k = q.sH0 * q.f, cs = Math.cos(q.rot), sn = Math.sin(q.rot);
+    return [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([lx, lz]) => [q.p.x + (cs * lx + sn * lz) * k, q.p.z + (-sn * lx + cs * lz) * k]); };
+  pre.forEach(q => { q.pts = ptsOf(q); });
+  for (let pass = 0; pass < 80; pass++) {
+    let moved = false;
+    for (let i = 0; i < pre.length; i++) for (let j = i + 1; j < pre.length; j++) if (obbHit(pre[i], pre[j])) {
+      let who = [pre[i], pre[j]].filter(q => !q.prot && q.f > MIN_FREE); if (!who.length) who = [pre[i], pre[j]].filter(q => q.f > MIN_KEPT);
+      for (const q of who) { q.f *= .93; q.pts = ptsOf(q); moved = true; }
+    }
+    if (!moved) break;
+  }
+  // then grow each one back as far as it goes without touching a neighbour
+  for (let pass = 0; pass < 40; pass++) {
+    let grew = false;
+    for (const q of pre) if (q.f < 1) {
+      const f0 = q.f; q.f = Math.min(1, q.f / .96); q.pts = ptsOf(q);
+      if (pre.some(o2 => o2 !== q && obbHit(q, o2))) { q.f = f0; q.pts = ptsOf(q); } else grew = true;
+    }
+    if (!grew) break;
+  }
+  out.shrunk = pre.filter(q => q.f < 1).map(q => [q.p.id, +q.f.toFixed(2)]);
+  // pass 3: place them, each on a rounded pad in the colour of the ground beneath it that slopes down to the terrain
+  for (const q of pre) {
+    const { p, L, rot, gFull, gLod, f } = q, sH = q.sH0 * f, sV = q.sV0 * f, [x0, x1, z0, z1, top] = q.bb, pts = q.pts;
+    const cs = Math.cos(rot), sn = Math.sin(rot), toW = (lx, lz) => [p.x + cs * lx + sn * lz, p.z - sn * lx + cs * lz];   // model-relative metres -> world metres
+    const ring = (hx, hz, ox, oz) => { const r = []; for (let k = 0; k < 48; k++) { const a = k / 48 * Math.PI * 2, c = Math.cos(a), s2 = Math.sin(a);
+      r.push(toW(ox + Math.sign(c) * Math.sqrt(Math.abs(c)) * hx, oz + Math.sign(s2) * Math.sqrt(Math.abs(s2)) * hz)); } return r; };   // superellipse: a rectangle with round corners
+    const ocx = (x0 + x1) / 2 * sH, ocz = (z0 + z1) / 2 * sH, hx = (x1 - x0) / 2 * sH + 2, hz = (z1 - z0) / 2 * sH + 2;
+    const inner = ring(hx, hz, ocx, ocz);
+    const ys = inner.concat(pts, [[p.x, p.z]]).map(w => yAt(w[0], w[1])), base = GROUND[p.id] ? 0 : Math.max(...ys), dropM = (base - Math.min(...ys)) / (EX * U);
     const kv = sV * EX * U;
-    b.det = false; if (!GROUND[p.id]) b.add('box', (x0 + x1) / 2, -drop / kv - .02, (z0 + z1) / 2, (x1 - x0) * 1.02, drop / kv + .02, (z1 - z0) * 1.02, C.stone);
+    let pad = null;
+    if (!GROUND[p.id]) {
+      const w = Math.min(30, Math.max(2, dropM * 2)), outer = ring(hx + w, hz + w, ocx, ocz), cw = toW(ocx, ocz);
+      const col = new THREE.Color(gcol ? gcol(cw[0], cw[1]) : C.stone), dark = col.clone().multiplyScalar(.9), v = [], cv = [];
+      const P = (w2, y, c) => { v.push(w2[0] * U, y, w2[1] * U); cv.push(c.r, c.g, c.b); };
+      for (let k = 0; k < 48; k++) {
+        const a = inner[k], b2 = inner[(k + 1) % 48], A = outer[k], B = outer[(k + 1) % 48];
+        P(cw, base, col); P(b2, base, col); P(a, base, col);
+        const ya = yAt(A[0], A[1]) - .3 * EX * U, yb = yAt(B[0], B[1]) - .3 * EX * U;
+        P(a, base, col); P(b2, base, col); P(A, ya, dark); P(b2, base, col); P(B, yb, dark); P(A, ya, dark);
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cv, 3)); g.computeVertexNormals();
+      pad = new THREE.Mesh(g, padMat); scene.add(pad);
+    }
     const grp = new THREE.Group(); grp.position.set(p.x * U, base, p.z * U); grp.rotation.y = rot; grp.scale.set(sH * U, kv, sH * U);
-    const m = mat.clone(), full = new THREE.Mesh(b.merge(false), m), lod = new THREE.Mesh(b.merge(true), m);
+    const m = mat.clone(), full = new THREE.Mesh(gFull, m), lod = new THREE.Mesh(gLod, m);
     full.userData.id = lod.userData.id = p.id; grp.add(full, lod); lod.visible = false; scene.add(grp);
     p.top = base + top * kv; p.model = grp;
     // halo for venues with events: a glowing ring on the ground plus a soft disc, both additive
@@ -749,10 +814,10 @@ function build(o) {
     const halo = new THREE.Group(); halo.position.set(p.x * U, base + .05, p.z * U); halo.visible = false;
     const hm = new THREE.MeshBasicMaterial({ color: 0xff7a45, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
     const dm = new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: .28, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-    const ring = new THREE.Mesh(new THREE.RingGeometry(R * .9, R, 48), hm), disc = new THREE.Mesh(new THREE.CircleGeometry(R * .9, 48), dm), pulse = new THREE.Mesh(new THREE.RingGeometry(R * .94, R, 48), hm.clone());
-    for (const r of [ring, disc, pulse]) { r.rotation.x = -Math.PI / 2; r.renderOrder = 2; halo.add(r); }
+    const hring = new THREE.Mesh(new THREE.RingGeometry(R * .9, R, 48), hm), disc = new THREE.Mesh(new THREE.CircleGeometry(R * .9, 48), dm), pulse = new THREE.Mesh(new THREE.RingGeometry(R * .94, R, 48), hm.clone());
+    for (const r of [hring, disc, pulse]) { r.rotation.x = -Math.PI / 2; r.renderOrder = 2; halo.add(r); }
     scene.add(halo);
-    const item = { p, grp, full, lod, mat: m, halo, ring, pulse, base, R, pts, rot, cx: p.x, cz: p.z, ext: [(x1 - x0) * sH / 2, (z1 - z0) * sH / 2], confirmed: !!L.confirmed, src: L.src, cand: L.candidate, cover: b.cover, reach: Math.max(300, ...pts.map(q => Math.hypot(q[0] - p.x, q[1] - p.z))) };
+    const item = { p, grp, full, lod, pad, mat: m, halo, ring: hring, pulse, base, R, pts, rot, cx: p.x, cz: p.z, ext: [(x1 - x0) * sH / 2, (z1 - z0) * sH / 2], confirmed: !!L.confirmed, src: L.src, cand: L.candidate, cover: q.cover, reach: Math.max(300, ...pts.map(w => Math.hypot(w[0] - p.x, w[1] - p.z))) };
     out.items.push(item); out.meshes.push(full, lod);
   }
   // overlapping models: keep both, lift the label of the later one
@@ -778,7 +843,7 @@ function build(o) {
     const far = zoom < LOD_ZOOM, t = now / 1000;
     for (const it of its) {
       const vis = show(it.p), h = vis && !!(hot && hot(it.p));
-      it.grp.visible = vis; it.full.visible = !far; it.lod.visible = far; it.halo.visible = vis;
+      it.grp.visible = vis; if (it.pad) it.pad.visible = vis; it.full.visible = !far; it.lod.visible = far; it.halo.visible = vis;
       if (!h) { const w = still ? .5 : (Math.sin(t * 1.6 + it.base) + 1) / 2; it.mat.emissive.setRGB(.4 * (.5 + .5 * w), .16 * (.5 + .5 * w), .04); it.ring.material.opacity = .4 + .25 * w; it.pulse.material.opacity = 0; }
       if (h) {
         const w = still ? .5 : (Math.sin(t * 2.4 + it.base) + 1) / 2;

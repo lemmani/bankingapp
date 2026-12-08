@@ -1,0 +1,31 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-12-the-capital-business-lab-how-to-do-business-in-sierra-leone
+ @freetown-map
+DTSTAMP:20261208T230807Z
+DTSTART:20261212T100000Z
+DTEND:20261212T140000Z
+SUMMARY:The Capital & Business Lab – How to Do Business in Sierra Leone
+LOCATION:Orange Digital Center\, Alpha Wurie Drive\, Hill Station\, Freeto
+ wn\, Sierra Leone
+DESCRIPTION:Tickets: NLe 1\,000 local · £40 diaspora · NLe 500 student\
+ nFreetown events map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:The Capital & Business Lab – How to Do Business in Sierra Le
+ one is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:The Capital & Business Lab – How to Do Business in Sierra Le
+ one starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,29 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2027-01-29-end-of-semester-bash-connect-relax-vibe@freetown-map
+DTSTAMP:20261208T230807Z
+DTSTART:20270129T190000Z
+DTEND:20270129T190000Z
+SUMMARY:End of Semester Bash – Connect\, Relax & Vibe
+LOCATION:Limkokwing University of Creative Technology\, 51 Regent Road\, H
+ ill Station\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: NLe 100 advance · NLe 150 at the gate\nFreetown even
+ ts map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:End of Semester Bash – Connect\, Relax & Vibe is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:End of Semester Bash – Connect\, Relax & Vibe starts in 2 ho
+ urs
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

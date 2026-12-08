@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-19-rave-party-the-ultimate-glow-edition@freetown-map
+DTSTAMP:20261208T230807Z
+DTSTART:20261219T160000Z
+DTEND:20261219T160000Z
+SUMMARY:Rave Party – The Ultimate Glow Edition
+LOCATION:Freetown Aqua Sports Club\, Aberdeen\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: Early bird Le 250 · Le 300 at the gate\nFreetown eve
+ nts map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Rave Party – The Ultimate Glow Edition is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Rave Party – The Ultimate Glow Edition starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
