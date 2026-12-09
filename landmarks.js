@@ -391,6 +391,14 @@ MODELS.chickentown = function (b) {       // generic: beachfront fast-food resta
   for (let i = 0; i < 3; i++) { b.add('box', .38, 0, -.22 + i * .18, .12, .08, .12, C.wood); brella(b, .38, -.22 + i * .18, C.red); }
   palm(b, -.48, -.25);
 };
+MODELS.cabenda = function (b) {          // generic: mid-rise hotel block with a pool deck and palms
+  b.add('box', 0, 0, 0, 1.2, .015, .8, C.pave);
+  b.add('box', -.15, 0, .1, .7, .75, .4, C.cream); floors(b, -.15, .1, .7, .4, .75, 4); b.add('box', -.15, .75, .1, .74, .05, .44, C.roofgrey);
+  b.add('box', -.15, 0, -.12, .3, .2, .06, C.glass); b.add('box', -.15, .2, -.16, .42, .03, .14, C.red);
+  b.add('box', .38, 0, -.12, .32, .03, .4, C.water);
+  b.det = true; for (let i = 0; i < 3; i++) brella(b, .38, -.28 + i * .16, C.boat[i % 4]); b.det = false;
+  palm(b, .5, .32); palm(b, -.55, -.3);
+};
 MODELS.things = function (b) {            // generic: two-storey street-front venue with an awning and sign
   b.add('box', 0, 0, 0, .9, .015, .6, C.pave);
   b.add('box', 0, 0, .05, .7, .7, .42, C.cream); floors(b, 0, .05, .7, .42, .7, 2); b.add('box', 0, .7, .05, .74, .05, .46, C.roofgrey);

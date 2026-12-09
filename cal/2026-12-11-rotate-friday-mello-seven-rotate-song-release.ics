@@ -1,0 +1,29 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-11-rotate-friday-mello-seven-rotate-song-release@freetown-map
+DTSTAMP:20261209T074100Z
+DTSTART:20261211T220000Z
+DTEND:20261211T220000Z
+SUMMARY:Rotate Friday – Mello Seven: "Rotate" Song Release
+LOCATION:Lagoonda & Scarlet Lounge\, Mamba Point Lagoonda complex\, Aberde
+ en\, Freetown\, Sierra Leone
+DESCRIPTION:Freetown events map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Rotate Friday – Mello Seven: "Rotate" Song Release is tomorr
+ ow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Rotate Friday – Mello Seven: "Rotate" Song Release starts in
+  2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-12-yung-sal-bhadman-party-re-up@freetown-map
+DTSTAMP:20261209T074100Z
+DTSTART;VALUE=DATE:20261212
+DTEND;VALUE=DATE:20261213
+SUMMARY:Yung Sal: Bhadman Party Re-Up
+LOCATION:Lagoonda & Scarlet Lounge\, Mamba Point Lagoonda complex\, Aberde
+ en\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: Gate NLe 500 (1 free cocktail) · Table for 4 NLe 6\,
+ 000 · 6 NLe 7\,500 · 10 NLe 12\,000\nFreetown events map: https://www.w
+ akawakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Yung Sal: Bhadman Party Re-Up is tomorrow
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
