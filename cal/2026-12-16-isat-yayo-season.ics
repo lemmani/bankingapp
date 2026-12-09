@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-16-isat-yayo-season@freetown-map
+DTSTAMP:20261209T074824Z
+DTSTART;VALUE=DATE:20261216
+DTEND;VALUE=DATE:20261217
+SUMMARY:iSat: Yayo Season
+LOCATION:Lagoonda & Scarlet Lounge\, Mamba Point Lagoonda complex\, Aberde
+ en\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: Entry NLe 400\nFreetown events map: https://www.wakaw
+ akasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:iSat: Yayo Season is tomorrow
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
