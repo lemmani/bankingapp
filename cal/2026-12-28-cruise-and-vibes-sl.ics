@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-28-cruise-and-vibes-sl@freetown-map
+DTSTAMP:20261209T085041Z
+DTSTART:20261228T153000Z
+DTEND:20261228T153000Z
+SUMMARY:Cruise and Vibes SL
+LOCATION:Aberdeen water-taxi jetty\, Freetown\, Sierra Leone
+DESCRIPTION:Freetown events map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Cruise and Vibes SL is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Cruise and Vibes SL starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
