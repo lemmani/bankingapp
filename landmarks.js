@@ -399,6 +399,21 @@ MODELS.cabenda = function (b) {          // generic: mid-rise hotel block with a
   b.det = true; for (let i = 0; i < 3; i++) brella(b, .38, -.28 + i * .16, C.boat[i % 4]); b.det = false;
   palm(b, .5, .32); palm(b, -.55, -.3);
 };
+MODELS.mangopeak = function (b) {        // generic: hillside restaurant with a covered terrace and trees
+  b.add('box', 0, 0, 0, 1.1, .015, .75, C.lawn);
+  b.add('box', -.2, 0, .1, .5, .4, .35, C.cream); b.add('gable', -.2, .4, .1, .56, .16, .4, C.roofgrey);
+  b.add('box', .28, 0, -.05, .42, .03, .5, C.wood); b.add('box', .28, .32, -.05, .46, .03, .54, C.thatch);
+  for (const x of [.1, .46]) for (const z of [-.27, .17]) b.add('cyl6', x, 0, z, .015, .32, .015, C.wood);
+  tree(b, -.45, -.25); tree(b, .45, .3); tree(b, -.1, -.3);
+};
+MODELS.sportszone = function (b) {       // generic: sports centre with an outdoor pitch (kept small: it sits between beach venues)
+  const k = .65;
+  b.add('box', 0, 0, 0, 1.2 * k, .015, .8 * k, C.pave);
+  b.add('box', -.3 * k, 0, .05 * k, .5 * k, .32, .55 * k, C.white); b.add('box', -.3 * k, .32, .05 * k, .54 * k, .04, .59 * k, C.roofgrey);
+  b.add('box', -.3 * k, .1, -.23 * k, .3 * k, .1, .01, C.glass);
+  b.add('box', .32 * k, 0, 0, .46 * k, .02, .66 * k, C.grass); b.add('box', .32 * k, .02, 0, .02, .005, .66 * k, C.white);
+  for (const z of [-.33, .33]) b.add('box', .32 * k, 0, z * k, .14 * k, .08, .01, C.white);
+};
 MODELS.things = function (b) {            // generic: two-storey street-front venue with an awning and sign
   b.add('box', 0, 0, 0, .9, .015, .6, C.pave);
   b.add('box', 0, 0, .05, .7, .7, .42, C.cream); floors(b, 0, .05, .7, .42, .7, 2); b.add('box', 0, .7, .05, .74, .05, .46, C.roofgrey);
