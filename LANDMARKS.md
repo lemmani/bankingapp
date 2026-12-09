@@ -207,3 +207,5 @@ set in `SIZE` in `landmarks.js`. The older hand-made models stay in `landmarks.j
 | Orange Digital Center | 8.44871, -13.23561 | **Placed by the owner**: Google Maps link (plus code CQX7+FQJ, "Orange Head Office", Hill Station); the Overture place "Orange Sierra Leone HQ" is 20 m away. ⚠ Generic model (office block with an orange band) |
 | Chicken Town, Aberdeen | 8.48429, -13.28766 | ⚠ **Approximate, from the owner's description**: on the beach between Kabbana and The Warehouse, closer to The Warehouse (placed 70% of the way, on the sand strip about 25 m seaward). Generic model (beachfront fast-food restaurant) |
 | Hotel Cabenda | 8.48176, -13.26238 | Overture Maps place "Hotel Cabenda" (venue of the Ibiza Pool Party flyer, which says "Cabenda Hotel"). ⚠ Generic model (hotel block with a pool) |
+| Mango Peak | 8.461569, -13.254278 | Overture Maps place "Mango Peak" (flyer: Mango Peak, Hill Station). ⚠ Generic model (hillside restaurant with a terrace) |
+| Sports Zone SL | 8.47651, -13.284138 | Overture Maps place "Sports Zone SL" (flyer: Sports Zone). ⚠ Generic model (sports centre with a pitch) |
