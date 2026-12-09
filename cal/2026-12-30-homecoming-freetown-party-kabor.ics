@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-30-homecoming-freetown-party-kabor@freetown-map
+DTSTAMP:20261209T074100Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:Homecoming Freetown Party – "Kabor"
+LOCATION:Lagoonda & Scarlet Lounge\, Mamba Point Lagoonda complex\, Aberde
+ en\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: Gate NLe 750 (free cocktail at the gate)\nFreetown ev
+ ents map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Homecoming Freetown Party – "Kabor" is tomorrow
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
