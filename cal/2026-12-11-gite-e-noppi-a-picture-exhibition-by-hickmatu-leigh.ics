@@ -1,0 +1,29 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-11-gite-e-noppi-a-picture-exhibition-by-hickmatu-leigh@freetow
+ n-map
+DTSTAMP:20261210T083036Z
+DTSTART:20261211T170000Z
+DTEND:20261217T220000Z
+SUMMARY:Gite E' Noppi – A Picture Exhibition by Hickmatu Leigh
+LOCATION:Lacs Villa\, Freetown\, Freetown\, Sierra Leone
+DESCRIPTION:Freetown events map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Gite E' Noppi – A Picture Exhibition by Hickmatu Leigh is to
+ morrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Gite E' Noppi – A Picture Exhibition by Hickmatu Leigh start
+ s in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -414,6 +414,13 @@ MODELS.sportszone = function (b) {       // generic: sports centre with an outdo
   b.add('box', .32 * k, 0, 0, .46 * k, .02, .66 * k, C.grass); b.add('box', .32 * k, .02, 0, .02, .005, .66 * k, C.white);
   for (const z of [-.33, .33]) b.add('box', .32 * k, 0, z * k, .14 * k, .08, .01, C.white);
 };
+MODELS.lacsvilla = function (b) {        // generic: two-storey villa in a walled garden
+  b.add('box', 0, 0, 0, 1.1, .015, .8, C.lawn);
+  b.add('box', -.1, 0, .05, .6, .5, .4, C.white); floors(b, -.1, .05, .6, .4, .5, 2); b.add('pyr', -.1, .5, .05, .66, .2, .46, C.roofgrey);
+  b.add('box', -.1, 0, -.18, .24, .22, .06, C.wood);
+  for (const z of [-.39, .39]) b.add('box', 0, 0, z, 1.1, .08, .02, C.cream);
+  tree(b, .42, .2); palm(b, .42, -.22); palm(b, -.46, -.25);
+};
 MODELS.things = function (b) {            // generic: two-storey street-front venue with an awning and sign
   b.add('box', 0, 0, 0, .9, .015, .6, C.pave);
   b.add('box', 0, 0, .05, .7, .7, .42, C.cream); floors(b, 0, .05, .7, .42, .7, 2); b.add('box', 0, .7, .05, .74, .05, .46, C.roofgrey);
