@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2027-01-08-levels-day-party@freetown-map
+DTSTAMP:20261210T214551Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:Levels Day Party
+LOCATION:Chapter One\, 30 Lumley Beach Road\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: NLe 700\nFreetown events map: https://www.wakawakasl.
+ com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Levels Day Party is tomorrow
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
