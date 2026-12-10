@@ -209,3 +209,4 @@ set in `SIZE` in `landmarks.js`. The older hand-made models stay in `landmarks.j
 | Hotel Cabenda | 8.48176, -13.26238 | Overture Maps place "Hotel Cabenda" (venue of the Ibiza Pool Party flyer, which says "Cabenda Hotel"). ⚠ Generic model (hotel block with a pool) |
 | Mango Peak | 8.461569, -13.254278 | Overture Maps place "Mango Peak" (flyer: Mango Peak, Hill Station). ⚠ Generic model (hillside restaurant with a terrace) |
 | Sports Zone SL | 8.47651, -13.284138 | Overture Maps place "Sports Zone SL" (flyer: Sports Zone). ⚠ Generic model (sports centre with a pitch) |
+| Lacs Villa | 8.469596, -13.249589 | Overture Maps place "Lacs Villa" (venue of the Gite E' Noppi exhibition). ⚠ Generic model (villa in a walled garden) |
