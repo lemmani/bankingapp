@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-31-ladies-fest-waterloo-edition@freetown-map
+DTSTAMP:20261210T092623Z
+DTSTART:20261231T200000Z
+DTEND:20261231T200000Z
+SUMMARY:Ladies Fest – Waterloo Edition
+LOCATION:Bassatown Field\, Waterloo\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: Early bird NLe 80 · NLe 100 at the gate\nFreetown ev
+ ents map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Ladies Fest – Waterloo Edition is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Ladies Fest – Waterloo Edition starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
