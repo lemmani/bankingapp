@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-26-games-in-the-woods-2-0@freetown-map
+DTSTAMP:20261210T012726Z
+DTSTART:20261226T090000Z
+DTEND:20261226T090000Z
+SUMMARY:Games in the Woods 2.0
+LOCATION:Tacugama Chimpanzee Sanctuary\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: SLE 500\nFreetown events map: https://www.wakawakasl.
+ com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Games in the Woods 2.0 is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Games in the Woods 2.0 starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

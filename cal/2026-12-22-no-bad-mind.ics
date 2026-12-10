@@ -1,0 +1,28 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-22-no-bad-mind@freetown-map
+DTSTAMP:20261210T012726Z
+DTSTART:20261222T150000Z
+DTEND:20261222T150000Z
+SUMMARY:No Bad Mind
+LOCATION:Radisson Blu Mammy Yoko Hotel & Garden\, Lumley Beach Road\, Aber
+ deen\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: Entry Le 500\nFreetown events map: https://www.wakawa
+ kasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:No Bad Mind is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:No Bad Mind starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
