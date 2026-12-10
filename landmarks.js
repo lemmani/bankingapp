@@ -349,6 +349,7 @@ const MODELS = {
 };
 // generic models for places added later (no references for their buildings; flagged in LANDMARKS.md)
 MODELS.gigibonta = function (b) { lounge(b, 1); };
+MODELS.decode = function (b, L) { beach(b, L, { huts: 2 }); };   // generic: beach bar with huts and umbrellas
 MODELS.warehouse = function (b) {          // club in a warehouse-style shed
   b.add('box', 0, 0, 0, 1.1, .015, .6, C.pave);
   b.add('box', 0, 0, 0, .9, .55, .45, C.concrete); b.add('gable', 0, .55, 0, .96, .22, .5, C.roofgrey);

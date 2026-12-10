@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-17-wi-tok-en-drink-learn-from-two-lecturers@freetown-map
+DTSTAMP:20261210T170052Z
+DTSTART:20261217T183000Z
+DTEND:20261217T183000Z
+SUMMARY:Wi Tok en Drink – Learn from Two Lecturers
+LOCATION:Lagoonda & Scarlet Lounge\, Mamba Point Lagoonda complex\, Aberde
+ en\, Freetown\, Sierra Leone
+DESCRIPTION:Freetown events map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Wi Tok en Drink – Learn from Two Lecturers is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Wi Tok en Drink – Learn from Two Lecturers starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
