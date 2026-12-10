@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-25-unifest-8-0-k-k-wae-bat-edition@freetown-map
+DTSTAMP:20261210T092623Z
+DTSTART:20261225T160000Z
+DTEND:20261225T160000Z
+SUMMARY:Unifest 8.0 – K&K Wae Bat Edition
+LOCATION:Gigibontà\, Lumley Beach Road\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: Pre-ticket NLe 150 · NLe 200 at the gate\nFreetown e
+ vents map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Unifest 8.0 – K&K Wae Bat Edition is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Unifest 8.0 – K&K Wae Bat Edition starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

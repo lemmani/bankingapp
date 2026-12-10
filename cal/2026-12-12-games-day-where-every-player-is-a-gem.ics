@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-12-games-day-where-every-player-is-a-gem@freetown-map
+DTSTAMP:20261210T092623Z
+DTSTART;VALUE=DATE:20261212
+DTEND;VALUE=DATE:20261213
+SUMMARY:Games Day – Where Every Player Is a Gem
+LOCATION:Wan Wan Wan Bar and Restaurant\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: Guests & Interactors Le 150 · Rotaractors Le 250 · 
+ Rotarians Le 350 · VIP/donors Le 500\nFreetown events map: https://www.w
+ akawakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Games Day – Where Every Player Is a Gem is tomorrow
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
