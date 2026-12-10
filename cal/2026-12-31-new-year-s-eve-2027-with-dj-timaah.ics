@@ -1,0 +1,28 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-31-new-year-s-eve-2027-with-dj-timaah@freetown-map
+DTSTAMP:20261210T013542Z
+DTSTART:20261231T203000Z
+DTEND:20261231T203000Z
+SUMMARY:New Year's Eve 2027 with DJ Timaah
+LOCATION:Lagoonda & Scarlet Lounge\, Mamba Point Lagoonda complex\, Aberde
+ en\, Freetown\, Sierra Leone
+DESCRIPTION:Tickets: $100 per person\nFreetown events map: https://www.wak
+ awakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:New Year's Eve 2027 with DJ Timaah is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:New Year's Eve 2027 with DJ Timaah starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
