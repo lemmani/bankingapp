@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Freetown 3D Map//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-17-dima-s-blend-official-business-launch@freetown-map
+DTSTAMP:20261211T211523Z
+DTSTART:20261217T180000Z
+DTEND:20261217T180000Z
+SUMMARY:Dima's Blend – Official Business Launch
+LOCATION:Kabbana\, Beach Road\, Lumley Beach\, Freetown\, Sierra Leone
+DESCRIPTION:Freetown events map: https://www.wakawakasl.com/
+URL:https://www.wakawakasl.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Dima's Blend – Official Business Launch is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Dima's Blend – Official Business Launch starts in 2 hours
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
