@@ -7,26 +7,29 @@ let CONVEX_URL = '';
 // Local testing only: on localhost a URL saved in localStorage takes over.
 if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('waka.convexUrl')) CONVEX_URL = localStorage.getItem('waka.convexUrl');
 
+// 14 personas; the avatars come from promo/avatars-3d (thumbnails in avatars/thumbs/). A user's `persona` is the avatar id, e.g. gen-z-female.
 const PERSONAS = [
-  ['slay-queen', 'Baddie', 'Fashion, beauty, social media and nightlife'],
-  ['tech-bro', 'Tech Bro', 'Technology, innovation and startups'],
-  ['rich-kid', 'Rich Kid', 'Luxury, entertainment and networking'],
-  ['house-pikin', 'House Pikin', 'Rarely goes out, always indoors'],
-  ['sugar-daddy', 'Sugar Daddy', 'Over 40 and spends big'],
-  ['9-to-5er', '9–5er', 'Office life, living for the weekend'],
-  ['eastend-man', 'Eastend Man', 'Street-tough East End'],
-  ['gen-z', 'Gen Z', 'Trends, TikTok and good vibes'],
-  ['jc', 'JC (Just Came)', 'Back home for December'],
-  ['expat', 'Expat', 'Working in Sierra Leone'],
-  ['entrepreneur', 'Entrepreneur', 'Building a business'],
-  ['tourist', 'Tourist', 'Exploring Sierra Leone'],
-  ['influencer', 'Influencer', 'Always on camera'],
-  ['student', 'Student', 'University and college'],
+  ['slay-queen', 'Baddie', 'Fashion, beauty, social media and nightlife', ['']],
+  ['tech-bro', 'Tech Bro', 'Technology, innovation and startups', ['']],
+  ['rich-kid', 'Rich Kid', 'Luxury, entertainment and networking', ['female', 'male']],
+  ['house-pikin', 'House Pikin', 'Rarely goes out, always indoors', ['female', 'male']],
+  ['sugar-daddy', 'Sugar Daddy', 'Over 40 and spends big', ['']],
+  ['9-to-5er', '9–5er', 'Office life, living for the weekend', ['female', 'male']],
+  ['eastend-man', 'Eastend Man', 'Street-tough East End', ['']],
+  ['gen-z', 'Gen Z', 'Trends, TikTok and good vibes', ['female', 'male']],
+  ['jc', 'JC (Just Came)', 'Back home for December', ['female', 'male']],
+  ['expat', 'Expat', 'Working in Sierra Leone', ['female', 'male']],
+  ['entrepreneur', 'Entrepreneur', 'Building a business', ['female', 'male']],
+  ['tourist', 'Tourist', 'Exploring Sierra Leone', ['female', 'male']],
+  ['influencer', 'Influencer', 'Always on camera', ['female', 'male']],
+  ['student', 'Student', 'University and college', ['male']],
 ];
+// one entry per avatar: [avatar id, persona name, description]
+const AVATARS = PERSONAS.flatMap(([id, name, life, vs]) => vs.map((x) => [x ? id + '-' + x : id, name, life]));
 const CATS = [['party', 'Party'], ['fest', 'Festival'], ['culture', 'Culture'], ['sport', 'Sport'], ['trip', 'Trip']];
 const head = (id) => 'avatars/thumbs/' + id + '-head.webp';
 
-const ACC = window.ACC = { enabled: !!CONVEX_URL && !!window.convex, user: null, token: localStorage.getItem('waka.token'), PERSONAS, CATS };
+const ACC = window.ACC = { enabled: !!CONVEX_URL && !!window.convex, user: null, token: localStorage.getItem('waka.token'), PERSONAS, AVATARS, CATS };
 ACC.locked = () => ACC.enabled && !ACC.token;
 if (!ACC.enabled) return;
 const client = ACC.client = new convex.ConvexHttpClient(CONVEX_URL);
@@ -66,8 +69,10 @@ dialog.acc.wide{width:min(720px,calc(100vw - 24px))}
 .acc .types button,.acc .pers button{border:2px solid var(--line,#c9d8ce);background:light-dark(#fff,#0f1d16);color:inherit;border-radius:12px;cursor:pointer;font:inherit;text-align:left}
 .acc .types button{padding:12px}.acc .types b{display:block;font-size:16px}.acc .types span{font-size:13px;color:var(--mute,#5b6b62)}
 .acc .types button[aria-pressed=true],.acc .pers button[aria-pressed=true]{border-color:var(--green);box-shadow:0 0 0 3px #1eb53a44}
-.acc .pers{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:8px}
-.acc .pers button{padding:6px;text-align:center}.acc .pers img{width:100%;aspect-ratio:1;border-radius:10px;display:block}.acc .pers b{display:block;font-size:12px;margin-top:4px;line-height:1.15}
+.acc .pers{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.acc .pers button{padding:6px;text-align:center}.acc .pers img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}.acc .pers b{display:block;font-size:12px;margin-top:4px;line-height:1.15}
+.acc .pick{display:flex;gap:14px;align-items:flex-end;margin-bottom:10px}.acc .pick img{width:150px;aspect-ratio:3/4;border-radius:14px;object-fit:cover;flex:none;box-shadow:0 6px 18px #0003}.acc .pick b{display:block;font-size:20px}.acc .pick span{color:var(--mute,#5b6b62);font-size:14px}
+@media(max-width:480px){.acc .pick img{width:120px}}
 .acc .me{display:flex;gap:14px;align-items:center}.acc .me img{width:72px;height:72px;border-radius:50%}
 .acc .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.3px}
 .acc .st-pending{background:#fff1c2;color:#7a5a00}.acc .st-approved{background:#d6f5dd;color:#11602a}.acc .st-rejected{background:#ffd9d6;color:#8a1a14}.acc .st-withdrawn{background:#e4e7ea;color:#4a545c}
@@ -190,12 +195,19 @@ function codeStep(intl) {
   show(form);
 }
 function personaGrid(sel, onPick) {
-  return h('div', { class: 'pers', role: 'radiogroup', 'aria-label': 'Persona' }, PERSONAS.map(([id, name, life]) => {
-    const b = h('button', { type: 'button', role: 'radio', 'aria-pressed': String(id === sel), 'aria-checked': String(id === sel), title: life },
-      h('img', { src: head(id), alt: '', loading: 'lazy' }), h('b', {}, name));
-    b.addEventListener('click', () => { b.parentNode.querySelectorAll('button').forEach((x) => { x.setAttribute('aria-pressed', String(x === b)); x.setAttribute('aria-checked', String(x === b)); }); onPick(id); });
+  // a large full-body preview of the chosen avatar above a grid of full-body tiles
+  const big = h('img', { alt: '' }), nm = h('b'), life = h('span');
+  const preview = h('div', { class: 'pick', 'aria-live': 'polite' }, big, h('div', {}, nm, life));
+  const paint = (id) => { const a = AVATARS.find((x) => x[0] === id); preview.hidden = !a; if (!a) return;
+    big.src = 'avatars/full/' + id + '.webp'; big.alt = a[1]; nm.textContent = a[1]; life.textContent = a[2]; };
+  paint(sel);
+  const grid = h('div', { class: 'pers', role: 'radiogroup', 'aria-label': 'Avatar' }, AVATARS.map(([id, name, life]) => {
+    const b = h('button', { type: 'button', role: 'radio', 'aria-pressed': String(id === sel), 'aria-checked': String(id === sel), title: name + ': ' + life },
+      h('img', { src: 'avatars/thumbs/' + id + '.webp', alt: '', loading: 'lazy' }), h('b', {}, name));
+    b.addEventListener('click', () => { grid.querySelectorAll('button').forEach((x) => { x.setAttribute('aria-pressed', String(x === b)); x.setAttribute('aria-checked', String(x === b)); }); paint(id); onPick(id); });
     return b;
   }));
+  return h('div', {}, preview, grid);
 }
 function profileStep(first) {
   const u = ACC.user || {};
@@ -206,7 +218,7 @@ function profileStep(first) {
   const go = h('button', { class: 'go', type: 'submit' }, first ? 'Start exploring' : 'Save');
   const orgBox = h('div', {}, h('label', {}, 'Brand or company name'), org,
     h('p', { class: 'hint' }, 'You can submit events straight away. Each event goes live on the map once the WakaWaka team approves it.'));
-  const persBox = h('div', {}, h('label', {}, 'Pick your persona ', h('small', {}, '(you can change it later)')), personaGrid(persona, (id) => { persona = id; }));
+  const persBox = h('div', {}, h('label', {}, 'Pick your avatar ', h('small', {}, '(you can change it later)')), personaGrid(persona, (id) => { persona = id; }));
   const sync = () => { orgBox.hidden = role !== 'organizer'; persBox.hidden = role !== 'visitor'; };
   const typeBtn = (r, t, s) => { const b = h('button', { type: 'button', 'aria-pressed': String(role === r) }, h('b', {}, t), h('span', {}, s));
     b.addEventListener('click', () => { role = r; types.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); sync(); }); return b; };
@@ -219,7 +231,7 @@ function profileStep(first) {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!role) { err.textContent = 'Choose Visitor or Event organiser.'; return; }
-    if (role === 'visitor' && !persona) { err.textContent = 'Pick a persona.'; return; }
+    if (role === 'visitor' && !persona) { err.textContent = 'Pick your avatar.'; return; }
     busy(go, err, async () => {
       ACC.user = await ACC.m('auth:saveProfile', { token: ACC.token, name: name.value, role: u.role ? undefined : role, persona: role === 'visitor' ? persona : undefined, orgName: role === 'organizer' ? org.value : undefined });
       paintBtn(); first ? (dlg.close(), refresh()) : accountPanel();
@@ -235,10 +247,10 @@ async function accountPanel() {
   const u = ACC.user;
   if (!u) return signIn();
   const roleTxt = { visitor: 'Visitor', organizer: 'Event organiser', admin: 'Admin' }[u.role] || '';
-  const pers = PERSONAS.find((p) => p[0] === u.persona);
+  const pers = AVATARS.find((p) => p[0] === u.persona);
   const out = h('button', { class: 'ghost', type: 'button', onclick: async () => { try { await ACC.m('auth:signOut', tok()); } catch (e) { /* signed out locally anyway */ } setToken(null); dlg.close(); refresh(); } }, 'Sign out');
   const box = h('div', {},
-    h('div', { class: 'me' }, pers ? h('img', { src: head(pers[0]), alt: pers[1] }) : null,
+    h('div', { class: 'me' }, pers ? h('img', { src: 'avatars/full/' + pers[0] + '.webp', alt: pers[1], style: 'width:96px;height:128px;border-radius:12px;object-fit:cover' }) : null,
       h('div', {}, h('h2', {}, u.role === 'organizer' ? u.orgName || u.name : u.name), h('div', {}, roleTxt + (pers ? ' · ' + pers[1] : '') + (u.role === 'organizer' ? ' · ' + u.name : '')), h('small', {}, '+' + u.phone))),
     h('div', { class: 'acts' }, h('button', { class: 'ghost', type: 'button', onclick: () => profileStep(false) }, 'Edit profile'),
       u.role === 'admin' ? h('a', { class: 'ghost', href: 'admin.html' }, 'Open admin dashboard') : null, out));
