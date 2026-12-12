@@ -8,7 +8,7 @@ let CONVEX_URL = '';
 if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('waka.convexUrl')) CONVEX_URL = localStorage.getItem('waka.convexUrl');
 
 const PERSONAS = [
-  ['slay-queen', 'Slay Queen', 'Fashion, beauty, social media and nightlife'],
+  ['slay-queen', 'Baddie', 'Fashion, beauty, social media and nightlife'],
   ['tech-bro', 'Tech Bro', 'Technology, innovation and startups'],
   ['rich-kid', 'Rich Kid', 'Luxury, entertainment and networking'],
   ['house-pikin', 'House Pikin', 'Rarely goes out, always indoors'],

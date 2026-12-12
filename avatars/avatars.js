@@ -241,7 +241,7 @@ function build(P) {
 /* ---------- the personas ---------- */
 const SK = { deep: 0x5e3923, dark: 0x6f442a, brown: 0x80502f, med: 0x9c643a, light: 0xb27c50, fair: 0xd99f78, pink: 0xe2a582 };
 const PERSONAS = [
-  { id: 'slay-queen', name: 'Slay Queen', life: 'Fashion, beauty, social media and nightlife', bg: ['#ff8fd0', '#7a3cff'],
+  { id: 'slay-queen', name: 'Baddie', life: 'Fashion, beauty, social media and nightlife', bg: ['#ff8fd0', '#7a3cff'],
     fem: 1, skin: SK.dark, lips: 0xd2417a, hairStyle: 'braids', hair: 0x141010, tipCols: [0xff6fb5], top: 0xffffff, crop: 1, sleeves: 'none', bottom: 0x2a2a30, baggy: 1, shoes: 'chunky', shoeCol: 0x111111, soleCol: 0xffffff,
     chain: 'gold', bangles: 1, rings: 1, armR: 'selfie', holdR: 'phone', armL: 'hip', mood: 'smug', blush: 0xff6f8f },
   { id: 'tech-bro', name: 'Tech Bro', life: 'Technology, innovation and startups', bg: ['#62f3ff', '#2a4dff'],
