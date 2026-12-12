@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WakaWaka SL personas</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Overpass:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #12101c; color: #fff; font-family: Overpass, sans-serif; }
+  h1 { font-family: Bungee, sans-serif; text-align: center; margin: 28px 0 4px; letter-spacing: 1px; }
+  p.sub { text-align: center; opacity: .7; margin: 0 0 22px; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; padding: 0 20px 40px; max-width: 1300px; margin: auto; }
+  .card { border-radius: 18px; overflow: hidden; cursor: grab; }
+  .card canvas { display: block; width: 100%; aspect-ratio: 4/5; }
+  .card .t { padding: 10px 14px 14px; background: rgba(0,0,0,.35); }
+  .card b { font-family: Bungee, sans-serif; font-weight: 400; font-size: 17px; display: block; }
+  .card span { font-size: 13px; opacity: .85; }
+  body.solo { background: transparent; }
+  body.solo h1, body.solo p.sub { display: none; }
+  body.solo #grid { display: block; padding: 0; max-width: none; }
+  body.solo .card { border-radius: 0; }
+  body.solo .card canvas { width: 100vw; height: 100vh; aspect-ratio: auto; }
+  body.solo .card .t { display: none; }
+</style>
+</head>
+<body>
+<h1>WakaWaka SL personas</h1>
+<p class="sub">14 Freetown characters. Drag to spin.</p>
+<div id="grid"></div>
+<script src="../lib/three.min.js"></script>
+<script src="avatars.js"></script>
+<script>
+const q = new URLSearchParams(location.search), solo = q.get('id');
+if (solo) document.body.classList.add('solo');
+const list = solo ? Avatars.PERSONAS.filter(p => p.id === solo) : Avatars.PERSONAS;
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.outputEncoding = THREE.sRGBEncoding; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const views = [];
+for (const P of list) {
+  const card = document.createElement('div'); card.className = 'card';
+  card.style.background = `linear-gradient(160deg, ${P.bg[0]}, ${P.bg[1]})`;
+  const cv = document.createElement('canvas'); card.appendChild(cv);
+  card.insertAdjacentHTML('beforeend', `<div class="t"><b>${P.name}</b><span>${P.life}</span></div>`);
+  document.getElementById('grid').appendChild(card);
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xffffff, new THREE.Color(P.bg[1]), .75));
+  const key = new THREE.DirectionalLight(0xffffff, 1.15); key.position.set(2.5, 5, 4); key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -2, right: 2, top: 3, bottom: -1 }); scene.add(key);
+  const rim = new THREE.DirectionalLight(new THREE.Color(P.bg[0]), .8); rim.position.set(-3, 3, -3); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xffffff, .35); fill.position.set(-3, 1.5, 3); scene.add(fill);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(1.25, 48), new THREE.ShadowMaterial({ opacity: .28 }));
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  const av = Avatars.build(P); av.rotation.y = -.28; scene.add(av);
+  const cam = new THREE.PerspectiveCamera(30, .8, .1, 50); cam.position.set(0, 1.55, 7.4); cam.lookAt(0, 1.22, 0);
+  const v = { cv, scene, cam, av, spin: 0 }; views.push(v);
+  let dx = null;
+  cv.addEventListener('pointerdown', e => { dx = e.clientX; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (dx !== null) { av.rotation.y += (e.clientX - dx) * .012; dx = e.clientX; draw(); } });
+  cv.addEventListener('pointerup', () => dx = null);
+}
+function draw() {
+  for (const v of views) {
+    const w = v.cv.clientWidth, h = v.cv.clientHeight, dpr = Math.min(2, devicePixelRatio);
+    renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
+    v.cam.aspect = w / h; v.cam.updateProjectionMatrix();
+    renderer.render(v.scene, v.cam);
+    const ctx = v.cv.getContext('2d'); v.cv.width = w * dpr; v.cv.height = h * dpr; ctx.drawImage(renderer.domElement, 0, 0);
+  }
+  window.__drawn = true;
+}
+document.fonts.ready.then(draw); addEventListener('resize', draw); draw();
+</script>
+</body>
+</html>
