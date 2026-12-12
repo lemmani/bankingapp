@@ -112,7 +112,7 @@ function show(content, wide) {
 }
 async function busy(btn, errEl, fn) {
   btn.disabled = true; if (errEl) errEl.textContent = '';
-  try { return await fn(); } catch (e) { if (errEl) errEl.textContent = errText(e); else alert(errText(e)); throw e; } finally { btn.disabled = false; }
+  try { return await fn(); } catch (e) { console.warn(e); if (errEl) errEl.textContent = errText(e); else alert(errText(e)); } finally { btn.disabled = false; }
 }
 
 /* ---------- the account button ---------- */
