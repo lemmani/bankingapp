@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · WakaWaka SL</title>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--green:#1eb53a;--blue:#0072c6;--pin:#ff5a3c;--ink:light-dark(#10241a,#e8f1ec);--mute:light-dark(#5b6b62,#9fb3a8);--panel:light-dark(#fff,#13241b);--line:light-dark(#d5e2d9,#2f4a3a);--bg:light-dark(#f1f6f3,#0b1610)}
+*{box-sizing:border-box}body{margin:0;font-family:Overpass,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--green);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{margin:0;font-size:22px;font-weight:800}header a{color:#fff;font-weight:700}header .sp{flex:1}
+main{max-width:1100px;margin:auto;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--panel);border-radius:12px;padding:12px 14px;border:1px solid var(--line)}.stat b{display:block;font-size:26px}.stat span{color:var(--mute);font-size:13px}
+nav.tabs{display:flex;gap:6px;margin:20px 0 12px;flex-wrap:wrap}
+nav.tabs button{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 16px;font:700 14px Overpass,sans-serif;cursor:pointer}
+nav.tabs button[aria-selected=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.ev{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:140px 1fr;gap:14px;margin-bottom:12px}
+.ev img{width:140px;border-radius:8px;display:block}.ev .nofly{width:140px;height:175px;border-radius:8px;background:var(--bg);display:grid;place-items:center;color:var(--mute);font-size:13px}
+.ev h3{margin:0 0 4px;font-size:18px}.ev dl{margin:6px 0;display:grid;grid-template-columns:110px 1fr;gap:3px 10px;font-size:14px}.ev dt{color:var(--mute)}.ev dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.ev .rev{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.ev select,.ev input,input.search{padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:14px Overpass,sans-serif}
+.ev input.note{flex:1;min-width:200px}
+.b{border:0;border-radius:8px;padding:9px 14px;font:800 14px Overpass,sans-serif;cursor:pointer;color:#fff}.b.ok{background:var(--green)}.b.no{background:#c0262d}.b.gr{background:#5b6b62}
+.b[disabled]{opacity:.5;cursor:wait}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;text-transform:uppercase}
+.st-pending{background:#fff1c2;color:#7a5a00}.st-approved{background:#d6f5dd;color:#11602a}.st-rejected{background:#ffd9d6;color:#8a1a14}.st-withdrawn{background:#e4e7ea;color:#4a545c}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:12px;text-transform:uppercase;color:var(--mute)}
+td img{width:34px;height:34px;border-radius:50%;vertical-align:middle}
+.act{background:var(--panel);border-radius:12px;padding:6px 14px}.act div{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.act small{color:var(--mute);margin-right:8px}
+.msg{background:var(--panel);border-radius:14px;padding:24px;text-align:center;border:1px solid var(--line)}
+.err{color:#c0262d;font-weight:700}
+.wrap{overflow-x:auto}
+@media(max-width:640px){.ev{grid-template-columns:1fr}.ev img,.ev .nofly{width:100%;max-width:260px}}
+</style>
+</head>
+<body>
+<header><h1>WakaWaka SL · Admin</h1><span class="sp"></span><a href="./">← Back to the map</a></header>
+<main id="main"><div class="msg">Loading…</div></main>
+<script src="lib/convex.browser.min.js"></script>
+<script>
+(async function () {
+'use strict';
+let URL_ = '';  // keep in step with CONVEX_URL in account.js
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('waka.convexUrl')) URL_ = localStorage.getItem('waka.convexUrl');
+const main = document.getElementById('main');
+const h = (tag, attrs, ...kids) => { const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'class') e.className = v; else e.setAttribute(k, v === true ? '' : v); }
+  for (const k of kids.flat()) if (k != null && k !== false) e.append(k); return e; };
+const msg = (...t) => main.replaceChildren(h('div', { class: 'msg' }, ...t));
+if (!URL_) return msg('Accounts are not connected yet: set the Convex URL in account.js and admin.html.');
+const token = localStorage.getItem('waka.token');
+const c = new convex.ConvexHttpClient(URL_);
+const errText = (e) => (e && e.data) || (e && e.message || 'Error').replace(/^\[.*?\]\s*/, '').replace(/^(Server Error|Uncaught ConvexError:)\s*/, '').split('\n')[0];
+const me = token ? await c.query('auth:me', { token }).catch(() => null) : null;
+if (!me) return msg('Sign in on the map first, then come back here. ', h('a', { href: './' }, 'Go to the map'));
+if (me.role !== 'admin') return msg('This page is for WakaWaka admins only.');
+
+// map pins, read from the PLACES list in index.html
+let PLACES = [];
+try { const src = await (await fetch('index.html')).text();
+  PLACES = [...src.matchAll(/\{id:'([^']+)',name:'((?:[^'\\]|\\.)*)'/g)].map((m) => ({ id: m[1], name: m[2].replace(/\\'/g, "'") })).sort((a, b) => a.name.localeCompare(b.name)); } catch (e) { console.warn(e); }
+const pname = (id) => (PLACES.find((p) => p.id === id) || {}).name || id;
+const CATS = { party: 'Party', fest: 'Festival', culture: 'Culture', sport: 'Sport', trip: 'Trip' };
+const STATUS = { pending: 'Pending', approved: 'Approved', rejected: 'Rejected', withdrawn: 'Withdrawn' };
+const fdate = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const ftime = (t) => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const wa = (phone) => h('a', { href: 'https://wa.me/' + phone, target: '_blank', rel: 'noopener' }, '+' + phone);
+
+const stats = h('div', { class: 'stats' }), tabsEl = h('nav', { class: 'tabs', role: 'tablist' }), body = h('div');
+main.replaceChildren(stats, tabsEl, body);
+const TABS = [['pending', 'Waiting for approval'], ['events', 'All events'], ['users', 'Users'], ['activity', 'Activity']];
+let tab = 'pending';
+TABS.forEach(([k, t]) => tabsEl.append(h('button', { role: 'tab', 'aria-selected': String(k === tab), onclick: (e) => { tab = k; tabsEl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b === e.currentTarget))); render(); } }, t)));
+
+async function loadStats() {
+  const o = await c.query('admin:overview', { token });
+  const s = (n, t) => h('div', { class: 'stat' }, h('b', {}, String(n || 0)), h('span', {}, t));
+  stats.replaceChildren(s(o.events.pending, 'Events waiting'), s(o.events.approved, 'Events live'), s(o.users.visitor, 'Visitors'), s(o.users.organizer, 'Organisers'), s(o.total, 'Accounts in total'));
+}
+
+function eventCard(e) {
+  const place = h('select', {}, h('option', { value: '' }, '— no pin —'), PLACES.map((p) => h('option', { value: p.id, selected: e.placeId === p.id }, p.name)));
+  const note = h('input', { class: 'note', type: 'text', placeholder: 'Note to the organiser (required to reject)', value: e.reviewNote || '' });
+  const err = h('div', { class: 'err' });
+  const act = (decision) => async (ev) => { const b = ev.currentTarget; b.disabled = true; err.textContent = '';
+    try { await c.mutation('admin:review', { token, id: e._id, decision, note: note.value || undefined, placeId: place.value }); await loadStats(); render(); }
+    catch (x) { err.textContent = errText(x); b.disabled = false; } };
+  const o = e.organizer || {};
+  return h('div', { class: 'ev' },
+    e.flyerUrl ? h('a', { href: e.flyerUrl, target: '_blank' }, h('img', { src: e.flyerUrl, alt: 'Flyer' })) : h('div', { class: 'nofly' }, 'No flyer'),
+    h('div', {}, h('h3', {}, e.name, ' ', h('span', { class: 'tag st-' + e.status }, STATUS[e.status])),
+      h('dl', {},
+        h('dt', {}, 'When'), h('dd', {}, fdate(e.date) + (e.endDate && e.endDate !== e.date ? ' – ' + fdate(e.endDate) : '') + (e.time ? ' · ' + e.time : '')),
+        h('dt', {}, 'Venue'), h('dd', {}, e.placeId ? pname(e.placeId) + ' (map pin)' : (e.venueName || '') + ' (not on the map)'),
+        h('dt', {}, 'Category'), h('dd', {}, CATS[e.category]),
+        e.price ? [h('dt', {}, 'Tickets'), h('dd', {}, e.price)] : null,
+        h('dt', {}, 'Description'), h('dd', {}, e.description),
+        e.url ? [h('dt', {}, 'Link'), h('dd', {}, h('a', { href: e.url, target: '_blank', rel: 'noopener nofollow' }, e.url))] : null,
+        h('dt', {}, 'Organiser'), h('dd', {}, (o.orgName || '') + (o.name ? ' · ' + o.name : '') + ' · ', o.phone ? wa(o.phone) : ''),
+        h('dt', {}, 'Submitted'), h('dd', {}, ftime(e.createdAt) + (e.updatedAt !== e.createdAt ? ' · edited ' + ftime(e.updatedAt) : ''))),
+      e.status === 'withdrawn' ? null : h('div', { class: 'rev' }, h('label', {}, 'Pin: ', place), note,
+        e.status !== 'approved' ? h('button', { class: 'b ok', onclick: act('approved') }, 'Approve') : null,
+        e.status !== 'rejected' ? h('button', { class: 'b no', onclick: act('rejected') }, e.status === 'approved' ? 'Take down' : 'Reject') : null),
+      err));
+}
+
+async function render() {
+  body.replaceChildren(h('div', { class: 'msg' }, 'Loading…'));
+  try {
+    if (tab === 'pending' || tab === 'events') {
+      const rows = await c.query('admin:events', { token, status: tab === 'pending' ? 'pending' : undefined });
+      rows.sort((a, b) => (tab === 'pending' ? a.date.localeCompare(b.date) : b.createdAt - a.createdAt));
+      body.replaceChildren(...(rows.length ? rows.map(eventCard) : [h('div', { class: 'msg' }, tab === 'pending' ? 'Nothing waiting. 🎉' : 'No events yet.')]));
+    } else if (tab === 'users') {
+      const rows = await c.query('admin:users', { token });
+      const q = h('input', { class: 'search', type: 'search', placeholder: 'Search name, brand or number' });
+      const tb = h('tbody');
+      const draw = () => { const s = q.value.toLowerCase();
+        tb.replaceChildren(...rows.filter((u) => !s || [u.name, u.orgName, u.phone].some((x) => x && x.toLowerCase().includes(s))).map((u) => {
+          const role = h('select', { 'aria-label': 'Role', onchange: async () => { try { await c.mutation('admin:setRole', { token, userId: u.id, role: role.value }); u.role = role.value; loadStats(); } catch (x) { alert(errText(x)); role.value = u.role || ''; } } },
+            !u.role ? h('option', { value: '' }, '(not set up)') : null, ['visitor', 'organizer', 'admin'].map((r) => h('option', { value: r, selected: u.role === r }, r)));
+          const sus = h('button', { class: 'b ' + (u.disabled ? 'ok' : 'gr'), onclick: async () => { if (!u.disabled && !confirm('Suspend ' + (u.name || u.phone) + '? They will be signed out.')) return;
+            try { await c.mutation('admin:setDisabled', { token, userId: u.id, disabled: !u.disabled }); u.disabled = !u.disabled; draw(); } catch (x) { alert(errText(x)); } } }, u.disabled ? 'Restore' : 'Suspend');
+          return h('tr', {}, h('td', {}, u.persona ? h('img', { src: 'avatars/thumbs/' + u.persona + '-head.webp', alt: u.persona }) : ''),
+            h('td', {}, h('b', {}, u.name || '—'), u.orgName ? h('div', {}, u.orgName) : null), h('td', {}, wa(u.phone)), h('td', {}, role),
+            h('td', {}, ftime(u.createdAt)), h('td', {}, u.lastSeenAt ? ftime(u.lastSeenAt) : '—'), h('td', {}, sus));
+        })); };
+      q.addEventListener('input', draw); draw();
+      body.replaceChildren(h('p', {}, q), h('div', { class: 'wrap' }, h('table', {}, h('thead', {}, h('tr', {}, ['', 'Name', 'WhatsApp', 'Role', 'Joined', 'Last sign-in', ''].map((t) => h('th', {}, t)))), tb)));
+    } else {
+      const rows = await c.query('admin:activity', { token });
+      const LBL = { signup: 'New sign-up', profile: 'Profile set up', 'event.submit': 'Event submitted', 'event.edit': 'Event edited', 'event.withdraw': 'Event withdrawn',
+        'event.approved': 'Event approved', 'event.rejected': 'Event rejected', 'user.role': 'Role changed', 'user.suspend': 'Account suspended', 'user.restore': 'Account restored', 'admin.granted': 'Admin added' };
+      body.replaceChildren(h('div', { class: 'act' }, rows.length ? rows.map((a) => h('div', {}, h('small', {}, ftime(a.at)), h('b', {}, LBL[a.action] || a.action), a.detail ? ': ' + a.detail : '', a.who ? h('small', {}, ' by ' + a.who) : null)) : 'No activity yet.'));
+    }
+  } catch (e) { body.replaceChildren(h('div', { class: 'msg err' }, errText(e))); }
+}
+await loadStats(); render();
+})();
+</script>
+</body>
+</html>

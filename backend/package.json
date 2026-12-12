@@ -1,0 +1,8 @@
+{
+  "name": "wakawaka-backend",
+  "private": true,
+  "description": "Convex backend for wakawakasl.com accounts and organiser events",
+  "scripts": { "dev": "convex dev", "deploy": "convex deploy" },
+  "dependencies": { "convex": "^1.31.0" },
+  "devDependencies": { "typescript": "^5.6.0" }
+}
