@@ -522,6 +522,14 @@ map.addEventListener('pointerup',e=>{if(!tap||!LM)return;const d=Math.hypot(e.cl
  const id=LM.pick(ndc(e),cam);if(id)select(id,true)});
 map.addEventListener('pointermove',e=>{if(!LM||P.size||e.pointerType!=='mouse')return;map.style.cursor=LM.pick(ndc(e),cam)?'pointer':''});map.addEventListener('pointercancel',up);
 map.addEventListener('wheel',e=>{e.preventDefault();anim=null;st.zm*=Math.exp(-e.deltaY*.0015);clampSt()},{passive:false});
+// iOS ignores maximum-scale, so a two-finger pinch on the map also zooms the whole page.
+// Block the browser's own pinch zoom; the map handles pinch itself (double-tap is off via touch-action).
+for(const t of['gesturestart','gesturechange','gestureend'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+// if the page did get zoomed (e.g. by a text box), snap it back to normal size
+const vpm=document.querySelector('meta[name=viewport]'),VPC=vpm.content;
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(visualViewport.scale>1.01&&!document.activeElement.matches('input,textarea,select')){vpm.content=VPC+', user-scalable=no';setTimeout(()=>vpm.content=VPC,50)}});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(window.visualViewport&&visualViewport.scale>1.01){vpm.content=VPC+', user-scalable=no';setTimeout(()=>vpm.content=VPC,50)}},100));
 document.querySelector('.tools').addEventListener('pointerdown',e=>e.stopPropagation());
 const btn=(id,f)=>document.getElementById(id).addEventListener('click',f);
 btn('zin',()=>flyTo({zm:Math.min(40,st.zm*1.6)},300));btn('zout',()=>flyTo({zm:Math.max(.2,st.zm/1.6)},300));
