@@ -71,6 +71,7 @@ dialog.acc.wide{width:min(720px,calc(100vw - 24px))}
 .acc .types button[aria-pressed=true],.acc .pers button[aria-pressed=true]{border-color:var(--green);box-shadow:0 0 0 3px #1eb53a44}
 .acc .pers{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
 .acc .pers button{padding:6px;text-align:center}.acc .pers img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}.acc .pers b{display:block;font-size:12px;margin-top:4px;line-height:1.15}
+.acc .gender{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.acc .gender button{border:2px solid var(--line,#c9d8ce);background:light-dark(#fff,#0f1d16);color:inherit;border-radius:12px;padding:6px;cursor:pointer;font:inherit}.acc .gender img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:9px}.acc .gender b{display:block;margin-top:4px}.acc .gender button[aria-pressed=true]{border-color:var(--green);box-shadow:0 0 0 3px #1eb53a44}
 .acc .card3d{margin-top:12px;text-align:center}.acc .card3d img{display:block;width:100%;max-width:340px;margin:0 auto;aspect-ratio:4/5;border-radius:16px;object-fit:cover;box-shadow:0 8px 24px #0004}.acc .card3d .life{margin:10px 0 0;font-size:15px;color:var(--mute,#5b6b62)}
 .acc .pick{display:flex;gap:14px;align-items:flex-end;margin-bottom:10px}.acc .pick img{width:150px;aspect-ratio:3/4;border-radius:14px;object-fit:cover;flex:none;box-shadow:0 6px 18px #0003}.acc .pick b{display:block;font-size:20px}.acc .pick span{color:var(--mute,#5b6b62);font-size:14px}
 @media(max-width:480px){.acc .pick img{width:120px}}
@@ -196,18 +197,35 @@ function codeStep(intl) {
   show(form);
 }
 function personaGrid(sel, onPick) {
-  // a dropdown of the avatars (grouped by persona); the chosen one shows its title card and description
-  const select = h('select', { 'aria-label': 'Avatar' }, h('option', { value: '', selected: !sel, disabled: true }, 'Choose your avatar…'),
-    PERSONAS.map(([id, name, , vs]) => vs.length > 1
-      ? h('optgroup', { label: name }, vs.map((x) => h('option', { value: id + '-' + x, selected: sel === id + '-' + x }, name + ' (' + (x === 'female' ? 'Female' : 'Male') + ')')))
-      : h('option', { value: vs[0] ? id + '-' + vs[0] : id, selected: sel === (vs[0] ? id + '-' + vs[0] : id) }, name)));
+  // 1. a dropdown of the 14 persona names; 2. for personas with a female and a male avatar, pick one;
+  // 3. the chosen avatar's title card and short description
+  const avOf = (pid, x) => (x ? pid + '-' + x : pid);
+  const cur = PERSONAS.find(([pid, , , vs]) => vs.some((x) => avOf(pid, x) === sel));
+  const select = h('select', { 'aria-label': 'Persona' }, h('option', { value: '', selected: !cur, disabled: true }, 'Choose your persona…'),
+    PERSONAS.map(([pid, name]) => h('option', { value: pid, selected: cur && cur[0] === pid }, name)));
+  const gender = h('div', { class: 'gender', role: 'radiogroup', 'aria-label': 'Choose your avatar' });
   const card = h('img', { alt: '' }), life = h('p', { class: 'life' });
   const preview = h('div', { class: 'card3d', 'aria-live': 'polite' }, card, life);
-  const paint = (id) => { const a = AVATARS.find((x) => x[0] === id); preview.hidden = !a; if (!a) return;
+  const showCard = (id) => { const a = AVATARS.find((x) => x[0] === id); preview.hidden = !a; if (!a) return;
     card.src = 'avatars/cards/' + id + '.webp'; card.alt = a[1] + ' avatar'; life.textContent = a[2]; };
-  select.addEventListener('change', () => { paint(select.value); onPick(select.value); });
-  paint(sel);
-  return h('div', {}, select, preview);
+  const choose = (id) => { showCard(id); onPick(id); };
+  function persona(pid, keep) {
+    const P = PERSONAS.find((x) => x[0] === pid); gender.replaceChildren(); gender.hidden = true;
+    if (!P) { showCard(null); return; }
+    const vs = P[3];
+    if (vs.length === 1) { choose(avOf(pid, vs[0])); return; }      // one avatar: chosen automatically
+    gender.hidden = false;
+    const chosen = keep && vs.map((x) => avOf(pid, x)).includes(keep) ? keep : null;
+    vs.forEach((x) => { const id = avOf(pid, x);
+      const b = h('button', { type: 'button', role: 'radio', 'aria-checked': String(id === chosen), 'aria-pressed': String(id === chosen) },
+        h('img', { src: 'avatars/thumbs/' + id + '.webp', alt: '' }), h('b', {}, x === 'female' ? 'Female' : 'Male'));
+      b.addEventListener('click', () => { gender.querySelectorAll('button').forEach((y) => { y.setAttribute('aria-checked', String(y === b)); y.setAttribute('aria-pressed', String(y === b)); }); choose(id); });
+      gender.append(b); });
+    if (chosen) choose(chosen); else { showCard(null); onPick(null); }
+  }
+  select.addEventListener('change', () => persona(select.value));
+  if (cur) persona(cur[0], sel); else { gender.hidden = true; showCard(null); }
+  return h('div', {}, select, gender, preview);
 }
 function profileStep(first) {
   const u = ACC.user || {};
@@ -218,7 +236,7 @@ function profileStep(first) {
   const go = h('button', { class: 'go', type: 'submit' }, first ? 'Start exploring' : 'Save');
   const orgBox = h('div', {}, h('label', {}, 'Brand or company name'), org,
     h('p', { class: 'hint' }, 'You can submit events straight away. Each event goes live on the map once the WakaWaka team approves it.'));
-  const persBox = h('div', {}, h('label', {}, 'Your avatar ', h('small', {}, '(you can change it later)')), personaGrid(persona, (id) => { persona = id; }));
+  const persBox = h('div', {}, h('label', {}, 'Your persona ', h('small', {}, '(you can change it later)')), personaGrid(persona, (id) => { persona = id; }));
   const sync = () => { orgBox.hidden = role !== 'organizer'; persBox.hidden = role !== 'visitor'; };
   const typeBtn = (r, t, s) => { const b = h('button', { type: 'button', 'aria-pressed': String(role === r) }, h('b', {}, t), h('span', {}, s));
     b.addEventListener('click', () => { role = r; types.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); sync(); }); return b; };
@@ -231,7 +249,7 @@ function profileStep(first) {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!role) { err.textContent = 'Choose Visitor or Event organiser.'; return; }
-    if (role === 'visitor' && !persona) { err.textContent = 'Pick your avatar.'; return; }
+    if (role === 'visitor' && !persona) { err.textContent = 'Choose your persona and avatar.'; return; }
     busy(go, err, async () => {
       ACC.user = await ACC.m('auth:saveProfile', { token: ACC.token, name: name.value, role: u.role ? undefined : role, persona: role === 'visitor' ? persona : undefined, orgName: role === 'organizer' ? org.value : undefined });
       paintBtn(); first ? (dlg.close(), refresh()) : accountPanel();
