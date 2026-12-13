@@ -46,7 +46,9 @@
  --green:#1eb53a;--blue:#0072c6;--pin:#ff5a3c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;touch-action:manipulation}
+/* panels scroll, but must not let the phone zoom the whole page (pinch or double-tap) */
+.card,.topnav,.ddm,.tools,.accbtn,dialog{touch-action:pan-y}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
 .app{height:100vh;height:100dvh}.app>.map{height:100%}
 .map{position:relative;overflow:hidden;background:linear-gradient(#bfe3f5,#e9f6fb);touch-action:none;cursor:grab}
@@ -68,6 +70,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,syste
 .pin .nm{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(300px,80vw);text-align:center;color:#fff;font-weight:600;font-size:13px;padding:5px 10px 4px;border-radius:5px;background:var(--c);box-shadow:0 3px 10px #0004;opacity:0;pointer-events:none;transition:opacity .12s}
 .pin:hover,.pin:focus-visible,.pin.on{z-index:1000!important}
 .pin:hover .nm,.pin:focus-visible .nm,.pin.on .nm{opacity:1}
+/* once a venue is open its card lists the events, so its pin label shows just the name */
+.pin.on .nm small{display:none}
 .pin:hover .ic,.pin.on .ic{transform:scale(1.18)}
 .pin i{position:absolute;right:-7px;top:-6px;background:#fff;color:var(--pin);font:800 11px/18px Overpass;min-width:18px;height:18px;border-radius:9px;pointer-events:none;text-align:center;font-style:normal;box-shadow:0 1px 4px #0004}
 .pin.mini .ic{width:22px;height:22px;border-width:1.5px}.pin.mini .ic svg{width:12px;height:12px}.pin.mini i{display:none}
