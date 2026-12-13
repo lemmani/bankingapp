@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 // The Convex deployment URL, e.g. https://happy-animal-123.convex.cloud (from `npx convex deploy` in backend/).
-let CONVEX_URL = '';
+let CONVEX_URL = 'https://hallowed-wildcat-457.convex.cloud';
 // Local testing only: on localhost a URL saved in localStorage takes over.
 if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('waka.convexUrl')) CONVEX_URL = localStorage.getItem('waka.convexUrl');
 
