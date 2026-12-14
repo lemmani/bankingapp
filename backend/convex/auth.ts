@@ -98,8 +98,14 @@ export const consumeCode = internalMutation({
   },
 });
 
-const publicUser = (u: { _id: unknown; name?: string; role?: string; persona?: string; orgName?: string; phone: string }) =>
-  ({ id: u._id, name: u.name ?? null, role: u.role ?? null, persona: u.persona ?? null, orgName: u.orgName ?? null, phone: u.phone });
+/** How often a visitor may change their persona (days). Change this number to relax or tighten the rule. */
+export const PERSONA_COOLDOWN_DAYS = 30;
+const DAY = 24 * 60 * 60 * 1000;
+const personaNextAt = (u: { persona?: string; personaChangedAt?: number }) =>
+  u.persona && u.personaChangedAt ? u.personaChangedAt + PERSONA_COOLDOWN_DAYS * DAY : null;
+const publicUser = (u: { _id: unknown; name?: string; role?: string; persona?: string; personaChangedAt?: number; orgName?: string; phone: string }) =>
+  ({ id: u._id, name: u.name ?? null, role: u.role ?? null, persona: u.persona ?? null, orgName: u.orgName ?? null, phone: u.phone,
+     personaNextChange: personaNextAt(u), personaCooldownDays: PERSONA_COOLDOWN_DAYS });
 
 /** The signed-in user, or null. */
 export const me = query({
@@ -124,7 +130,18 @@ export const saveProfile = mutation({
     const role = u.role ?? a.role;
     if (!role) throw new ConvexError("Choose an account type.");
     const patch: Record<string, unknown> = { name, role };
-    if (role === "visitor" && a.persona !== undefined) patch.persona = a.persona.slice(0, 40);
+    if (role === "visitor" && a.persona !== undefined) {
+      const persona = a.persona.slice(0, 40);
+      if (persona !== u.persona) {
+        const next = personaNextAt(u);
+        if (next && Date.now() < next) {
+          const when = new Date(next).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+          throw new ConvexError(`You can change your persona once every ${PERSONA_COOLDOWN_DAYS} days. Your next change is on ${when}.`);
+        }
+        patch.persona = persona;
+        patch.personaChangedAt = Date.now();
+      }
+    }
     if (role === "organizer") {
       const org = (a.orgName ?? u.orgName ?? "").trim().slice(0, 80);
       if (org.length < 2) throw new ConvexError("Enter your brand or company name.");

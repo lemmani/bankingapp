@@ -73,6 +73,7 @@ dialog.acc.wide{width:min(720px,calc(100vw - 24px))}
 .acc .pers button{padding:6px;text-align:center}.acc .pers img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}.acc .pers b{display:block;font-size:12px;margin-top:4px;line-height:1.15}
 .acc .gender{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.acc .gender button{border:2px solid var(--line,#c9d8ce);background:light-dark(#fff,#0f1d16);color:inherit;border-radius:12px;padding:6px;cursor:pointer;font:inherit}.acc .gender img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:9px}.acc .gender b{display:block;margin-top:4px}.acc .gender button[aria-pressed=true]{border-color:var(--green);box-shadow:0 0 0 3px #1eb53a44}
 .acc .card3d{margin-top:12px;text-align:center}.acc .card3d img{display:block;width:100%;max-width:340px;margin:0 auto;aspect-ratio:4/5;border-radius:16px;object-fit:cover;box-shadow:0 8px 24px #0004}.acc .card3d .life{margin:10px 0 0;font-size:15px;color:var(--mute,#5b6b62)}
+.acc .soon{margin:22px 0 0;padding-top:14px;border-top:1px solid #ffffff22;text-align:center;font-weight:700;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}.acc .soonbtn{background:#e5312b;color:#fff;border:0;border-radius:999px;padding:8px 16px;font:inherit;font-weight:800;cursor:default}
 .acc .pick{display:flex;gap:14px;align-items:flex-end;margin-bottom:10px}.acc .pick img{width:150px;aspect-ratio:3/4;border-radius:14px;object-fit:cover;flex:none;box-shadow:0 6px 18px #0003}.acc .pick b{display:block;font-size:20px}.acc .pick span{color:var(--mute,#5b6b62);font-size:14px}
 @media(max-width:480px){.acc .pick img{width:120px}}
 .acc .me{display:flex;gap:14px;align-items:center}.acc .me img{width:72px;height:72px;border-radius:50%}
@@ -227,6 +228,11 @@ function personaGrid(sel, onPick) {
   if (cur) persona(cur[0], sel); else { gender.hidden = true; showCard(null); }
   return h('div', {}, select, gender, preview);
 }
+function personaView(id) {
+  // read-only: the current avatar's title card and description
+  const a = AVATARS.find((x) => x[0] === id);
+  return a ? h('div', { class: 'card3d' }, h('img', { src: 'avatars/cards/' + id + '.webp', alt: a[1] + ' avatar' }), h('p', { class: 'life' }, a[2])) : null;
+}
 function profileStep(first) {
   const u = ACC.user || {};
   let role = u.role || null, persona = u.persona || null;
@@ -236,7 +242,12 @@ function profileStep(first) {
   const go = h('button', { class: 'go', type: 'submit' }, first ? 'Start exploring' : 'Save');
   const orgBox = h('div', {}, h('label', {}, 'Brand or company name'), org,
     h('p', { class: 'hint' }, 'You can submit events straight away. Each event goes live on the map once the WakaWaka team approves it.'));
-  const persBox = h('div', {}, h('label', {}, 'Your persona ', h('small', {}, '(you can change it later)')), personaGrid(persona, (id) => { persona = id; }));
+  const locked = u.personaNextChange && Date.now() < u.personaNextChange;
+  const nextTxt = locked ? new Date(u.personaNextChange).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const days = u.personaCooldownDays || 30;
+  const persBox = locked
+    ? h('div', {}, h('label', {}, 'Your persona'), personaView(persona), h('p', { class: 'hint' }, 'You can change your persona once every ' + days + ' days. Your next change is on ' + nextTxt + '.'))
+    : h('div', {}, h('label', {}, 'Your persona ', h('small', {}, '(you can change it once every ' + days + ' days)')), personaGrid(persona, (id) => { persona = id; }));
   const sync = () => { orgBox.hidden = role !== 'organizer'; persBox.hidden = role !== 'visitor'; };
   const typeBtn = (r, t, s) => { const b = h('button', { type: 'button', 'aria-pressed': String(role === r) }, h('b', {}, t), h('span', {}, s));
     b.addEventListener('click', () => { role = r; types.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); sync(); }); return b; };
@@ -272,6 +283,7 @@ async function accountPanel() {
       h('div', {}, h('h2', {}, u.role === 'organizer' ? u.orgName || u.name : u.name), h('div', {}, roleTxt + (pers ? ' · ' + pers[1] : '') + (u.role === 'organizer' ? ' · ' + u.name : '')), h('small', {}, '+' + u.phone))),
     h('div', { class: 'acts' }, h('button', { class: 'ghost', type: 'button', onclick: () => profileStep(false) }, 'Edit profile'),
       u.role === 'admin' ? h('a', { class: 'ghost', href: 'admin.html' }, 'Open admin dashboard') : null, out));
+  const soon = h('p', { class: 'soon' }, 'More features ', h('button', { type: 'button', class: 'soonbtn', 'aria-disabled': 'true' }, 'Coming Soon'));
   if (u.role === 'organizer' || u.role === 'admin') {
     const list = h('ul', { class: 'evl' }, h('li', {}, 'Loading…'));
     box.append(h('h3', {}, 'My events'), h('button', { class: 'go', type: 'button', onclick: () => eventForm() }, '+ Submit an event'), list);
@@ -280,7 +292,8 @@ async function accountPanel() {
       const evs = await ACC.q('events:mine', tok());
       list.replaceChildren(...(evs.length ? evs.map(evRow) : [h('li', {}, 'No events yet. Submit your first one!')]));
     } catch (e) { list.replaceChildren(h('li', { class: 'err' }, errText(e))); }
-  } else show(box, true);
+    box.append(soon);
+  } else { box.append(soon); show(box, true); }
 }
 function evRow(e) {
   return h('li', {}, e.flyerUrl ? h('img', { src: e.flyerUrl, alt: '' }) : null,

@@ -11,7 +11,8 @@ export default defineSchema({
     phone: v.string(),                 // digits only, international format, e.g. 23276123456
     name: v.optional(v.string()),
     role: v.optional(role),            // unset until the profile step is done
-    persona: v.optional(v.string()),   // visitor persona id, see avatars/avatars.js
+    persona: v.optional(v.string()),   // visitor avatar id, e.g. gen-z-female
+    personaChangedAt: v.optional(v.number()), // when the persona was last set; it can change once per PERSONA_COOLDOWN_DAYS
     orgName: v.optional(v.string()),   // organisers: brand or company name
     disabled: v.optional(v.boolean()),
     createdAt: v.number(),
