@@ -11,7 +11,7 @@ const PERSONAS = [
   ['slay-queen', 'Baddie', 'Fashion, beauty, social media and nightlife'],
   ['tech-bro', 'Tech Bro', 'Technology, innovation and startups'],
   ['rich-kid', 'Rich Kid', 'Luxury, entertainment and networking'],
-  ['house-pikin', 'House Pikin', 'Rarely goes out, always indoors'],
+  ['house-pikin', 'Ose Pikin', 'Rarely goes out, always indoors'],
   ['sugar-daddy', 'Sugar Daddy', 'Over 40 and spends big'],
   ['9-to-5er', '9–5er', 'Office life, living for the weekend'],
   ['eastend-man', 'Eastend Man', 'Street-tough East End'],

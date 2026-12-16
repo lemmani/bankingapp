@@ -250,7 +250,7 @@ const PERSONAS = [
   { id: 'rich-kid', name: 'Rich Kid', life: 'Luxury, entertainment and networking', bg: ['#ffe9a8', '#c8962c'],
     skin: SK.dark, hairStyle: 'fade', top: 0xf4ead2, collar: 1, buttons: 1, sleeves: 'long', bottom: 0x3a3226, shoes: 'loafers', shoeCol: 0x6b3a1e,
     chain: 'gold', watch: 'gold', shadesUp: 1, armR: 'hold', holdR: 'flute', armL: 'hold', holdL: 'keys', mood: 'smug' },
-  { id: 'house-pikin', name: 'House Pikin (HP)', life: 'Homebody: rarely goes out, always indoors', bg: ['#e7dcff', '#9b86e8'],
+  { id: 'house-pikin', name: 'Ose Pikin', life: 'Homebody: rarely goes out, always indoors', bg: ['#e7dcff', '#9b86e8'],
     skin: SK.brown, hat: 'bonnet', hatCol: 0xa070e0, top: 0x9aa0a8, hood: 1, bottom: 0xf2a7c3, pants: 'shorts', shoes: 'slides', shoeCol: 0xfff0f6,
     blanket: 1, headphones: 1, hpCol: 0xff7a3d, armR: 'hold', holdR: 'bowl', armL: 'hold', holdL: 'remote', sleepy: 1, mood: 'calm' },
   { id: 'sugar-daddy', name: 'Sugar Daddy', life: 'Rich men over 40 who spend big on their partners', bg: ['#4fd18b', '#0b5a35'],
